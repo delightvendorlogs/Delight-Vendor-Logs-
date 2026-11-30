@@ -847,19 +847,24 @@ async function actionBuy(body: any, userId: string, req: Request) {
       message: errorMessage,
     });
 
-    // VirtualSMS can return 503 "Provider temporarily unavailable" when
-    // it cannot allocate a number. No number/order ID was returned, so clean
-    // up the reservation and tell the customer stock is unavailable instead
-    // of leaving a misleading "Confirming provider purchase" order card.
-    if (
+    // Detect stock failures from the provider response body regardless of
+    // HTTP status. VirtualSMS can report unavailable stock using 400, 404,
+    // 409, 422, or 503 depending on the service/country combination.
+    // A confirmed stock rejection means no number was issued: refund the
+    // reservation and show the customer the clear out-of-stock message.
+    const providerErrorDetails = JSON.stringify((error as any)?.data ?? {});
+    const providerErrorText = (errorMessage + " " + providerErrorDetails).toLowerCase();
+    const providerReportedOutOfStock =
+      /out[ _-]?of[ _-]?stock|temporarily out of stock|no[ _-]?stock|no numbers? available|no number available|sold out|no inventory|number unavailable|unavailable for this combination|no available numbers|number is not available|number not available/.test(providerErrorText);
+    const providerTemporarilyUnavailable =
       errorStatus === 503 &&
-      /temporarily unavailable|service unavailable|temporarily down/i.test(errorMessage)
-    ) {
+      /temporarily unavailable|service unavailable|temporarily down/i.test(providerErrorText);
+    if (providerReportedOutOfStock || providerTemporarilyUnavailable) {
       const refund = await refundFailedProviderPurchase(orderId);
 
       if (refund.success) {
         return fail(
-          "Number is currently out of stock. Please try again.",
+          "Number currently out of stock. Please try again.",
           409,
           { refunded: true },
         );
@@ -877,7 +882,7 @@ async function actionBuy(body: any, userId: string, req: Request) {
         .is("provider_order_id", null);
 
       return fail(
-        "Number is currently out of stock. Please try again.",
+        "Number currently out of stock. Please try again.",
         502,
         { order_id: orderId, refund_pending: true },
       );
@@ -891,14 +896,14 @@ async function actionBuy(body: any, userId: string, req: Request) {
         const refund = await refundFailedProviderPurchase(orderId);
         if (refund.success) {
           return fail(
-            "No number is available for this service and country right now. Your wallet has been restored. Please try another country or check back later.",
+            "Number currently out of stock. Please try again.",
             409,
             { order_id: orderId, refunded: true },
           );
         }
 
         return fail(
-          "The provider has no number in stock right now. Your wallet refund is still being confirmed; please do not purchase again.",
+          "Number currently out of stock. Please try again.",
           502,
           { order_id: orderId, refund_pending: true },
         );
