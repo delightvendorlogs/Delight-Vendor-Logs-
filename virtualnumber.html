@@ -595,8 +595,8 @@ function formatError(error,fallback){
  const code=String(error?.code||error?.data?.error||"").toUpperCase();
  const details=error?.data&&typeof error.data==="object"?error.data:{};
  const providerDetails=JSON.stringify(details).toLowerCase();
- if(chosenProvider==="virtualsms"&&/out of stock|temporarily out of stock|number unavailable|currently unavailable|no stock|no number available|no inventory|not available for this country/.test(m+" "+providerDetails)){
-  return "Number is currently out of stock. Please try again.";
+ if(chosenProvider==="virtualsms"&&/out[ _-]?of[ _-]?stock|temporarily out of stock|number unavailable|currently unavailable|no[ _-]?stock|no numbers? available|no number available|no inventory|sold out|unavailable for this combination|not available for this country/.test(m+" "+providerDetails)){
+  return "Number currently out of stock. Please try again.";
  }
 
  if(code==="PROVIDER_INSUFFICIENT_FUNDS"||code==="SMSBOWER_PROVIDER_INSUFFICIENT_FUNDS"||/\bNO_BALANCE\b/.test(code)){
