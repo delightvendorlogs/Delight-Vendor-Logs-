@@ -872,8 +872,10 @@ function cleanCustomerLabel(value){
  return String(value??"").replace(/\b(?:varsha\s*sms|varsha|text\s*verified|textverified|text\s*provider|virtual\s*sms|virtualsms|bashua\s*sms|bashua|grizzly\s*sms|grizzlysms|grizzly|smsbower|5sim)\b/gi,"").replace(/[|·•:–—-]{2,}/g," ").replace(/\s{2,}/g," ").trim();
 }
 function optionLabel(o){
- if(typeof o==="string"||typeof o==="number")return cleanCustomerLabel(o);
- return cleanCustomerLabel(o?.label??o?.name??o?.server_name??o?.serverName??o?.title??o?.server??"Available option")||"Available option";
+ const raw=typeof o==="string"||typeof o==="number"
+  ? o
+  : o?.label??o?.name??o?.server_name??o?.serverName??o?.title??o?.server??"Available pool";
+ return cleanCustomerLabel(raw).replace(/\bservers?\b/gi,"Pool")||"Available pool";
 }
 function getOptionPayload(o){return o&&typeof o==="object"?o:{server:o};}
 
