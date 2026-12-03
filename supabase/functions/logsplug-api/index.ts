@@ -80,7 +80,7 @@ async function main(req:Request){
  if(action==="admin_catalog"){
    if(!(await isAdmin(user)))return fail("Admin access required.",403);
    const c=await catalog(Number(body.page)||1,Number(body.limit)||100,String(body.category||""),String(body.search||""),true);
-   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,global_pricing_mode:c.globalRule?.pricing_mode||"markup",global_fixed_price:c.globalRule?.fixed_price??null,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,description:x.description,usage:x.usage,logo:x.logo,category_id:x.category_id,category_name:x.category_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),pagination:c.providerMeta});
+   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,global_pricing_mode:c.globalRule?.pricing_mode||"markup",global_fixed_price:c.globalRule?.fixed_price??null,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,description:x.description,usage:x.usage,logo:x.logo,category_id:x.category_id,category_name:x.category_name,subcategory_name:x.subcategory_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),pagination:c.providerMeta});
  }
  if(action==="save_global_pricing"){
    if(!(await isAdmin(user,token)))return fail("Admin access required.",403);
