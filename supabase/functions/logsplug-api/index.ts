@@ -18,7 +18,7 @@ async function provider(path:string,method="GET",payload?:unknown){
 function logsArray(x:any):any[]{const a=x?.data?.logs??x?.logs??x?.data?.items??x?.items??x?.data??[];return Array.isArray(a)?a:[];}
 function catsArray(x:any):any[]{const a=x?.data?.categories??x?.categories??x?.data??[];return Array.isArray(a)?a:[];}
 function logId(x:any){return String(x?._id??x?.id??"");}
-function normalize(x:any,cfg:any={}){
+function normalize(x:any,cfg:any={},globalRule:any={}){
  const cat=x?.category??{},sub=x?.subCategory??{};
  const id=logId(x),categoryId=String(cat?._id??cat?.id??x?.logsType??"other"),displayName=String(x?.title??x?.name??x?.logsType??"Service");
  const categoryName=String(cat?.logsType??cat?.name??x?.logsType??"Other");
@@ -26,9 +26,10 @@ function normalize(x:any,cfg:any={}){
  const listUnitPrice=Number(x?.listUnitPrice??x?.unitPrice??0);
  const resellerDiscountAmount=Number(x?.resellerDiscountAmount??0);
  const providerPrice=Number.isFinite(apiUnitPrice)&&x?.apiUnitPrice!==undefined&&x?.apiUnitPrice!==null?apiUnitPrice:Math.max(0,listUnitPrice-resellerDiscountAmount);
- const markup=Number(cfg?.markup_percent??50);
+ const markup=Number(cfg?.markup_percent??globalRule?.markup_percent??50);
  const custom=cfg?.custom_price===null||cfg?.custom_price===undefined?null:Number(cfg.custom_price);
- const customerPrice=custom!==null?custom:Math.round(providerPrice*(1+markup/100)*100)/100;
+ const globalFixed=globalRule?.fixed_price===null||globalRule?.fixed_price===undefined?null:Number(globalRule.fixed_price);
+ const customerPrice=custom!==null?custom:globalFixed!==null?globalFixed:Math.round(providerPrice*(1+markup/100)*100)/100;
  const rawIndices=x?.availableIndices??x?.available_indices??x?.stockIndices??x?.stock_indices??x?.inventoryIndices??x?.inventory_indices??x?.stockItems??x?.availableItems??[];
  const availableIndices=Array.isArray(rawIndices)?rawIndices.map((v:any)=>Number(typeof v==="object"?(v?.index??v?.stockIndex??v?.stock_index??v?.position??v?.id):v)).filter((v:number)=>Number.isInteger(v)&&v>=0):[];
  return {id,name:displayName,title:displayName,description:String(x?.description??""),usage:String(x?.usage??""),logo:String(x?.logo??""),category_id:categoryId,category_name:categoryName,subcategory_name:String(sub?.logsType??sub?.name??x?.logsSubType??""),available_stock:Number(x?.availableStock??0),available_indices:availableIndices,total_stock:Number(x?.totalStock??0),provider_price:providerPrice,customer_price:customerPrice,markup_percent:markup,custom_price:custom,is_active:cfg?.enabled!==false,is_available:x?.isAvailable!==false&&Number(x?.availableStock??0)>0,raw:x};
@@ -43,13 +44,14 @@ async function catalog(page=1,limit=100,category="",search="",includeDisabled=fa
  const ids=logs.map(logId).filter(Boolean);
  const [saved,globalQ]=await Promise.all([
    ids.length?db.from("logsplug_pricing").select("*").in("log_id",ids):Promise.resolve({data:[],error:null}),
-   db.from("logsplug_pricing").select("markup_percent").eq("log_id",GLOBAL_MARKUP_ID).maybeSingle()
+   db.from("logsplug_pricing").select("markup_percent,custom_price,category_name").eq("log_id",GLOBAL_MARKUP_ID).maybeSingle()
  ]);
  if(saved.error)throw saved.error;
  if(globalQ.error)throw globalQ.error;
  const globalMarkup=Number(globalQ.data?.markup_percent??50);
+ const globalRule={markup_percent:globalMarkup,fixed_price:String(globalQ.data?.category_name||"")==="GLOBAL_FIXED"&&globalQ.data?.custom_price!=null?Number(globalQ.data.custom_price):null,pricing_mode:String(globalQ.data?.category_name||"")==="GLOBAL_FIXED"?"fixed":"markup"};
  const cfg=new Map((saved.data||[]).map((x:any)=>[String(x.log_id),x]));
- return {categories,globalMarkup,logs:logs.map((x:any)=>normalize(x,cfg.get(logId(x))||{markup_percent:globalMarkup})).filter((x:any)=>x.id&&(includeDisabled||x.is_active)),page,limit,providerMeta:lr.data?.data?.pagination??lr.data?.pagination??null};
+ return {categories,globalMarkup,globalRule,logs:logs.map((x:any)=>normalize(x,cfg.get(logId(x))||{},globalRule)).filter((x:any)=>x.id&&(includeDisabled||x.is_active)),page,limit,providerMeta:lr.data?.data?.pagination??lr.data?.pagination??null};
 }
 async function isAdmin(user:any){
  if(KIND==="DVL"){const q=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(q.error)throw q.error;return !!q.data;}
@@ -76,9 +78,26 @@ async function main(req:Request){
  if(action==="admin_catalog"){
    if(!(await isAdmin(user)))return fail("Admin access required.",403);
    const c=await catalog(Number(body.page)||1,Number(body.limit)||100,String(body.category||""),String(body.search||""),true);
-   const w=await provider("/third-party/wallet/balance");
-   if(!w.response.ok)throw new Error("Could not load LogsPlug provider wallet balance.");
-   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,category_id:x.category_id,category_name:x.category_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),provider_wallet:w.data?.data??w.data,pagination:c.providerMeta});
+   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,global_pricing_mode:c.globalRule?.pricing_mode||"markup",global_fixed_price:c.globalRule?.fixed_price??null,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,category_id:x.category_id,category_name:x.category_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),pagination:c.providerMeta});
+ }
+ if(action==="save_global_pricing"){
+   if(!(await isAdmin(user,token)))return fail("Admin access required.",403);
+   const mode=String(body.pricing_mode||"markup");
+   const markup=Number(body.markup_percent??50);
+   const fixed=body.fixed_price===""||body.fixed_price==null?null:Number(body.fixed_price);
+   if(!["markup","fixed"].includes(mode)||!Number.isFinite(markup)||markup<0||markup>10000||(mode==="fixed"&&(!Number.isFinite(fixed)||fixed<=0)))return fail("Enter a valid global markup or fixed selling price.");
+   const now=new Date().toISOString();
+   const row={log_id:GLOBAL_MARKUP_ID,title:"Global pricing rule",category_id:"__GLOBAL__",category_name:mode==="fixed"?"GLOBAL_FIXED":"GLOBAL_MARKUP",markup_percent:markup,custom_price:mode==="fixed"?fixed:null,enabled:true,updated_at:now};
+   const saved=await db.from("logsplug_pricing").upsert(row,{onConflict:"log_id"}).select("log_id,markup_percent,custom_price,category_name").single();
+   if(saved.error)throw saved.error;
+   const verify=await db.from("logsplug_pricing").select("markup_percent,custom_price,category_name").eq("log_id",GLOBAL_MARKUP_ID).single();
+   if(verify.error)throw verify.error;
+   if(String(verify.data.category_name)!==row.category_name||Number(verify.data.markup_percent)!==markup||(mode==="fixed"&&Number(verify.data.custom_price)!==fixed))throw new Error("Global pricing could not be verified as saved.");
+   if(mode==="markup"){
+     const updated=await db.from("logsplug_pricing").update({markup_percent:markup,updated_at:now}).neq("log_id",GLOBAL_MARKUP_ID);
+     if(updated.error)throw updated.error;
+   }
+   return reply({ok:true,pricing_mode:mode,markup_percent:markup,fixed_price:mode==="fixed"?fixed:null,saved:true});
  }
  if(action==="save_global_markup"){
    if(!(await isAdmin(user,token)))return fail("Admin access required.",403);
@@ -135,9 +154,10 @@ async function main(req:Request){
      }
    }
    if(!item)return fail("This log is no longer available. Refresh the catalogue.",404);
-   const [cfgq,globalQ]=await Promise.all([db.from("logsplug_pricing").select("*").eq("log_id",id).maybeSingle(),db.from("logsplug_pricing").select("markup_percent").eq("log_id",GLOBAL_MARKUP_ID).maybeSingle()]);
+   const [cfgq,globalQ]=await Promise.all([db.from("logsplug_pricing").select("*").eq("log_id",id).maybeSingle(),db.from("logsplug_pricing").select("markup_percent,custom_price,category_name").eq("log_id",GLOBAL_MARKUP_ID).maybeSingle()]);
    if(cfgq.error)throw cfgq.error;if(globalQ.error)throw globalQ.error;
-   const log=normalize(item,cfgq.data||{markup_percent:Number(globalQ.data?.markup_percent??50)});
+   const globalRule={markup_percent:Number(globalQ.data?.markup_percent??50),fixed_price:String(globalQ.data?.category_name||"")==="GLOBAL_FIXED"&&globalQ.data?.custom_price!=null?Number(globalQ.data.custom_price):null};
+   const log=normalize(item,cfgq.data||{},globalRule);
    if(cfgq.data?.enabled===false||!log.is_available||log.available_stock<quantity)return fail("Not enough stock is available for this quantity.",409);
    const total=Math.round(log.customer_price*quantity*100)/100;
    if(!Number.isFinite(total)||total<=0)return fail("This log has an invalid selling price. Contact support.",503);
@@ -221,4 +241,4 @@ async function main(req:Request){
  }
  return fail("Unknown action.");
 }
-Deno.serve(async(req:Request)=>{try{return await main(req)}catch(e){const msg=e instanceof Error?e.message:"Unexpected error";console.error("LogsPlug function error:",msg);return fail("The service is temporarily unavailable. Please try again or contact support.",503)}});
+Deno.serve(async(req:Request)=>{try{return await main(req)}catch(e){const msg=e instanceof Error?e.message:(typeof e==="string"?e:JSON.stringify(e)||"Unknown error");console.error("LogsPlug function error:",msg);return fail("The service is temporarily unavailable. Please try again or contact support.",503,{diagnostic:msg.slice(0,300)})}});
