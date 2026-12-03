@@ -80,7 +80,7 @@ async function main(req:Request){
  if(action==="admin_catalog"){
    if(!(await isAdmin(user)))return fail("Admin access required.",403);
    const c=await catalog(Number(body.page)||1,Number(body.limit)||100,String(body.category||""),String(body.search||""),true);
-   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,global_pricing_mode:c.globalRule?.pricing_mode||"markup",global_fixed_price:c.globalRule?.fixed_price??null,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,category_id:x.category_id,category_name:x.category_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),pagination:c.providerMeta});
+   return reply({categories:c.categories,global_markup_percent:c.globalMarkup,global_pricing_mode:c.globalRule?.pricing_mode||"markup",global_fixed_price:c.globalRule?.fixed_price??null,logs:c.logs.map((x:any)=>({id:x.id,name:x.name,title:x.name,description:x.description,usage:x.usage,logo:x.logo,category_id:x.category_id,category_name:x.category_name,available_stock:x.available_stock,total_stock:x.total_stock,provider_price:x.provider_price,customer_price:x.customer_price,markup_percent:x.markup_percent,custom_price:x.custom_price,is_active:x.is_active,is_available:x.is_available})),pagination:c.providerMeta});
  }
  if(action==="save_global_pricing"){
    if(!(await isAdmin(user,token)))return fail("Admin access required.",403);
@@ -166,14 +166,14 @@ async function main(req:Request){
    const reference="LOGSPLUG-"+crypto.randomUUID();
    let debit:any=null,transactionId:string|null=null;
    if(KIND==="DVL"){
-     const d=await userClient.rpc("social_log_debit",{p_user_id:user.id,p_amount:total,p_reference:reference,p_description:"Logs order: "+log.title+" (1)"});if(d.error)throw d.error;debit=d.data;
+     const d=await userClient.rpc("social_log_debit",{p_user_id:user.id,p_amount:total,p_reference:reference,p_description:"Logs order: "+log.title});if(d.error)throw d.error;debit=d.data;
      if(!debit?.ok)return fail("Insufficient fund. Please fund wallet.",402,{code:"CUSTOMER_INSUFFICIENT_FUNDS",balance:Number(debit?.balance??0),shortfall:Number(debit?.shortfall??total)});
    }else{
-     const d=await db.rpc("debit_product_wallet",{p_user_id:user.id,p_amount:total,p_reference:reference,p_description:"Additional service purchase — "+log.title+" (1)"});if(d.error)throw d.error;debit=d.data;
+     const d=await db.rpc("debit_product_wallet",{p_user_id:user.id,p_amount:total,p_reference:reference,p_description:"Additional service purchase — "+log.title});if(d.error)throw d.error;debit=d.data;
      if(!debit?.ok)return fail(debit?.reason==="insufficient_balance"?"Insufficient fund. Please fund wallet.":"Your wallet is not ready. Please contact support.",402,{balance:debit?.balance});
      transactionId=String(debit.transaction_id||"");
    }
-   const initial=await db.from("logsplug_orders").insert({user_id:user.id,log_id:id,title_snapshot:log.title+" (1)",category_id:log.category_id,category_name:log.category_name,quantity,provider_unit_price:log.provider_price,customer_unit_price:log.customer_price,customer_total:total,status:"processing",selection_type:selectionType,selected_indices:selectionType==="MANUAL"?indices:null,wallet_reference:reference,wallet_transaction_id:transactionId}).select("id").single();
+   const initial=await db.from("logsplug_orders").insert({user_id:user.id,log_id:id,title_snapshot:log.title,category_id:log.category_id,category_name:log.category_name,quantity,provider_unit_price:log.provider_price,customer_unit_price:log.customer_price,customer_total:total,status:"processing",selection_type:selectionType,selected_indices:selectionType==="MANUAL"?indices:null,wallet_reference:reference,wallet_transaction_id:transactionId}).select("id").single();
    if(initial.error){
      if(KIND==="DVL")await db.rpc("social_log_refund",{p_user_id:user.id,p_amount:total,p_reference:reference+"-refund",p_description:"Refund for unsaved LogsPlug order"});
      else if(transactionId)await db.rpc("finish_product_wallet_purchase",{p_transaction_id:transactionId,p_success:false,p_note:"LogsPlug order record could not be created; refund"});
@@ -225,19 +225,19 @@ async function main(req:Request){
    const credentials=payload?.credentials??payload?.log?.credentials??payload?.order?.credentials??payload?.data?.credentials??null;
    await db.from("logsplug_orders").update({provider_order_id:orderId||null,status,credentials,provider_response:placed.data,updated_at:new Date().toISOString()}).eq("id",initial.data.id);
    if(KIND==="DVL"){
-     const hist=await db.from("social_log_orders").insert({user_id:user.id,provider_order_id:orderId||null,service_id:id,service_name:log.title+" (1)",category_id:log.category_id,customer_price:total,provider_price:log.provider_price*quantity,quantity,status,order_data:{selectionType,selectedIndices:indices},provider_response:placed.data,updated_at:new Date().toISOString()});
+     const hist=await db.from("social_log_orders").insert({user_id:user.id,provider_order_id:orderId||null,service_id:id,service_name:log.title,category_id:log.category_id,customer_price:total,provider_price:log.provider_price*quantity,quantity,status,order_data:{selectionType,selectedIndices:indices},provider_response:placed.data,updated_at:new Date().toISOString()});
      if(hist.error)console.error("Could not mirror LogsPlug order into existing customer history",hist.error.message);
    }else{
      const now=new Date().toISOString();
      const order=await db.from("orders").insert({customer_user_id:user.id,order_status:status==="pending"?"processing":"completed",payment_status:"verified",subtotal:total,fees:0,total,currency:"NGN",payment_provider:"wallet",payment_reference:reference,paid_at:now,completed_at:status==="completed"?now:null}).select("id,order_number").single();
      if(order.error)console.error("LogsPlug order header insert failed",order.error.message);
      else{
-       const itemInsert=await db.from("order_items").insert({order_id:order.data.id,item_source:"logsplug_log",provider_section:log.category_name+" (1)",provider_item_reference:id,item_title_snapshot:log.title+" (1)",quantity,unit_price:log.customer_price,platform_commission:0,seller_net_amount:0,fulfillment_status:status==="pending"?"processing":"completed",delivery_payload:placed.data}).select("id").single();
+       const itemInsert=await db.from("order_items").insert({order_id:order.data.id,item_source:"logsplug_log",provider_section:log.category_name,provider_item_reference:id,item_title_snapshot:log.title,quantity,unit_price:log.customer_price,platform_commission:0,seller_net_amount:0,fulfillment_status:status==="pending"?"processing":"completed",delivery_payload:placed.data}).select("id").single();
        if(itemInsert.error)console.error("LogsPlug order item insert failed",itemInsert.error.message);
        else{const profit=await db.rpc("queue_referral_profit_for_order_item",{p_order_item_id:itemInsert.data.id,p_provider_cost:log.provider_price*quantity,p_customer_price:total});if(profit.error)console.error("LogsPlug referral profit recording failed",profit.error.message);}
-       if(transactionId)await db.from("wallet_transactions").update({related_order_id:order.data.id,description:"Additional service purchase — "+log.title+" (1)",metadata:{source:"logsplug",category:log.category_name,log_id:id,provider_order_id:orderId,credentials}}).eq("id",transactionId);
+       if(transactionId)await db.from("wallet_transactions").update({related_order_id:order.data.id,description:"Additional service purchase — "+log.title,metadata:{source:"logsplug",category:log.category_name,log_id:id,provider_order_id:orderId,credentials}}).eq("id",transactionId);
      }
-     if(transactionId)await db.rpc("finish_product_wallet_purchase",{p_transaction_id:transactionId,p_success:true,p_note:"Additional service purchase completed — "+log.title+" (1)"});
+     if(transactionId)await db.rpc("finish_product_wallet_purchase",{p_transaction_id:transactionId,p_success:true,p_note:"Additional service purchase completed — "+log.title});
    }
    return reply({ok:true,message:status==="completed"?"Purchase completed successfully.":"Purchase submitted and is pending provider processing.",status,reference,providerOrderId:orderId,credentials:credentials??payload,providerResponse:placed.data,balance:debit?.balance??null});
  }
