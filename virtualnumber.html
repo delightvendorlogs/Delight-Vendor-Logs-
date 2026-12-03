@@ -1351,7 +1351,7 @@ function chooseOption(index){
  $("purchaseSummary").innerHTML=
   `<div class="purchase-choice"><strong>Service:</strong> ${serviceChoiceHTML(selectedService?.name||"Selected service")}</div>
    <div class="purchase-choice" style="margin-top:6px"><strong>Country:</strong> ${countryChoiceHTML(selectedCountry||{name:"United States",code:"US"})}</div>
-   <div style="margin-top:6px"><strong>Option:</strong> ${escapeHTML(optionLabel(selectedOption))}</div>
+   <div style="margin-top:6px"><strong>${chosenProvider==="smsbower"?"Pool":"Option"}:</strong> ${escapeHTML(optionLabel(selectedOption))}</div>
    <div style="margin-top:8px"><strong>Price:</strong> ${escapeHTML(money(price))}</div>
    <div style="margin-top:6px"><strong>Wallet balance:</strong> ${escapeHTML(money(walletBalance))}</div>`;
  const telegramNotice=$("telegramActivationNotice");
