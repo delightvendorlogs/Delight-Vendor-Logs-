@@ -109,6 +109,18 @@ p{line-height:1.5}
 .purchase-choice{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .country-meta,.service-button small,.option-button small{display:block;margin-top:5px;color:var(--muted);font-size:12px}
 .server-availability{font-weight:800;letter-spacing:.1px}.server-availability.available{color:#83edac}.server-availability.unavailable{color:#ffaaaa}.option-button:disabled{opacity:.58;cursor:not-allowed;border-color:#303030}
+.pool-list-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 4px;color:var(--gold-light);font-size:13px}
+.pool-list-intro span{color:var(--muted);font-size:11px;text-align:right}
+.pool-option-card{padding:15px;border:1px solid rgba(212,175,55,.25);border-radius:14px;background:linear-gradient(145deg,#1b1b1b,#111);transition:border-color .18s,transform .18s}
+.pool-option-card:not(:disabled):active{transform:scale(.99);border-color:var(--gold)}
+.pool-option-top,.pool-option-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.pool-option-name{font-size:15px;font-weight:850;color:#fff;overflow-wrap:anywhere}
+.pool-option-arrow{color:var(--gold-light);font-size:23px;line-height:1}
+.pool-option-bottom{margin-top:9px;align-items:flex-end}
+.pool-option-price{font-size:15px;color:var(--gold-light);white-space:nowrap}
+.pool-option-bottom small{margin:0;text-align:right}
+.pool-expand-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;margin-top:4px;background:#211c0d;border:1px solid var(--border);border-radius:12px;color:var(--gold-light);font-weight:850}
+.pool-change-btn{margin-top:12px;color:var(--gold-light);border-color:var(--border)}
 .section{display:none}
 .section.active{display:block}
 .notice{border:1px solid var(--border);background:rgba(212,175,55,.07);color:#e8dba9;padding:13px;border-radius:11px;font-size:13px;line-height:1.6}
@@ -310,7 +322,7 @@ hr{border:0;border-top:1px solid #2a2a2a;margin:16px 0}
 <div class="tabs">
  <button class="tab" id="usaTab" onclick="openUSA()">USA</button>
  <button class="tab" id="allTab" onclick="openAll()">All Countries</button>
- <button class="tab" id="smsbowerTab" onclick="openSmsBower()">All Countries 2 <span class="tab-cheapest">CHEAPEST</span></button>
+ <button class="tab" id="smsbowerTab" onclick="openSmsBower()">Server 2 <span class="tab-cheapest">CHEAPEST</span></button>
 </div>
 
 <section id="usaSection" class="section">
@@ -342,10 +354,10 @@ hr{border:0;border-top:1px solid #2a2a2a;margin:16px 0}
    <input id="allServiceSearch" class="field" placeholder="Select a country first…" autocomplete="off" disabled onfocus="handleAllServiceFocus()" onclick="handleAllServiceFocus()" oninput="filterServices('all')">
    <div id="allServiceMenu" class="picker-menu"></div>
   </div>
-  <div id="smsbowerImportantNotice" class="important-notice" role="note" aria-label="Important All Countries 2 notice" style="display:none">
+  <div id="smsbowerImportantNotice" class="important-notice" role="note" aria-label="Important Server 2 notice" style="display:none">
    <strong class="notice-heading">⚠️ IMPORTANT — PLEASE READ BEFORE BUYING</strong>
-   <p>All Countries 2 has estimated success rates of about <strong>50% for WhatsApp</strong> and <strong>70% for other services</strong> (estimates, not guarantees); for a better chance of verification, especially on WhatsApp, choose <button type="button" class="notice-inline-link" onclick="openUSA()" aria-label="Open USA numbers">USA</button> or <button type="button" class="notice-inline-link" onclick="openAll()" aria-label="Open standard All Countries numbers">All Countries</button> instead, set your VPN to the same country as the number. Please note: WhatsApp and other third-party apps have their own rules. They may reject virtual numbers or restrict or ban accounts. Delight Vendor Logs does not control these third-party decisions and cannot be held responsible for restrictions or bans imposed by those apps.</p>
-<p class="notice-followup">If All Countries <button type="button" class="notice-inline-link notice-inline-link-strong" onclick="openSmsBower()" aria-label="Open All Countries 2">2</button> isn't working or isn't delivering your code, please use <button type="button" class="notice-inline-link" onclick="openAll()" aria-label="Open standard All Countries numbers">All Countries</button> or <button type="button" class="notice-inline-link" onclick="openUSA()" aria-label="Open USA numbers">USA</button> instead.</p>
+   <p>Server 2 has estimated success rates of about <strong>50% for WhatsApp</strong> and <strong>70% for other services</strong> (estimates, not guarantees); for a better chance of verification, especially on WhatsApp, choose <button type="button" class="notice-inline-link" onclick="openUSA()" aria-label="Open USA numbers">USA</button> or <button type="button" class="notice-inline-link" onclick="openAll()" aria-label="Open standard All Countries numbers">All Countries</button> instead, set your VPN to the same country as the number. Please note: WhatsApp and other third-party apps have their own rules. They may reject virtual numbers or restrict or ban accounts. Delight Vendor Logs does not control these third-party decisions and cannot be held responsible for restrictions or bans imposed by those apps.</p>
+<p class="notice-followup">If Server 2 isn't working or isn't delivering your code, please use <button type="button" class="notice-inline-link" onclick="openAll()" aria-label="Open standard All Countries numbers">All Countries</button> or <button type="button" class="notice-inline-link" onclick="openUSA()" aria-label="Open USA numbers">USA</button> instead.</p>
   </div>
   </div>
   <div id="allSelected" class="selected-value" style="display:none"></div>
@@ -367,6 +379,7 @@ hr{border:0;border-top:1px solid #2a2a2a;margin:16px 0}
   <button class="btn btn-dark" onclick="goBack()">← Back</button>
   <h2 style="margin-top:15px">Confirm Purchase</h2>
   <div id="purchaseSummary" class="notice"></div>
+   <button id="changePoolButton" type="button" class="btn btn-dark full pool-change-btn" style="display:none" onclick="changeSelectedPool()">↻ &nbsp; Change pool</button>
   <div id="telegramActivationNotice" class="notice" style="display:none;margin-top:12px"></div>
   <p class="small muted">Make sure your wallet has enough funds before continuing.</p>
   <div id="confirmMessage" class="message"></div>
@@ -459,7 +472,7 @@ let session=null,currentUser=null,walletBalance=0;
 let flow="none",chosenProvider=null,selectedCountry=null,selectedService=null,selectedOption=null;
 let visibleServices=[],filteredServices=[],countryList=[],allOrders=[];
 let poller=null,fetchSmsPoller=null,fetchSmsRefreshing=false,countdownTimer=null,countryLoading=false;
-let currentSection=null,optionsCache=[],initGeneration=0,servicesGeneration=0;
+let currentSection=null,optionsCache=[],optionsExpanded=false,initGeneration=0,servicesGeneration=0;
 let cancellationOrderId=null,cancellationBusy=false,refreshingOrders=false;
 const statusRefreshTimes=new Map();
 let virtualNotificationSnapshotsReady=false;
@@ -1005,7 +1018,7 @@ async function openSmsBower(){
  selectedOption=null;
  setActiveTab("smsbower");
  setSection("allSection");
- $("allSectionTitle").textContent="🌐 All Countries 2";
+ $("allSectionTitle").textContent="🌐 Server 2 — Cheapest Pools";
  $("countrySearch").value="";
  $("countrySearch").placeholder="Select a country or search…";
  $("countrySelected").style.display="none";
@@ -1298,21 +1311,36 @@ async function selectService(index){
 }
 
 function renderOptions(options){
- $("optionsList").innerHTML=options.map((o,i)=>{
-  const price=servicePrice(o);
-  const hasServerStock=chosenProvider==="smsbower"&&o&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,"stock");
-  const stock=hasServerStock?Number(o.stock):NaN;
-  const hasStockValue=hasServerStock&&Number.isFinite(stock);
-  const available=hasStockValue&&stock>0&&o.available!==false;
+ const isPoolFlow=chosenProvider==="smsbower";
+ const visible=isPoolFlow&&!optionsExpanded?options.slice(0,5):options;
+ const cards=visible.map(o=>{
+  const i=options.indexOf(o),price=servicePrice(o);
+  const hasStock=!!(o&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,"stock"));
+  const stock=hasStock?Number(o.stock):NaN,hasStockValue=hasStock&&Number.isFinite(stock);
+  const available=hasStockValue?stock>0&&o.available!==false:o?.available!==false;
   const availabilityLine=hasStockValue
-   ? `<small class="server-availability ${available?"available":"unavailable"}">${available?"● "+stock+" number"+(stock===1?"":"s")+" available":"● Currently unavailable"}</small>`
-   : `<small>${escapeHTML(o?.description||o?.availability||"Select this option to continue")}</small>`;
-  const disabled=hasStockValue&&!available;
-  return `<button type="button" class="option-button" ${disabled?"disabled":""} onclick="${disabled?"":"chooseOption("+i+")"}"><div class="row between"><strong>${escapeHTML(optionLabel(o))}</strong><strong>${price===null?"Price unavailable":escapeHTML(money(price))}</strong></div>${availabilityLine}</button>`;
+   ? '<small class="server-availability '+(available?"available":"unavailable")+'">'+(available?"● "+stock+" number"+(stock===1?"":"s")+" available":"● Currently unavailable")+'</small>'
+   : '<small>'+escapeHTML(o?.description||o?.availability||"Tap to select this pool")+'</small>';
+  const disabled=!available;
+  return '<button type="button" class="option-button pool-option-card" '+(disabled?"disabled":"")+' onclick="'+(disabled?"":"chooseOption("+i+")")+'"><span class="pool-option-top"><span class="pool-option-name">'+escapeHTML(optionLabel(o))+'</span><span class="pool-option-arrow">›</span></span><span class="pool-option-bottom"><strong class="pool-option-price">'+(price===null?"Price unavailable":escapeHTML(money(price)))+'</strong>'+availabilityLine+'</span></button>';
  }).join("");
+ const toggle=isPoolFlow&&options.length>5? '<button type="button" class="pool-expand-btn" onclick="togglePools()">'+(optionsExpanded?"Show less":"Show all pools ("+options.length+")")+(optionsExpanded?" ⌃":" ⌄")+'</button>':"";
+ const intro=isPoolFlow&&options.length? '<div class="pool-list-intro"><strong>'+options.length+' pools available</strong><span>'+(optionsExpanded?"Showing all available pools":"Showing the first "+Math.min(5,options.length)+" pools")+'</span></div>':"";
+ $("optionsList").innerHTML=intro+cards+toggle;
 }
-
+function togglePools(){
+ if(chosenProvider!=="smsbower"||optionsCache.length<=5)return;
+ optionsExpanded=!optionsExpanded;renderOptions(optionsCache);
+}
+function changeSelectedPool(){
+ if(chosenProvider!=="smsbower")return;
+ selectedOption=null;$("purchaseSummary").innerHTML="";
+ $("changePoolButton").style.display="none";
+ showMessage("optionsMessage","");
+ setSection("optionsSection");renderOptions(optionsCache);
+}
 function chooseOption(index){
+ $("changePoolButton").style.display=chosenProvider==="smsbower"?"block":"none";
  if(index<0||index>=optionsCache.length)return;
  selectedOption=optionsCache[index];
  const price=servicePrice(selectedOption);
