@@ -25,7 +25,7 @@ function idOf(x: any) { return String(x?.id ?? x?.serviceId ?? x?.service_id ?? 
 function isAllowedEsimService(x: any) {
   const category = categoryOf(x);
   const text = [x?.name, x?.service_name, x?.title, x?.description, x?.details, category?.name, x?.productType, x?.product_type, x?.type].filter(Boolean).join(" ").toLowerCase();
-  if (/physical\s*sim|sim\s*card/.test(text)) return false;
+  if (/physical\s*sim|plastic\s*sim/.test(text)) return false;
   return /e-?sim|electronic\s*sim/.test(text);
 }
 function categoryOf(x: any) {
