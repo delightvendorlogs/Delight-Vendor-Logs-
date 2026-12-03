@@ -21,7 +21,8 @@ function logId(x:any){return String(x?._id??x?.id??"");}
 function normalize(x:any,cfg:any={},globalRule:any={}){
  const cat=x?.category??{},sub=x?.subCategory??{};
  const id=logId(x),categoryId=String(cat?._id??cat?.id??x?.logsType??"other"),displayName=String(x?.title??x?.name??x?.logsType??"Service");
- const categoryName=String(cat?.logsType??cat?.name??x?.logsType??"Other");
+ const rawCategoryName=String(cat?.logsType??cat?.name??x?.logsType??"Other");
+ const categoryName=KIND==="DVL"&&/^(tools|working tools)$/i.test(rawCategoryName.trim())?"All Working Tools":rawCategoryName;
  const apiUnitPrice=Number(x?.apiUnitPrice);
  const listUnitPrice=Number(x?.listUnitPrice??x?.unitPrice??0);
  const resellerDiscountAmount=Number(x?.resellerDiscountAmount??0);
