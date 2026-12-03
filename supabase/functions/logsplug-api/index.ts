@@ -20,7 +20,7 @@ function catsArray(x:any):any[]{const a=x?.data?.categories??x?.categories??x?.d
 function logId(x:any){return String(x?._id??x?.id??"");}
 function normalize(x:any,cfg:any={}){
  const cat=x?.category??{},sub=x?.subCategory??{};
- const id=logId(x),categoryId=String(cat?._id??cat?.id??x?.logsType??"other"),displayName=String(x?.name??x?.title??x?.logsType??"Service");
+ const id=logId(x),categoryId=String(cat?._id??cat?.id??x?.logsType??"other"),displayName=String(x?.title??x?.name??x?.logsType??"Service");
  const categoryName=String(cat?.logsType??cat?.name??x?.logsType??"Other");
  const apiUnitPrice=Number(x?.apiUnitPrice);
  const listUnitPrice=Number(x?.listUnitPrice??x?.unitPrice??0);
