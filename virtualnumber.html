@@ -121,6 +121,26 @@ p{line-height:1.5}
 .pool-option-bottom small{margin:0;text-align:right}
 .pool-expand-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;margin-top:4px;background:#211c0d;border:1px solid var(--border);border-radius:12px;color:var(--gold-light);font-weight:850}
 .pool-change-btn{margin-top:12px;color:var(--gold-light);border-color:var(--border)}
+/* Server 2 pool selector — mirrors the BJVERIFY selection layout in Delight Vendor gold/black. */
+.sms-pool-options{display:grid;gap:12px;margin:12px 0;width:100%}
+.sms-pool-heading{display:grid;gap:4px}
+.sms-pool-heading strong{font-size:15px;color:var(--gold-light)}
+.sms-pool-heading small{color:var(--muted);font-size:12px;line-height:1.45}
+.sms-pool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.sms-pool-option{display:grid;gap:8px;width:100%;min-width:0;text-align:left;padding:13px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,#1b1b1b,#111);color:var(--text);font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.sms-pool-option[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(145deg,#292312,#17140c);box-shadow:0 0 0 1px rgba(212,175,55,.25)}
+.sms-pool-option-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sms-pool-option-top strong{font-size:14px;overflow-wrap:anywhere}
+.sms-pool-selected{font-size:11px;font-weight:800;color:var(--gold-light);white-space:nowrap}
+.sms-pool-price{font-size:17px;line-height:1.2;color:var(--gold-light)}
+.sms-pool-stock{color:var(--muted);font-size:12px}
+.sms-pool-stock.available{color:#83edac}.sms-pool-stock.unavailable{color:#ffaaaa}
+.sms-pool-option:disabled{opacity:.55;cursor:not-allowed}
+.sms-pool-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:12px;margin-top:2px;border:1px solid var(--border);border-radius:12px;background:#211c0d;color:var(--gold-light);font-weight:850}
+.sms-pool-toggle[hidden],.sms-pool-grid[hidden]{display:none!important}
+.pool-change-btn{min-height:46px;border-radius:12px}
+@media(max-width:480px){.sms-pool-grid{grid-template-columns:1fr}.sms-pool-option{padding:14px}.sms-pool-toggle{min-height:46px}}
+
 .section{display:none}
 .section.active{display:block}
 .notice{border:1px solid var(--border);background:rgba(212,175,55,.07);color:#e8dba9;padding:13px;border-radius:11px;font-size:13px;line-height:1.6}
@@ -1397,21 +1417,35 @@ async function selectService(index){
 
 function renderOptions(options){
  const isPoolFlow=chosenProvider==="smsbower";
- const visible=isPoolFlow&&!optionsExpanded?options.slice(0,5):options;
+ if(!isPoolFlow){
+  const cards=(options||[]).map((o,i)=>{
+   const price=servicePrice(o);
+   const hasStock=!!(o&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,"stock"));
+   const stock=hasStock?Number(o.stock):NaN,hasStockValue=hasStock&&Number.isFinite(stock);
+   const available=hasStockValue?stock>0&&o.available!==false:o?.available!==false;
+   const availabilityLine=hasStockValue
+    ? '<small class="server-availability '+(available?"available":"unavailable")+'">'+(available?"● "+stock+" number"+(stock===1?"":"s")+" available":"● Currently unavailable")+'</small>'
+    : '<small>'+escapeHTML(o?.description||o?.availability||"Tap to select this option")+'</small>';
+   return '<button type="button" class="option-button" '+(!available?"disabled":"")+' onclick="'+(available?"chooseOption("+i+")":"")+'"><span class="pool-option-top"><span class="pool-option-name">'+escapeHTML(optionLabel(o))+'</span><span class="pool-option-arrow">›</span></span><span class="pool-option-bottom"><strong class="pool-option-price">'+(price===null?"Price unavailable":escapeHTML(money(price)))+'</strong>'+availabilityLine+'</span></button>';
+  }).join("");
+  $("optionsList").innerHTML=cards;
+  return;
+ }
+ const total=options.length;
+ const visible=optionsExpanded?options:options.slice(0,5);
  const cards=visible.map(o=>{
   const i=options.indexOf(o),price=servicePrice(o);
   const hasStock=!!(o&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,"stock"));
   const stock=hasStock?Number(o.stock):NaN,hasStockValue=hasStock&&Number.isFinite(stock);
   const available=hasStockValue?stock>0&&o.available!==false:o?.available!==false;
+  const selected=selectedOption===o;
   const availabilityLine=hasStockValue
-   ? '<small class="server-availability '+(available?"available":"unavailable")+'">'+(available?"● "+stock+" number"+(stock===1?"":"s")+" available":"● Currently unavailable")+'</small>'
-   : '<small>'+escapeHTML(o?.description||o?.availability||"Tap to select this pool")+'</small>';
-  const disabled=!available;
-  return '<button type="button" class="option-button pool-option-card" '+(disabled?"disabled":"")+' onclick="'+(disabled?"":"chooseOption("+i+")")+'"><span class="pool-option-top"><span class="pool-option-name">'+escapeHTML(optionLabel(o))+'</span><span class="pool-option-arrow">›</span></span><span class="pool-option-bottom"><strong class="pool-option-price">'+(price===null?"Price unavailable":escapeHTML(money(price)))+'</strong>'+availabilityLine+'</span></button>';
+   ? '<small class="sms-pool-stock '+(available?"available":"unavailable")+'">'+(available?Number(stock).toLocaleString()+" numbers available":"Currently unavailable")+'</small>'
+   : '<small class="sms-pool-stock">'+escapeHTML(o?.description||o?.availability||"Tap to select this pool")+'</small>';
+  return '<button type="button" class="sms-pool-option" aria-pressed="'+String(selected)+'" '+(!available?"disabled":"")+' onclick="'+(available?"chooseOption("+i+")":"")+'"><span class="sms-pool-option-top"><strong>'+escapeHTML(optionLabel(o))+'</strong><span class="sms-pool-selected">'+(selected?"Selected":"Select")+'</span></span><strong class="sms-pool-price">'+(price===null?"Price unavailable":escapeHTML(money(price)))+'</strong>'+availabilityLine+'</button>';
  }).join("");
- const toggle=isPoolFlow&&options.length>5? '<button type="button" class="pool-expand-btn" onclick="togglePools()">'+(optionsExpanded?"Show less":"Show all pools ("+options.length+")")+(optionsExpanded?" ⌃":" ⌄")+'</button>':"";
- const intro=isPoolFlow&&options.length? '<div class="pool-list-intro"><strong>'+options.length+' pools available</strong><span>'+(optionsExpanded?"Showing all available pools":"Showing the first "+Math.min(5,options.length)+" pools")+'</span></div>':"";
- $("optionsList").innerHTML=intro+cards+toggle;
+ const toggle=total>5?'<button type="button" class="app-button secondary sms-pool-toggle" aria-expanded="'+String(optionsExpanded)+'" onclick="togglePools()">'+(optionsExpanded?"Show less ↑":"Show all pools ("+total+") ↓")+'</button>':"";
+ $("optionsList").innerHTML='<section class="sms-pool-options" aria-label="Choose a Server 2 number pool"><div class="sms-pool-heading"><strong>Choose a number pool</strong><small>Compare the price and available numbers, then select the option you prefer.</small></div><div class="sms-pool-grid">'+cards+'</div>'+toggle+'</section>';
 }
 function togglePools(){
  if(chosenProvider!=="smsbower"||optionsCache.length<=5)return;
@@ -1419,6 +1453,8 @@ function togglePools(){
 }
 function changeSelectedPool(){
  if(chosenProvider!=="smsbower")return;
+ const selectedIndex=optionsCache.indexOf(selectedOption);
+ optionsExpanded=selectedIndex>=5;
  selectedOption=null;$("purchaseSummary").innerHTML="";
  $("changePoolButton").style.display="none";
  showMessage("optionsMessage","");
