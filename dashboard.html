@@ -4173,8 +4173,6 @@ const supabaseClient =
 let allServices = [];
 
 let categories = [];
-let categoriesLastLoadedAt = 0;
-const CATEGORIES_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let selectedCategory = "Home";
 
@@ -4188,8 +4186,6 @@ let productsLoaded = false;
 
 const PRODUCTS_CACHE_KEY =
     "delight_vendor_products_cache_v2";
-const PRODUCTS_CACHE_TIME_KEY = PRODUCTS_CACHE_KEY + "_saved_at";
-const PRODUCTS_CACHE_TTL_MS = 60 * 1000;
 
 
 /* =========================================================
@@ -4888,8 +4884,6 @@ function categoryMatches(
 
 async function loadCategories(){
 
-    if(Date.now() - categoriesLastLoadedAt < CATEGORIES_CACHE_TTL_MS) return;
-
     const {
         data,
         error
@@ -4928,7 +4922,6 @@ async function loadCategories(){
 
     categories =
         data || [];
-    categoriesLastLoadedAt = Date.now();
 
 
     renderCategories();
@@ -5096,7 +5089,6 @@ function saveProductsToCache(
                 products
             )
         );
-        localStorage.setItem(PRODUCTS_CACHE_TIME_KEY, String(Date.now()));
 
     }catch(error){
 
@@ -5116,15 +5108,6 @@ async function loadProducts(){
 
     const hasCache =
         loadProductsFromCache();
-    let cachedAt = 0;
-    try{cachedAt = Number(localStorage.getItem(PRODUCTS_CACHE_TIME_KEY) || 0);}catch{}
-    if(hasCache && cachedAt && Date.now() - cachedAt < PRODUCTS_CACHE_TTL_MS){
-        productsLoading = false;
-        productsLoaded = true;
-        if(selectedCategory !== "Home") renderServices();
-        return;
-    }
-
     productsLoading = true;
 
 
