@@ -5954,15 +5954,8 @@ async function startDashboard(){
 
 startDashboard();
 
-setInterval(() => {
-    loadCategories();
-}, 60000);
-
-document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-        loadCategories();
-    }
-});
+/* Categories load once when the dashboard starts.
+   No background category polling or visibility-triggered reload. */
 
 </script>
 
