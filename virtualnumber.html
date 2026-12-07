@@ -1042,14 +1042,14 @@ async function init(){
    return;
   }
   clearMessages();
-  await refreshOrders();
+  await Promise.allSettled([refreshOrders(),refreshWallet()]);
   if(generation!==initGeneration)return;
 
   // The USA tab is the default landing view; users can still switch tabs normally.
   if(poller)clearInterval(poller);
-  poller=setInterval(()=>{if(currentUser)refreshOrders();},10000);
+  poller=setInterval(()=>{if(currentUser)refreshOrders();},30000);
   if(fetchSmsPoller)clearInterval(fetchSmsPoller);
-  fetchSmsPoller=setInterval(()=>{if(currentUser)refreshFetchSmsOrders();},5000);
+  fetchSmsPoller=setInterval(()=>{if(currentUser)refreshFetchSmsOrders();},20000);
   await openUSA();
  }catch(e){
   console.error("Page initialization failed:",e);
@@ -1565,7 +1565,7 @@ async function refreshFetchSmsOrders(){
  fetchSmsRefreshing=true;
  try{
   const {data,error}=await sb.from("virtual_number_orders")
-   .select("*")
+   .select("id,provider_order_id")
    .eq("user_id",userId)
    .eq("provider_key","fetchsms")
    .eq("status","waiting")
@@ -1575,12 +1575,12 @@ async function refreshFetchSmsOrders(){
   if(error)throw error;
   if(currentUser?.id!==userId || !data?.length)return;
   const codesBefore=new Map(allOrders.map(o=>[String(o.id),getCode(o)]));
-  await Promise.allSettled(data.map(o=>
+  const statusResults=await Promise.allSettled(data.map(o=>
    invoke("fetchsms","status",orderActionPayload(o))
   ));
   if(currentUser?.id===userId){
-   await Promise.allSettled([loadOrders(),refreshWallet()]);
-   
+   await loadOrders();
+   if(statusResults.some(result=>result.status==="fulfilled"&&result.value?.refunded))await refreshWallet();
   }
  }catch(e){
   console.warn("Fetch SMS automatic status refresh failed:",e);
@@ -1595,7 +1595,7 @@ async function refreshOrders(){
  refreshingOrders=true;
  try{
   // First render the latest saved order list and wallet balance.
-  await Promise.allSettled([loadOrders(),refreshWallet()]);
+  await loadOrders();
   if(currentUser?.id!==userId)return;
   const codesBefore=new Map(allOrders.map(o=>[String(o.id),getCode(o)]));
 
@@ -1623,8 +1623,8 @@ async function refreshOrders(){
 
   // Fetch from Supabase again after provider checks so new OTPs are displayed.
   if(currentUser?.id!==userId)return;
-  await Promise.allSettled([loadOrders(),refreshWallet()]);
-  if(refundedUnavailable)showGlobal("The provider had no number in stock. Your wallet refund has been confirmed.","info");
+  await loadOrders();
+  if(refundedUnavailable){await refreshWallet();showGlobal("The provider had no number in stock. Your wallet refund has been confirmed.","info");}
   
  }finally{
   refreshingOrders=false;
@@ -1642,7 +1642,7 @@ async function loadOrders(){
 
  try{
   const {data,error}=await sb.from("virtual_number_orders")
-   .select("*")
+   .select("id,numpool_order_id,service_code,service_name,country_id,country_name,number,customer_price_ngn,status,otp_code,full_sms,purchased_at,code_received_at,cancelled_at,refunded_at,created_at,updated_at,server,country_key,provider_key,provider_order_id,provider_expires_at,provider_state,refund_processed_at,server_id,server_name,activation_id,provider_activation_id,phone_number,sms_code,sms_text,code,text,provider,provider_id,service,price,provider_usd,markup_percent,server_label")
    .eq("user_id",userId)
    .order("created_at",{ascending:false})
    .limit(50);
