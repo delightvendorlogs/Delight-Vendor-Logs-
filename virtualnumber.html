@@ -1047,9 +1047,9 @@ async function init(){
 
   // The USA tab is the default landing view; users can still switch tabs normally.
   if(poller)clearInterval(poller);
-  poller=setInterval(()=>{if(currentUser)refreshOrders();},30000);
+  poller=setInterval(()=>{if(currentUser)refreshOrders();},10000);
   if(fetchSmsPoller)clearInterval(fetchSmsPoller);
-  fetchSmsPoller=setInterval(()=>{if(currentUser)refreshFetchSmsOrders();},20000);
+  fetchSmsPoller=setInterval(()=>{if(currentUser)refreshFetchSmsOrders();},5000);
   await openUSA();
  }catch(e){
   console.error("Page initialization failed:",e);
