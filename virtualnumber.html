@@ -936,7 +936,7 @@ async function resolveOrderServiceNames(orders){
     const payload=provider==="virtualsms"?{country:country||undefined,countryId:order.country_id||undefined}:
       provider==="smsbower"?{country_id:Number(order.country_id||country),country_name:order.country_name||"",version:"V1"}:
       provider==="textverified"?{numberType:"mobile",reservationType:"verification"}:{};
-    const response=await invoke(provider,"services",payload);
+    const response=await getProviderCatalog(provider,"services",payload,provider==="fetchsms"?5*60*1000:CATALOG_CACHE_TTL);
     const rows=normalizeServices(response);
     return new Map(rows.flatMap(item=>{
      const code=serviceCode(item).trim().toLowerCase();
@@ -1138,12 +1138,57 @@ async function openSmsBower(){
  await loadCountries();
 }
 
+const CATALOG_CACHE_TTL=30*60*1000;
+const catalogMemoryCache=new Map();
+const catalogInflight=new Map();
+function catalogHasRows(value,depth=0){
+ if(depth>5||value==null)return false;
+ if(Array.isArray(value))return value.length>0;
+ if(typeof value!=="object")return false;
+ for(const key of ["countries","services","results","items","data","available"]){
+  if(Object.prototype.hasOwnProperty.call(value,key))return catalogHasRows(value[key],depth+1);
+ }
+ return Object.keys(value).length>0;
+}
+function catalogStorageKey(provider,action,payload){
+ return "dv_vn_catalog_v1:"+provider+":"+action+":"+JSON.stringify(payload||{});
+}
+async function getProviderCatalog(provider,action,payload={},ttl=CATALOG_CACHE_TTL){
+ const key=catalogStorageKey(provider,action,payload);
+ const now=Date.now();
+ const memory=catalogMemoryCache.get(key);
+ if(memory&&memory.expiresAt>now)return memory.value;
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved){
+   const parsed=JSON.parse(saved);
+   if(parsed&&parsed.expiresAt>now&&catalogHasRows(parsed.value)){
+    catalogMemoryCache.set(key,parsed);
+    return parsed.value;
+   }
+   localStorage.removeItem(key);
+  }
+ }catch{}
+ if(catalogInflight.has(key))return catalogInflight.get(key);
+ const request=(async()=>{
+  const value=await invoke(provider,action,payload);
+  if(catalogHasRows(value)){
+   const entry={expiresAt:Date.now()+ttl,value};
+   catalogMemoryCache.set(key,entry);
+   try{localStorage.setItem(key,JSON.stringify(entry));}catch{}
+  }
+  return value;
+ })();
+ catalogInflight.set(key,request);
+ try{return await request;}
+ finally{catalogInflight.delete(key);}
+}
 async function loadCountries(){
  if(countryLoading)return;
  countryLoading=true;
  const provider=chosenProvider||"virtualsms";
  try{
-  const response=await invoke(provider,"countries",{version:"V1"});
+  const response=await getProviderCatalog(provider,"countries",{version:"V1"});
   const normalized=normalizeCountries(response);
   const isUnitedStates=c=>{
    const name=String(c?.name||"").trim().toLowerCase();
