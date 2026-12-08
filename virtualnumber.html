@@ -1043,6 +1043,7 @@ async function init(){
   }
   clearMessages();
   await refreshOrders();
+  await refreshWallet();
   if(generation!==initGeneration)return;
 
   // The USA tab is the default landing view; users can still switch tabs normally.
@@ -1614,7 +1615,7 @@ async function refreshFetchSmsOrders(){
 }
 
 async function refreshOrders(){
- if(!currentUser||refreshingOrders||!hasPendingNonFetchSmsOrders())return;
+ if(!currentUser||refreshingOrders)return;
  const userId=currentUser.id;
  refreshingOrders=true;
  try{
