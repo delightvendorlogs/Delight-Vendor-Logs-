@@ -345,7 +345,7 @@ async function getVirtualSmsPriceOverrides(countryId: number): Promise<Map<strin
 
     const byService = new Map<string, number>();
     for (const row of data ?? []) {
-      byService.set(str(row.service_code).toLowerCase(), num(row.markup_percent, 0));
+      byService.set(str(row.service_code), num(row.markup_percent, 0));
     }
 
     virtualSmsOverrideCache.set(countryId, {
@@ -404,7 +404,7 @@ async function getMarkup(
   service: string,
   countryId: number | null,
 ): Promise<number> {
-  const serviceKey = service.toLowerCase();
+  const serviceKey = service;
 
   if (countryId !== null) {
     const overrides = await getVirtualSmsPriceOverrides(countryId);
