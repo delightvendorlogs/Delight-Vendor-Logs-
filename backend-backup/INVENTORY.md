@@ -14,3 +14,7 @@ The live-function source export has started. The following live function source 
 This is **not yet a complete backup**: 19 live Edge Functions remain to be exported. Database schema, RLS policies, SQL function definitions, trigger definitions, cron definitions, Auth users, Storage file bytes, and runtime secrets have not yet been exported.
 
 No production project, production data, keys, or main branch were changed. Runtime secret values must never be committed to GitHub.
+
+
+## Cloudflare backend preparation
+A separate, health-only Worker scaffold has been added under `cloudflare-api/` for deployment as `delight-vendor-logs-api` from this backup branch. It is not connected to D1 and contains no customer or business routes. It is intentionally separate from the existing static-assets Worker. No production deployment or live website setting was changed.
