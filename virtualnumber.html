@@ -1047,9 +1047,15 @@ async function init(){
 
   // The USA tab is the default landing view; users can still switch tabs normally.
   if(poller)clearInterval(poller);
-  poller=setInterval(()=>{if(currentUser)refreshOrders();},10000);
+  // Poll only while there are orders that still need provider verification.
+  // Pause background network activity when this tab is not visible.
+  poller=setInterval(()=>{
+   if(currentUser && document.visibilityState==="visible" && hasPendingNonFetchSmsOrders()) refreshOrders();
+  },15000);
   if(fetchSmsPoller)clearInterval(fetchSmsPoller);
-  fetchSmsPoller=setInterval(()=>{if(currentUser)refreshFetchSmsOrders();},5000);
+  fetchSmsPoller=setInterval(()=>{
+   if(currentUser && document.visibilityState==="visible" && hasPendingFetchSmsOrders()) refreshFetchSmsOrders();
+  },15000);
   await openUSA();
  }catch(e){
   console.error("Page initialization failed:",e);
@@ -1559,27 +1565,46 @@ function goBack(){
  else setSection(null);
 }
 
+function hasPendingFetchSmsOrders(){
+ return allOrders.some(o=>
+  orderProvider(o)==="fetchsms" &&
+  normalizeStatus(o)==="waiting" &&
+  !getCode(o) &&
+  Boolean(providerOrderId(o))
+ );
+}
+
+function hasPendingNonFetchSmsOrders(){
+ return allOrders.some(o=>{
+  const provider=orderProvider(o);
+  const status=normalizeStatus(o);
+  return provider!=="fetchsms" &&
+   !getCode(o) &&
+   (status==="waiting" || status==="received") &&
+   Boolean(provider) &&
+   (Boolean(providerOrderId(o)) || provider==="virtualsms");
+ });
+}
+
 async function refreshFetchSmsOrders(){
- if(!currentUser||fetchSmsRefreshing)return;
+ if(!currentUser||fetchSmsRefreshing||!hasPendingFetchSmsOrders())return;
  const userId=currentUser.id;
  fetchSmsRefreshing=true;
  try{
-  const {data,error}=await sb.from("virtual_number_orders")
-   .select("*")
-   .eq("user_id",userId)
-   .eq("provider_key","fetchsms")
-   .eq("status","waiting")
-   .not("provider_order_id","is",null)
-   .order("created_at",{ascending:true})
-   .limit(10);
-  if(error)throw error;
-  if(currentUser?.id!==userId || !data?.length)return;
-  const codesBefore=new Map(allOrders.map(o=>[String(o.id),getCode(o)]));
-  await Promise.allSettled(data.map(o=>
+  // Reuse the already-loaded order list instead of querying the same table again.
+  const data=allOrders.filter(o=>
+   orderProvider(o)==="fetchsms" &&
+   normalizeStatus(o)==="waiting" &&
+   !getCode(o) &&
+   Boolean(providerOrderId(o))
+  ).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).slice(0,10);
+  if(currentUser?.id!==userId || !data.length)return;
+  const results=await Promise.allSettled(data.map(o=>
    invoke("fetchsms","status",orderActionPayload(o))
   ));
   if(currentUser?.id===userId){
-   await Promise.allSettled([loadOrders(),refreshWallet()]);
+   await loadOrders();
+   if(results.some(r=>r.status==="fulfilled"&&r.value?.refunded)) await refreshWallet();
   }
  }catch(e){
   console.warn("Fetch SMS automatic status refresh failed:",e);
@@ -1589,14 +1614,14 @@ async function refreshFetchSmsOrders(){
 }
 
 async function refreshOrders(){
- if(!currentUser||refreshingOrders)return;
+ if(!currentUser||refreshingOrders||!hasPendingNonFetchSmsOrders())return;
  const userId=currentUser.id;
  refreshingOrders=true;
  try{
-  // First render the latest saved order list and wallet balance.
-  await Promise.allSettled([loadOrders(),refreshWallet()]);
+  // Refresh saved orders before checking providers. Wallet refresh is only needed
+  // when a provider confirms a refund.
+  await loadOrders();
   if(currentUser?.id!==userId)return;
-  const codesBefore=new Map(allOrders.map(o=>[String(o.id),getCode(o)]));
 
   // Ask the correct provider for fresh status on pending real orders.
   // The provider action saves any received OTP/SMS into Supabase.
@@ -1622,8 +1647,11 @@ async function refreshOrders(){
 
   // Fetch from Supabase again after provider checks so new OTPs are displayed.
   if(currentUser?.id!==userId)return;
-  await Promise.allSettled([loadOrders(),refreshWallet()]);
-  if(refundedUnavailable)showGlobal("The provider had no number in stock. Your wallet refund has been confirmed.","info");
+  await loadOrders();
+  if(refundedUnavailable){
+   await refreshWallet();
+   showGlobal("The provider had no number in stock. Your wallet refund has been confirmed.","info");
+  }
   
  }finally{
   refreshingOrders=false;
