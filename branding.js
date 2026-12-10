@@ -28,8 +28,8 @@
       wallet:"wallet",transactions:"transactions",
       purchases:"purchases",pending:"purchases",orders:"purchases",
       virtualnumber:"numbers",numbers:"numbers",number:"numbers",
-      categories:"logs",sociallogs:"logs",logs:"logs",products:"logs",services:"logs",gmail:"logs",
-      boosting:"boosting",profile:"profile",
+      categories:"logs",sociallogs:"logs",logs:"logs",products:"logs",services:"logs",gmail:"logs", "working-profile":"logs",workingprofile:"logs",
+      boosting:"boosting", "flight-ticket":"flight",flightticket:"flight", "tracking-number":"tracking",trackingnumber:"tracking", "ai-studio":"ai",aistudio:"ai",gift:"gift",profile:"profile",
       notification:"notifications",notifications:"notifications",
       "support-chat":"support",support:"support",refer:"refer"
     };
@@ -59,7 +59,7 @@
 
     const groups=[
       {title:"WALLET & ACTIVITY",items:[["wallet","Fund Wallet","wallet.html","◈"],["transactions","Transactions","transactions.html","▤"],["purchases","My Purchases","purchases.html","▣"]]},
-      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","#","✈"],["tracking","Tracking ID","#","⌖"],["ai","AI Studio","#","✧"]]},
+      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","flight-ticket.html","✈"],["tracking","Tracking Number","tracking-number.html","⌖"],["ai","AI Studio","ai-studio.html","✧"],["gift","Gift","gift.html","🎁"]]},
       {title:"ACCOUNT & SUPPORT",items:[["profile","Profile","profile.html","♙"],["refer","Refer & Earn","refer.html","♧"],["notifications","Notifications","notification.html","♢"],["support","Contact Support","support-chat.html","✉"]]}
     ];
     let panel=document.getElementById("menu"),overlay=document.getElementById("overlay");
@@ -92,7 +92,7 @@
       "dashboard.html":"dashboard","wallet.html":"wallet","transactions.html":"transactions",
       "purchases.html":"purchases","pending.html":"purchases","categories.html":"logs",
       "sociallogs.html":"logs","logs.html":"logs","products.html":"logs","services.html":"logs",
-      "gmail.html":"logs","virtualnumber.html":"numbers","boosting.html":"boosting",
+      "gmail.html":"logs","working-profile.html":"logs","virtualnumber.html":"numbers","boosting.html":"boosting","flight-ticket.html":"flight","tracking-number.html":"tracking","ai-studio.html":"ai","gift.html":"gift",
       "profile.html":"profile","refer.html":"refer","notification.html":"notifications",
       "support-chat.html":"support"
     };
