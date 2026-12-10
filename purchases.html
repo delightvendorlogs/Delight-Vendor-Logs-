@@ -6,6 +6,7 @@ main{padding-bottom:125px!important}
 @media(min-width:761px){.dv-bottom-nav{bottom:14px;width:min(100% - 32px,560px);border:1px solid #57451f;border-radius:18px}}
 </style>
 
+<style id="dv-copy-feedback-style">.copy-feedback{margin:0 0 14px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.45}.copy-feedback.error{display:block;background:#341515;color:#ffd1d1;border:1px solid #633}</style>
 </head>
 <!DOCTYPE html>
 <html lang="en">
@@ -404,7 +405,8 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 
 <header class="dv-list-header"><div><span>ACCOUNT ACTIVITY</span><h1>My Purchases</h1><p>Track your orders, virtual numbers and delivery status.</p></div><a href="dashboard.html">← Dashboard</a></header>
 
-<main>\n<div id="copyFeedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
+<main>
+<div id="copyFeedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
 
 
 
@@ -616,9 +618,14 @@ async function copyContent(
             error
         );
 
-        alert(
-            "❌ Could not copy. Please select the text manually."
-        );
+        const feedback=document.getElementById("copyFeedback");
+        if(feedback){
+            feedback.textContent="Could not copy. Please select the text manually.";
+            feedback.hidden=false;
+            feedback.className="copy-feedback error";
+        }else{
+            button.textContent="Select text manually";
+        }
 
     }
 
