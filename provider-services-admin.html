@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Pricing — Delight Vendor Logs Admin</title>
+<link rel="stylesheet" href="site-theme.css">
+<style>
+:root{color-scheme:dark}body{margin:0;background:#090a0d;color:#f5f0df;font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:980px;margin:auto;padding:20px 15px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 15px;border-bottom:1px solid #4b3c20;background:#101116}header a{color:#f0cd70;text-decoration:none}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 7px}.sub{color:#a9a394;font-size:13px;margin-top:5px}.card{background:#141519;border:1px solid #4a3b21;border-radius:16px;padding:16px;margin:14px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#c5b98f;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #4a4438;border-radius:10px;background:#0d0e12;color:#fff;font:inherit}.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.toggle{display:flex;align-items:center;gap:8px;color:#ddd}.save{border:0;border-radius:10px;padding:11px 18px;background:#e3bc55;color:#17130a;font-weight:850}.status{margin:10px 0;color:#c6b991;font-size:13px}.status.error{color:#ff9c91}.status.ok{color:#8de0a5}.hint{color:#aaa18c;font-size:12px;line-height:1.5;margin-top:10px}@media(max-width:560px){.row{grid-template-columns:1fr}.actions{align-items:stretch;flex-direction:column}.save{width:100%}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div><h1>Service Pricing</h1><div class="sub">Delight Vendor Logs · Admin</div></div><a href="admin.html">← Admin dashboard</a></header>
+<main class="wrap">
+ <p class="sub">Set a fixed selling price or add a percentage markup to the current service price. Changes apply to new purchases.</p>
+ <div id="status" class="status">Loading pricing settings…</div>
+ <section id="pricingList"></section>
+</main>
+<script>
+const db=window.supabase.createClient("https://hkfhehbhmucymusaytoe.supabase.co","sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_");
+const $=id=>document.getElementById(id);
+const labels={"working-profile":"Working Pictures","tracking-number":"Tracking Number","flight-ticket":"Flight Ticket","ai-studio":"AI Studio","gift":"Gift"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(action,body={}){const {data,error}=await db.functions.invoke("provider-services",{body:{action,body}});if(error)throw new Error(data?.error||error.message||"Request failed.");if(data?.error)throw new Error(data.error);return data}
+async function load(){try{const {data:{user},error}=await db.auth.getUser();if(error||!user){location.href="login.html";return}const d=await api("adminPricingLoad");const saved=new Map((d.pricing||[]).map(x=>[x.service_key,x]));const keys=Object.keys(labels);$("pricingList").innerHTML=keys.map(key=>{const x=saved.get(key)||{service_key:key,service_name:labels[key],pricing_mode:"markup",markup_percent:0,fixed_price:"",enabled:key!=="gift"};return '<article class="card" data-key="'+key+'"><h2>'+labels[key]+'</h2><div class="sub">'+(key==="ai-studio"?"The markup or fixed price applies to each AI tool.":key==="working-profile"?"Applies to live Working Pictures listings. Manually-added items keep their existing product prices.":key==="gift"?"Gift pricing can be configured here; Gift ordering still needs its service connection.":"Applies to new purchases.")+'</div><div class="row" style="margin-top:14px"><div class="field"><label>Pricing method</label><select data-field="pricing_mode"><option value="markup" '+(x.pricing_mode==="markup"?"selected":"")+'>Markup percentage</option><option value="fixed" '+(x.pricing_mode==="fixed"?"selected":"")+'>Fixed price (NGN)</option></select></div><div class="field"><label>Markup (%)</label><input data-field="markup_percent" type="number" min="0" step="0.01" value="'+esc(x.markup_percent??0)+'"></div><div class="field"><label>Fixed price (₦)</label><input data-field="fixed_price" type="number" min="1" step="1" value="'+esc(x.fixed_price??"")+'" placeholder="Only used for fixed pricing"></div></div><div class="actions"><label class="toggle"><input data-field="enabled" type="checkbox" '+(x.enabled?"checked":"")+'> Enabled</label><button class="save" type="button" data-save="'+key+'">Save '+labels[key]+'</button></div></article>'}).join("");$("pricingList").querySelectorAll("[data-save]").forEach(btn=>btn.onclick=()=>save(btn.dataset.save));$("status").textContent="Pricing settings loaded.";$("status").className="status ok"}catch(e){$("status").textContent=e.message;$("status").className="status error"}}
+async function save(key){const card=$("pricingList").querySelector('[data-key="'+key+'"]');const val=name=>card.querySelector('[data-field="'+name+'"]');const body={service_key:key,service_name:labels[key],pricing_mode:val("pricing_mode").value,markup_percent:val("markup_percent").value,fixed_price:val("fixed_price").value,enabled:val("enabled").checked};const btn=card.querySelector("[data-save]");btn.disabled=true;btn.textContent="Saving…";try{await api("adminPricingSave",body);$("status").textContent=labels[key]+" pricing saved.";$("status").className="status ok"}catch(e){$("status").textContent=e.message;$("status").className="status error"}finally{btn.disabled=false;btn.textContent="Save "+labels[key]}}
+load();
+</script>
+</body></html>
