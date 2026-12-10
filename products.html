@@ -390,18 +390,18 @@ image.style.display="none";
 video.src=product.video_url;
 video.style.display="block";
 video.play().catch(()=>{});
-viewFull.style.display="inline-flex";
-viewFull.dataset.url=product.video_url;
-viewFull.dataset.kind="video";
+viewFull.style.display="none";
+
+
 }else if(product.image_url&&String(product.image_url).trim()!==""){
 video.pause();video.removeAttribute("src");video.load();video.style.display="none";
 image.src=product.image_url;
 image.alt=product.name||"Service";
 image.style.display="block";
 image.onerror=()=>{image.style.display="none";viewFull.style.display="none"};
-viewFull.style.display="inline-flex";
-viewFull.dataset.url=product.image_url;
-viewFull.dataset.kind="image";
+viewFull.style.display="none";
+
+
 }else{
 image.style.display="none";video.style.display="none";viewFull.style.display="none";
 }
