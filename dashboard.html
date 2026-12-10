@@ -4106,6 +4106,12 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
 
 
 <div id="menu" class="dv-approved-menu">
+    <div class="dv-menu-group" id="dvAdminDashboardMenu" hidden>
+      <div class="dv-menu-group-title">ADMINISTRATION</div>
+      <a class="menu-item" href="admin.html"><span class="menu-item-icon">⚙</span> Admin Dashboard <span class="dv-menu-item-arrow">›</span></a>
+    </div>
+
+    
     <div class="menu-head">
         <h3>Your Menu</h3>
         <button class="menu-close-btn" type="button" onclick="closeMenu()" aria-label="Close menu">✕</button>
@@ -6185,7 +6191,22 @@ main{max-width:1160px!important;margin:0 auto!important;padding:20px clamp(14px,
 </script><style id="dv-dashboard-final-grid-fix">
 .dv-feature-links.dv-quick-action-grid{display:grid!important;flex-direction:unset!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(max-width:650px){.dv-feature-links.dv-quick-action-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style></body>
+</style><script id="dv-admin-dashboard-recognition">
+(async function(){
+  const adminMenu=document.getElementById("dvAdminDashboardMenu");
+  if(!adminMenu) return;
+  try{
+    const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+    if(authError||!user) return;
+    const {data,error}=await supabaseClient.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+    if(!error&&data&&data.user_id===user.id) adminMenu.hidden=false;
+  }catch(error){
+    console.warn("Admin dashboard shortcut could not be checked.",error);
+  }
+})();
+</script>
+
+</body>
 
 </html>
 
