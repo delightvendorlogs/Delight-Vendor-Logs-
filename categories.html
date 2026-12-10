@@ -93,6 +93,7 @@ function routeFor(name){
  const key=String(name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
  if(key==="gmail"||key==="email")return "gmail.html";
  if(key==="accountlogs")return "sociallogs.html";
+ if(key==="boosting"||key==="socialboosting")return "boosting.html";
  if(key==="workingpictures"||key==="workingpicture")return "working-profile.html";
  if(key==="allsociallogs"||key==="sociallogs")return "sociallogs.html";
  if(key==="allcountriesnumber"||key==="allcountrynumber"||key==="allcountrynumbers"||key==="countriesnumber")return "virtualnumber.html";
@@ -107,7 +108,7 @@ function renderCategoryData(data){
  const rows=(data||[]).filter(c=>{
   if(!c||!c.name)return false;
   const key=String(c.name).toLowerCase().replace(/[^a-z0-9]/g,"");
-  return key!=="sociallogs"&&key!=="allsociallogs"&&key!=="boosting"&&key!=="allcountrynumber"&&key!=="allcountrynumbers"&&key!=="allcountriesnumber";
+  return key!=="sociallogs"&&key!=="allsociallogs"&&key!=="allcountrynumber"&&key!=="allcountrynumbers"&&key!=="allcountriesnumber";
  });
  if(!rows.length){
   box.innerHTML='<div class="state">No active log categories are available right now.</div>';
