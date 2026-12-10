@@ -22,7 +22,7 @@
 
   function setupCustomerNavigation(){
     const rawPath=(location.pathname.split("/").pop()||"dashboard.html").toLowerCase();
-    const page=rawPath.replace(/\\.html$/,"").replace(/[^a-z0-9_-]/g,"")||"dashboard";
+    const page=rawPath.replace(/\.html$/,"").replace(/[^a-z0-9_-]/g,"")||"dashboard";
     const activeMap={
       dashboard:"dashboard",home:"dashboard",
       wallet:"wallet",transactions:"transactions",
@@ -59,7 +59,7 @@
 
     const groups=[
       {title:"WALLET & ACTIVITY",items:[["wallet","Fund Wallet","wallet.html","◈"],["transactions","Transactions","transactions.html","▤"],["purchases","My Purchases","purchases.html","▣"]]},
-      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","flight-ticket.html","✈"],["tracking","Tracking Number","tracking-number.html","⌖"],["ai","AI Studio","ai-studio.html","✧"],["gift","Gift","gift.html","🎁"]]},
+      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","flight-ticket.html","✈"],["tracking","Tracking Number","tracking-number.html","⌖"],["ai","AI Studio","ai-studio.html","✧"],["gift","Gift","gift.html","🎁"],["logs","Working Pictures","working-profile.html","▧"]]},
       {title:"ACCOUNT & SUPPORT",items:[["profile","Profile","profile.html","♙"],["refer","Refer & Earn","refer.html","♧"],["notifications","Notifications","notification.html","♢"],["support","Contact Support","support-chat.html","✉"]]}
     ];
     let panel=document.getElementById("menu"),overlay=document.getElementById("overlay");
@@ -78,7 +78,8 @@
       const trigger=document.createElement("button");trigger.type="button";trigger.className="dv-global-menu-trigger";trigger.setAttribute("aria-label","Open menu");trigger.setAttribute("title","Open menu");trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';trigger.addEventListener("click",open);
       let pageHeader=document.querySelector("body > header, body > .page > header, header.topbar, header.top, header.dv-list-header");
       if(!pageHeader){pageHeader=document.createElement("header");pageHeader.className="dv-customer-header";pageHeader.innerHTML='<a class="dv-customer-brand" href="dashboard.html">Delight Vendor Logs</a>';document.body.insertBefore(pageHeader,document.body.firstChild);}
-      pageHeader.appendChild(trigger);
+      const navHost=pageHeader.querySelector(".nav, nav")||pageHeader;
+      if(!navHost.querySelector(".dv-global-menu-trigger"))navHost.appendChild(trigger);
     } else {
       // Dashboard has its own designed drawer. Add Dashboard first without replacing its markup.
       const head=panel.querySelector(".menu-head");
