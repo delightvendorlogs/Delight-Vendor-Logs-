@@ -3190,46 +3190,27 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
 
         <!-- GET ALL COUNTRY NUMBERS -->
 
-        <section class="dv-dashboard-section dv-quick-access"><div class="section-head"><h2>Quick Access</h2></div><div class="dv-feature-links" aria-label="Quick marketplace links">
-  <a class="dv-feature-link dv-feature-virtual" href="virtualnumber.html">
-    <span class="dv-feature-icon" aria-hidden="true">☎</span>
-    <span class="dv-feature-copy"><strong>All Country Numbers</strong><small>Get a number for verification</small><span class="dv-feature-cta">Explore ›</span></span>
-    <span class="dv-feature-arrow" aria-hidden="true">→</span>
-  </a>
-  <a class="dv-feature-link dv-feature-social" href="sociallogs.html">
-    <span class="dv-feature-icon" aria-hidden="true">▣</span>
-    <span class="dv-feature-copy"><strong>Account Logs</strong><small>Browse available accounts</small><span class="dv-feature-cta">Explore ›</span></span>
-    <span class="dv-feature-arrow" aria-hidden="true">→</span>
-  </a>
+        <section class="dv-dashboard-section dv-quick-access"><div class="section-head"><h2>Quick Access</h2></div><div class="dv-feature-links dv-quick-action-grid" aria-label="Quick actions">
+  <a class="dv-feature-link dv-feature-virtual" href="virtualnumber.html"><span class="dv-feature-icon" aria-hidden="true">☎</span><span class="dv-feature-copy"><strong>Virtual Number</strong><small>Get a number for verification</small></span><span class="dv-feature-arrow" aria-hidden="true">›</span></a>
+  <a class="dv-feature-link dv-feature-social" href="#dvServices"><span class="dv-feature-icon" aria-hidden="true">▦</span><span class="dv-feature-copy"><strong>Services</strong><small>Explore everything available</small></span><span class="dv-feature-arrow" aria-hidden="true">›</span></a>
+  <a class="dv-feature-link dv-feature-social" href="wallet.html"><span class="dv-feature-icon" aria-hidden="true">＋</span><span class="dv-feature-copy"><strong>Add Money</strong><small>Fund your wallet</small></span><span class="dv-feature-arrow" aria-hidden="true">›</span></a>
+  <a class="dv-feature-link dv-feature-virtual" href="transactions.html"><span class="dv-feature-icon" aria-hidden="true">↗</span><span class="dv-feature-copy"><strong>Transactions</strong><small>View wallet activity</small></span><span class="dv-feature-arrow" aria-hidden="true">›</span></a>
 </div></section>
 
 
-        <!-- CATEGORIES -->
-
-        <section id="browse-categories" class="dv-dashboard-section dv-browse-section"><div class="section-head"><h2>Browse Categories</h2><a class="dv-view-all" href="categories.html">View All <span>→</span></a></div>
-
-
-            <div class="categories">
-
-                <div
-                    id="categoryGrid"
-                    class="grid"
-                ></div>
-
-            </div>
-
+        <!-- MAIN SERVICES -->
+        <section id="dvServices" class="dv-dashboard-section dv-main-services">
+          <div class="section-head"><h2>Services</h2></div>
+          <div class="dv-service-shortcuts">
+            <a class="dv-service-shortcut" href="categories.html"><span class="dv-service-shortcut-icon">▦</span><span><strong>Logs</strong><small>Browse available digital logs</small></span><b>›</b></a>
+            <a class="dv-service-shortcut" href="virtualnumber.html"><span class="dv-service-shortcut-icon">☎</span><span><strong>Virtual Numbers</strong><small>Buy numbers for verification</small></span><b>›</b></a>
+            <a class="dv-service-shortcut" href="boosting.html"><span class="dv-service-shortcut-icon">↗</span><span><strong>Boosting</strong><small>Grow your social media</small></span><b>›</b></a>
+            <button class="dv-service-shortcut dv-service-pending" type="button" data-pending-service="Flight Ticket"><span class="dv-service-shortcut-icon">✈</span><span><strong>Flight Ticket</strong><small>Search and book flights</small></span><b>›</b></button>
+            <button class="dv-service-shortcut dv-service-pending" type="button" data-pending-service="Tracking ID"><span class="dv-service-shortcut-icon">⌖</span><span><strong>Tracking ID</strong><small>Find and reveal tracking details</small></span><b>›</b></button>
+            <button class="dv-service-shortcut dv-service-pending" type="button" data-pending-service="AI Studio"><span class="dv-service-shortcut-icon">✧</span><span><strong>AI Studio</strong><small>Create with AI tools</small></span><b>›</b></button>
+          </div>
         </section>
-
-        <!-- SOCIAL MEDIA BOOSTING PROMO -->
-        <section class="dv-dashboard-section dv-social-section"><div class="section-head"><h2>Social Media Boosting</h2><a class="dv-view-all" href="boosting.html">View All <span>→</span></a></div><a class="dv-boost-promo" href="boosting.html" aria-label="Open social media boosting">
-          <span class="dv-boost-promo-icon" aria-hidden="true">↗</span>
-          <span class="dv-boost-promo-copy">
-            <strong>Boost Your Social Media</strong>
-            <small>Grow your Instagram, TikTok, YouTube, Facebook and more. Choose a service and place your order.</small>
-            <span class="dv-boost-promo-cta">Explore Boosting Services <b>→</b></span>
-          </span>
-          <span class="dv-boost-promo-arrow" aria-hidden="true">›</span>
-        </a></section>
+        <div id="dvServicePendingNotice" class="dv-service-pending-notice" role="status" aria-live="polite" hidden></div>
 
         <!-- =====================================================
              SPECIAL SERVICE CARDS
@@ -4123,7 +4104,7 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
     <div class="menu-item" onclick="location.href='notification.html'"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span> Notifications</div>
     <div class="menu-item" onclick="openContactSupport()"><span class="menu-item-icon" aria-hidden="true">✉</span> Contact Support</div>
     <button id="menuCategoriesToggle" class="menu-item menu-categories-toggle" type="button" aria-expanded="false" aria-controls="menuCategoryList" onclick="toggleMenuCategories()">
-        <span class="menu-item-icon" aria-hidden="true">▦</span><span>All Categories</span><span class="menu-categories-chevron" aria-hidden="true">⌄</span>
+        <span class="menu-item-icon" aria-hidden="true">▦</span><span>Services</span><span class="menu-categories-chevron" aria-hidden="true">⌄</span>
     </button>
     <div id="menuCategoryList" class="menu-category-list" hidden></div>
     <div class="menu-item menu-logout" onclick="logoutFromDashboard()"><span class="menu-item-icon" aria-hidden="true">⇥</span> Sign Out</div>
@@ -6008,31 +5989,35 @@ function renderCategories(){
 function renderMenuCategories(){
     const list=document.getElementById("menuCategoryList");
     if(!list)return;
-    const excluded=["Home","All Countries Number","Virtual Number","Account Logs","All Social Logs"];
-    const available=(Array.isArray(categories)?categories:[]).filter(item=>
-        item&&item.is_active!==false&&item.name&&!excluded.includes(item.name)
-    );
     const entries=[
-        ...available.map(item=>({name:item.name,run:()=>selectCategory(item.name)})),
-        {name:"Account Logs",run:()=>location.href="sociallogs.html"},
-        {name:"Virtual Number",run:()=>location.href="virtualnumber.html"}
+      {name:"Logs",icon:"▦",url:"categories.html"},
+      {name:"Virtual Numbers",icon:"☎",url:"virtualnumber.html"},
+      {name:"Boosting",icon:"↗",url:"boosting.html"},
+      {name:"Flight Ticket",icon:"✈",pending:true},
+      {name:"Tracking ID",icon:"⌖",pending:true},
+      {name:"AI Studio",icon:"✧",pending:true}
     ];
     list.innerHTML="";
     entries.forEach(item=>{
-        const button=document.createElement("button");
-        button.type="button";
-        button.className="menu-category-option";
-        const icon=document.createElement("span");
-        icon.className="menu-item-icon";
-        icon.textContent=item.name==="Virtual Number"?"☎":item.name==="Account Logs"?"▣":"•";
-        const label=document.createElement("span");
-        label.textContent=item.name;
-        button.append(icon,label);
-        button.addEventListener("click",()=>{
-            closeMenu();
-            item.run();
-        });
-        list.appendChild(button);
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="menu-category-option";
+      const icon=document.createElement("span");
+      icon.className="menu-item-icon";
+      icon.textContent=item.icon;
+      const label=document.createElement("span");
+      label.textContent=item.name;
+      button.append(icon,label);
+      button.addEventListener("click",()=>{
+        closeMenu();
+        if(item.pending){
+          const notice=document.getElementById("dvServicePendingNotice");
+          if(notice){notice.textContent=item.name+" will be connected when its service setup is added.";notice.hidden=false;notice.scrollIntoView({behavior:"smooth",block:"nearest"});}
+          return;
+        }
+        location.href=item.url;
+      });
+      list.appendChild(button);
     });
 }
 function toggleMenuCategories(){
@@ -6046,6 +6031,13 @@ function toggleMenuCategories(){
 }
 </script>
 
+
+<script id="dv-service-pending-actions">
+document.querySelectorAll("[data-pending-service]").forEach(button=>button.addEventListener("click",()=>{
+ const notice=document.getElementById("dvServicePendingNotice");
+ if(notice){notice.textContent=button.dataset.pendingService+" will be connected when its service setup is added.";notice.hidden=false;notice.scrollIntoView({behavior:"smooth",block:"nearest"});}
+}));
+</script>
 <script src="branding.js"></script>
 <script src="assets/site-announcement.js" defer></script>
 <style id="dv-balanced-dashboard">body{font-size:15px!important}header{padding:16px 20px!important}main{max-width:1120px!important;padding:18px clamp(14px,3vw,28px) 70px!important}.wallet{padding:19px 21px!important;margin-bottom:18px!important;border-radius:20px!important}.wallet-label{font-size:12px!important}#walletBalance{font-size:clamp(27px,4vw,36px)!important}.dv-feature-links{display:flex!important;flex-direction:column!important;gap:12px!important;margin:16px 0 24px!important}.dv-feature-link{width:100%!important;min-height:94px!important;padding:18px 22px!important;gap:17px!important;border-radius:18px!important;box-sizing:border-box!important}.dv-feature-virtual{background:linear-gradient(105deg,#30230d,#1b1a16 48%,#14161b)!important}.dv-feature-social{background:linear-gradient(105deg,#202027,#19191d 50%,#14161b)!important}.dv-feature-icon{width:54px!important;height:54px!important;flex-basis:54px!important;border-radius:16px!important;font-size:27px!important}.dv-feature-copy{gap:6px!important}.dv-feature-copy strong{font-size:clamp(16px,2vw,19px)!important;line-height:1.3!important}.dv-feature-copy small{font-size:13px!important;line-height:1.5!important}.dv-feature-arrow{font-size:28px!important}.section-head{margin:20px 0 13px!important}.section-head h2{font-size:21px!important}.categories{padding:17px!important;border-radius:19px!important}.grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))!important;gap:12px!important}.cat{min-height:116px!important;padding:14px 10px!important;border-radius:15px!important}.cat-icon{font-size:28px!important}.cat-name{font-size:13px!important;line-height:1.4!important}.dv-banner-section{margin:24px 0!important}@media(max-width:650px){header{padding:14px!important}main{padding:14px 13px 76px!important}.wallet{padding:17px!important;margin-bottom:15px!important}.dv-feature-links{gap:11px!important;margin:14px 0 22px!important}.dv-feature-link{min-height:88px!important;padding:15px 16px!important;gap:13px!important;border-radius:16px!important}.dv-feature-icon{width:47px!important;height:47px!important;flex-basis:47px!important;font-size:24px!important}.dv-feature-copy strong{font-size:16px!important}.dv-feature-copy small{font-size:12px!important}.dv-feature-arrow{font-size:24px!important}.section-head h2{font-size:19px!important}.categories{padding:13px!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.cat{min-height:103px!important;padding:12px 8px!important}.cat-name{font-size:12.5px!important}.dv-banner-section{margin:18px 0!important}}@media(max-width:360px){.dv-feature-link{padding:13px!important}.dv-feature-copy strong{font-size:14px!important}.dv-feature-copy small{font-size:11px!important}}</style>
@@ -6123,6 +6115,20 @@ main{max-width:1160px!important;margin:0 auto!important;padding:20px clamp(14px,
 </style>
 
 
+
+<style id="dv-dashboard-services-refresh">
+.dv-quick-action-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:14px 0 22px!important}
+.dv-quick-action-grid .dv-feature-link{min-height:82px!important;padding:13px!important;gap:10px!important;border-radius:15px!important}
+.dv-quick-action-grid .dv-feature-icon{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:21px!important;border-radius:13px!important}
+.dv-quick-action-grid .dv-feature-copy strong{font-size:14px!important}.dv-quick-action-grid .dv-feature-copy small{font-size:11px!important}
+.dv-main-services{margin:18px 0 24px!important}.dv-service-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dv-service-shortcut{min-width:0;min-height:86px;display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #373126;border-radius:15px;background:linear-gradient(145deg,#191a20,#111217);color:#f7f2e6;text-decoration:none;text-align:left;font:inherit;box-shadow:0 8px 20px #0004;cursor:pointer}
+.dv-service-shortcut:active{transform:scale(.985)}.dv-service-shortcut-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e5bd5218;border:1px solid #e5bd5238;color:#f0cf70;font-size:22px}
+.dv-service-shortcut>span:nth-child(2){min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}.dv-service-shortcut strong{font-size:14px;font-weight:850}.dv-service-shortcut small{font-size:10px;line-height:1.35;color:#aaa394}.dv-service-shortcut>b{color:#e5bd52;font-size:23px;font-weight:500}
+.dv-service-pending{opacity:.9}.dv-service-pending-notice{margin:10px 0 18px;padding:11px 13px;border:1px solid #66542e;border-radius:11px;background:#211c11;color:#f1d77a;font-size:12px;line-height:1.5}
+#browse-categories,.dv-social-section{display:none!important}
+@media(max-width:650px){.dv-quick-action-grid{gap:8px!important}.dv-quick-action-grid .dv-feature-link{min-height:74px!important;padding:10px!important}.dv-quick-action-grid .dv-feature-copy strong{font-size:12px!important}.dv-quick-action-grid .dv-feature-copy small{font-size:10px!important}.dv-service-shortcuts{gap:8px}.dv-service-shortcut{min-height:78px;padding:10px;gap:8px}.dv-service-shortcut-icon{width:36px;height:36px;flex-basis:36px;font-size:19px}.dv-service-shortcut strong{font-size:12px}.dv-service-shortcut small{font-size:9px}}
+</style>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
   <a class="dv-bottom-nav-item is-active" href="dashboard.html" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
