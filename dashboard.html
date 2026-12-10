@@ -5994,19 +5994,20 @@ function renderMenuCategories(){
     const list=document.getElementById("menuCategoryList");
     if(!list)return;
     const entries=[
-      {name:"Logs",icon:"▦",url:"categories.html"},
-      {name:"Virtual Numbers",icon:"☎",url:"virtualnumber.html"},
-      {name:"Boosting",icon:"↗",url:"boosting.html"},
-      {name:"Flight Ticket",icon:"✈",url:"flight-ticket.html"},
-      {name:"Tracking Number",icon:"⌖",url:"tracking-number.html"},
-      {name:"AI Studio",icon:"✧",url:"ai-studio.html"},
-      {name:"Gift",icon:"🎁",url:"gift.html"}
+      {key:"logs",name:"Logs",icon:"▦",url:"categories.html"},
+      {key:"numbers",name:"Virtual Numbers",icon:"☎",url:"virtualnumber.html"},
+      {key:"boosting",name:"Boosting",icon:"↗",url:"boosting.html"},
+      {key:"flight",name:"Flight Ticket",icon:"✈",url:"flight-ticket.html"},
+      {key:"tracking",name:"Tracking Number",icon:"⌖",url:"tracking-number.html"},
+      {key:"ai",name:"AI Studio",icon:"✧",url:"ai-studio.html"},
+      {key:"gift",name:"Gift",icon:"🎁",url:"gift.html"}
     ];
     list.innerHTML="";
     entries.forEach(item=>{
       const button=document.createElement("button");
       button.type="button";
       button.className="menu-category-option";
+      if(item.key)button.dataset.menuKey=item.key;
       const icon=document.createElement("span");
       icon.className="menu-item-icon";
       icon.textContent=item.icon;
