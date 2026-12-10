@@ -1269,7 +1269,7 @@ async function loadPurchases(){
 
         // Load additional provider orders so every service category is included
         // in the customer's single purchase history.
-        const [logsplugResult,youngpgResult,boostingResult,aiJobsResult,aiServicesResult] = await Promise.all([
+        const [logsplugResult,youngpgResult,boostingResult,aiJobsResult,aiServicesResult,providerServicesResult] = await Promise.all([
             supabaseClient.from("customer_logsplug_order_history")
                 .select("id,log_id,provider_order_id,title_snapshot,category_name,customer_total,customer_unit_price,quantity,status,credentials,provider_response,created_at")
                 .eq("user_id",user.id).order("created_at",{ascending:false}),
@@ -1282,13 +1282,15 @@ async function loadPurchases(){
             supabaseClient.from("ai_jobs")
                 .select("id,service_id,price,status,result_url,error_message,created_at")
                 .eq("user_id",user.id).order("created_at",{ascending:false}),
-            supabaseClient.from("ai_services").select("id,name")
+            supabaseClient.from("ai_services").select("id,name"),
+            supabaseClient.from("provider_service_orders").select("id,service_key,action,item_title,customer_price,status,delivery_data,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
         ]);
         if(logsplugResult.error)console.error("LogsPlug delivery history loading error:",logsplugResult.error);
         if(youngpgResult.error)console.error("Product purchase history loading error:",youngpgResult.error);
         if(boostingResult.error)console.error("Service order history loading error:",boostingResult.error);
         if(aiJobsResult.error)console.error("AI Studio purchase history loading error:",aiJobsResult.error);
         if(aiServicesResult.error)console.error("AI Studio service names loading error:",aiServicesResult.error);
+        if(providerServicesResult.error)console.error("Additional service purchase history loading error:",providerServicesResult.error);
 
         // =================================================
         // CHECK BOTH RESULTS
@@ -1438,6 +1440,17 @@ async function loadPurchases(){
                 amount:order.customer_charge,
                 content:order.link?"Order link: "+order.link:"",
                 status:order.status,created_at:order.created_at
+            }});
+        });
+        const providerServiceLabels={"working-profile":"Working Pictures","tracking-number":"Tracking Number","flight-ticket":"Flight Ticket","ai-studio":"AI Studio","gift":"Gift"};
+        (providerServicesResult.data||[]).forEach(order=>{
+            const delivery=serviceDeliveryText(order.delivery_data);
+            combined.push({type:"normal",date:order.created_at,data:{
+                product_name:order.item_title||providerServiceLabels[order.service_key]||"Service purchase",
+                amount:order.customer_price,
+                content:delivery,
+                status:order.status,
+                created_at:order.created_at
             }});
         });
         const aiServiceNames=new Map((aiServicesResult.data||[]).map(service=>[String(service.id),service.name]));
