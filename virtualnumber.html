@@ -644,17 +644,17 @@ function formatError(error,fallback){
  }
 
  if(code==="PROVIDER_INSUFFICIENT_FUNDS"||code==="SMSBOWER_PROVIDER_INSUFFICIENT_FUNDS"||/\bNO_BALANCE\b/.test(code)){
-  return "Insufficient fund. Please contact support.";
+  return "Insufficient fund, please contact support."
  }
  if(code==="INSUFFICIENT_FUNDS"){
   const shortfall=Number(details.shortfall);
   const amount=Number.isFinite(shortfall)&&shortfall>0?money(shortfall):(raw.match(/₦\s?[\d,.]+/)||[])[0]||"the required amount";
-  return "Insufficient fund. Please add "+amount+" to your wallet.";
+  return "Insufficient fund, please fund wallet.";
  }
  if(/insufficient funds|insufficient balance|not enough funds|low balance|balance too low|no_balance/.test(m)){
   if(/customer|wallet|your balance|user balance|add ₦|user wallet/.test(m)){
    const amount=raw.match(/₦\s?[\d,.]+/);
-   return "Insufficient fund. Please add "+(amount?amount[0]:"the required amount")+" to your wallet.";
+   return "Insufficient fund, please fund wallet.";
   }
   return "Insufficient fund. Please contact support.";
  }
@@ -1480,7 +1480,7 @@ async function purchaseNumber(){
  }
  const price=servicePrice(selectedOption);
  if(price===null||price<0){showMessage("confirmMessage","The selected option has an invalid price.","error");return;}
- if(walletBalance<price){showMessage("confirmMessage","Insufficient fund. Please add "+money(price-walletBalance)+" to your wallet.","error");return;}
+ if(walletBalance<price){showMessage("confirmMessage","Insufficient fund, please fund wallet.","error");return;}
 
  const button=$("confirmPurchaseBtn");
  button.disabled=true;
@@ -1675,7 +1675,17 @@ async function loadOrders(){
   });
 
   await resolveOrderServiceNames(allOrders);
-  if(virtualNotificationSnapshotsReady){await processVirtualNumberNotificationChanges(allOrders);}else{allOrders.forEach(o=>virtualNotificationSnapshots.set(String(o.id),{number:String(getOrderNumber(o)||"").trim(),code:String(getCode(o)||"").trim(),sms:String(getSms(o)||"").trim()}));virtualNotificationSnapshotsReady=true;}
+
+  // Keep the local notification snapshot in sync without calling the removed
+  // notification-change handler. A missing handler previously threw here and
+  // stopped renderOrders(), so a successfully saved purchase looked missing.
+  allOrders.forEach(o=>virtualNotificationSnapshots.set(String(o.id),{
+   number:String(getOrderNumber(o)||"").trim(),
+   code:String(getCode(o)||"").trim(),
+   sms:String(getSms(o)||"").trim()
+  }));
+  virtualNotificationSnapshotsReady=true;
+
   renderOrders();
   showMessage("ordersMessage","");
 
