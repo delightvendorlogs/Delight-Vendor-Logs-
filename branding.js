@@ -59,7 +59,7 @@
 
     const groups=[
       {title:"WALLET & ACTIVITY",items:[["wallet","Fund Wallet","wallet.html","◈"],["transactions","Transactions","transactions.html","▤"],["purchases","My Purchases","purchases.html","▣"]]},
-      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","flight-ticket.html","✈"],["tracking","Tracking Number","tracking-number.html","⌖"],["ai","AI Studio","ai-studio.html","✧"],["gift","Gift","gift.html","🎁"],["logs","Working Pictures","working-profile.html","▧"]]},
+      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","flight-ticket.html","✈"],["tracking","Tracking Number","tracking-number.html","⌖"],["ai","AI Studio","ai-studio.html","✧"]]},
       {title:"ACCOUNT & SUPPORT",items:[["profile","Profile","profile.html","♙"],["refer","Refer & Earn","refer.html","♧"],["notifications","Notifications","notification.html","♢"],["support","Contact Support","support-chat.html","✉"]]}
     ];
     let panel=document.getElementById("menu"),overlay=document.getElementById("overlay");
