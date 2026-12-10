@@ -36,7 +36,7 @@ async function loadProfiles(){
     stale=parsed;
     if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL){
      manualWorkingPictures=parsed.manual;allProfiles=parsed.live;
-     profilePricing=parsed.pricing||profilePricing;renderProfiles();return;
+     profilePricing=parsed.pricing||profilePricing;renderProfiles();
     }
    }
   }
@@ -58,8 +58,9 @@ async function loadProfiles(){
  }
  renderProfiles();
  if(!manualWorkingPictures.length&&!allProfiles.length)msg("profileMsg","Working Pictures are temporarily unavailable. Please try again.","error");
+}
 function profileImageUrls(p){const values=[];const add=value=>{if(!value)return;if(typeof value==="string"&&value.trim().startsWith("[")){try{const parsed=JSON.parse(value);if(Array.isArray(parsed)){values.push(...parsed);return}}catch{}}if(Array.isArray(value))values.push(...value);else if(typeof value==="object")values.push(...Object.values(value));else values.push(value)};for(const key of ["images","imageUrls","image_urls","profileImages","profile_images","gallery","galleryImages","gallery_images","photos","pictures","pictureUrls","picture_urls","media","mediaFiles","media_files","attachments"])add(p?.[key]);for(const key of ["image","imageUrl","image_url","thumbnail","thumbnailUrl","thumbnail_url","photo","photoUrl","photo_url","picture","pictureUrl","picture_url","cover","cover_image","preview","preview_image"])add(p?.[key]);const urls=values.map(value=>typeof value==="string"?value:(value?.url||value?.src||value?.image_url||value?.imageUrl||value?.file_url||value?.download_url||value?.secure_url||value?.original||value?.original_url||value?.large||value?.large_url||value?.full||value?.thumbnail_url)).map(value=>String(value||"").trim()).filter(value=>/^https?:\/\//i.test(value));return [...new Set(urls)]}
-}function renderProfiles(){
+function renderProfiles(){
  const q=document.getElementById("profileSearch").value.trim().toLowerCase();
  const box=document.getElementById("profiles");
  box.innerHTML="";
@@ -70,12 +71,12 @@ function profileImageUrls(p){const values=[];const add=value=>{if(!value)return;
  localItems.forEach(p=>{
   const el=document.createElement("article");el.className="result";
   const img=String(p.image_url||"").trim();
-  const media=img&&/^https?:\/\//i.test(img)?"<button type='button' class='profile-image-tap' aria-label='View image'><img src='"+safe(img)+"' alt='"+safe(p.name||"Working Picture")+"' loading='lazy'></button>":"";
+  const media=img&&/^https?:\/\//i.test(img)?"<button type='button' class='profile-image-tap' data-image-url='"+safe(img)+"' aria-label='Tap to view "+safe(p.name||"Working Picture")+"'><img src='"+safe(img)+"' alt='"+safe(p.name||"Working Picture")+"' loading='lazy'><span class='profile-image-tap-label'>Tap to view</span></button>":"";
   const stock=Number(p.stock||0),tracked=p.track_stock!==false;
   const sold=tracked?(stock<=0||/sold|unavailable/i.test(String(p.status||""))):/unavailable/i.test(String(p.status||""));
   const price=Number(p.price);
   el.innerHTML=media+"<h3>"+safe(p.name||"Working Picture")+"</h3><p>"+safe(p.description||"")+"</p><p class='price'>"+(Number.isFinite(price)&&price>0?money(price):"Price unavailable")+"</p><button "+(sold||!Number.isFinite(price)||price<=0?"disabled":"")+">"+(sold?"Sold Out":"Purchase")+"</button>";
-   el.querySelectorAll(".profile-image-tap").forEach(imageButton=>imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=imageButton.dataset.imageUrl||"";viewer.classList.add("show")});
+   el.querySelectorAll(".profile-image-tap").forEach(imageButton=>imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=imageButton.dataset.imageUrl||imageButton.querySelector("img")?.src||"";viewer.classList.add("show")});
   const buy=el.querySelector("button:not(.profile-image-tap)");
   if(buy)buy.onclick=()=>{location.href="products.html?id="+encodeURIComponent(p.id)+"&return="+encodeURIComponent("working-profile.html")};
   box.append(el);
@@ -86,8 +87,7 @@ function profileImageUrls(p){const values=[];const add=value=>{if(!value)return;
    const customerPrice=Number(p.customerPrice)||profileCustomerPrice(p);
    const imageMarkup=imageUrls.length?"<div class='profile-image-gallery'>"+imageUrls.map((img,index)=>"<button type='button' class='profile-image-tap' data-image-url='"+safe(img)+"' aria-label='Tap to view "+safe(p.title||p.name||"Working Picture")+" image "+(index+1)+"'><img src='"+safe(img)+"' alt='"+safe(p.title||p.name||"Working Picture")+" — image "+(index+1)+"' loading='lazy'><span class='profile-image-tap-label'>Tap to view</span></button>").join("")+"</div>":"";
   el.innerHTML=imageMarkup+"<h3>"+safe(p.title||p.name||"Working Picture")+"</h3><p>"+safe(p.description||"")+"</p><p class='price'>Your price: "+(Number.isFinite(customerPrice)&&customerPrice>0?money(customerPrice):"Price unavailable")+"</p><button "+(!(Number.isFinite(customerPrice)&&customerPrice>0)?"disabled":"")+">Purchase</button>";
-  const imageButton=el.querySelector(".profile-image-tap");
-  if(imageButton)imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=img;viewer.classList.add("show")};
+  el.querySelectorAll(".profile-image-tap").forEach(imageButton=>imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=imageButton.dataset.imageUrl||imageButton.querySelector("img")?.src||"";viewer.classList.add("show")});
   el.querySelector("button:not(.profile-image-tap)").onclick=async()=>{
    msg("profileMsg","Processing purchase…");
    try{await api("profilePurchase",{profileId:p.id});msg("profileMsg","Purchase completed. Check your purchases page for delivery.","ok");await loadBalance();await loadProfiles()}
@@ -108,5 +108,5 @@ document.getElementById("reloadProfiles").onclick=loadProfiles;document.getEleme
   <a class="mobile-bottom-link" href="notifications.html?v=ef8c9aa"><span class="mobile-bottom-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span>Notifications</span></a>
   <a class="mobile-bottom-link" href="profile.html"><span class="mobile-bottom-icon" aria-hidden="true">◉</span><span>Profile</span></a>
 </nav>
-<script src="branding.js?v=9b450471"></script>
+<script src="branding.js?v=20261210-menu-fix1"></script>
 </body></html>
