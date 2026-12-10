@@ -24,20 +24,15 @@
     const path=(location.pathname.split("/").pop()||"dashboard.html").toLowerCase();
     if(/^(index|login|register|forgot-password|admin|admin_|admin-|delete-users|view-user)/.test(path))return;
     const activeMap={
-      "dashboard.html":"dashboard",
-      "wallet.html":"wallet",
-      "transactions.html":"transactions",
-      "purchases.html":"purchases","pending.html":"purchases",
-      "virtualnumber.html":"numbers",
+      "dashboard.html":"dashboard","wallet.html":"wallet","transactions.html":"transactions",
+      "purchases.html":"purchases","pending.html":"purchases","virtualnumber.html":"numbers",
       "categories.html":"logs","sociallogs.html":"logs","products.html":"logs","services.html":"logs","gmail.html":"logs",
-      "boosting.html":"boosting",
-      "profile.html":"profile",
-      "notification.html":"notifications",
-      "support-chat.html":"support","refer.html":"refer",
-      "about.html":"about","faq.html":"faq","terms.html":"terms","privacy.html":"privacy","refund-policy.html":"refund"
+      "boosting.html":"boosting","profile.html":"profile","notification.html":"notifications",
+      "support-chat.html":"support","refer.html":"refer","about.html":"about","faq.html":"faq",
+      "terms.html":"terms","privacy.html":"privacy","refund-policy.html":"refund"
     };
     const active=activeMap[path]||"";
-    const bottomActive=({dashboard:"dashboard",numbers:"number",logs:"log",boosting:"log",purchases:"order",transactions:"order",profile:"profile",wallet:"profile"})[active]||"";
+    const bottomActive=({dashboard:"dashboard",numbers:"number",logs:"log",boosting:"log",purchases:"order",transactions:"order",profile:"profile"})[active]||"";
     const bottomItems=[
       {key:"dashboard",label:"Dashboard",href:"dashboard.html",svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'},
       {key:"number",label:"Number",href:"virtualnumber.html",svg:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 5h4M10 18h4"/>'},
@@ -48,119 +43,41 @@
     let nav=document.querySelector(".dv-bottom-nav");
     if(!nav){nav=document.createElement("nav");nav.className="dv-bottom-nav";nav.setAttribute("aria-label","Main navigation");document.body.appendChild(nav);}
     nav.innerHTML=bottomItems.map(item=>'<a class="dv-bottom-nav-item'+(bottomActive===item.key?' is-active':'')+'" href="'+item.href+'"'+(bottomActive===item.key?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+item.svg+'</svg><span>'+item.label+'</span></a>').join("");
-    document.querySelectorAll(".dv-bottom-nav").forEach((el,index)=>{if(index>0)el.remove()});
-
-    const menuItems=[
-      {group:"WALLET & ACTIVITY",items:[
-        {key:"wallet",label:"Fund Wallet",href:"wallet.html",icon:"◈"},
-        {key:"transactions",label:"Transactions",href:"transactions.html",icon:"▤"},
-        {key:"purchases",label:"My Purchases",href:"purchases.html",icon:"▣"}
-      ]},
-      {group:"SERVICES",items:[
-        {key:"logs",label:"Logs",href:"categories.html",icon:"▦"},
-        {key:"numbers",label:"Virtual Numbers",href:"virtualnumber.html",icon:"☎"},
-        {key:"boosting",label:"Boosting",href:"boosting.html",icon:"↗"},
-        {key:"flight",label:"Flight Ticket",href:"#",icon:"✈",pending:true},
-        {key:"tracking",label:"Tracking ID",href:"#",icon:"⌖",pending:true},
-        {key:"ai",label:"AI Studio",href:"#",icon:"✧",pending:true}
-      ]},
-      {group:"ACCOUNT & SUPPORT",items:[
-        {key:"profile",label:"Profile",href:"profile.html",icon:"♙"},
-        {key:"refer",label:"Refer & Earn",href:"refer.html",icon:"♧"},
-        {key:"notifications",label:"Notifications",href:"notification.html",icon:"♢"},
-        {key:"support",label:"Contact Support",href:"support-chat.html",icon:"✉"}
-      ]}
+    document.querySelectorAll(".dv-bottom-nav").forEach((el,i)=>{if(i>0)el.remove();});
+    const groups=[
+      {title:"WALLET & ACTIVITY",items:[["wallet","Fund Wallet","wallet.html","◈"],["transactions","Transactions","transactions.html","▤"],["purchases","My Purchases","purchases.html","▣"]]},
+      {title:"SERVICES",items:[["logs","Logs","categories.html","▦"],["numbers","Virtual Numbers","virtualnumber.html","☎"],["boosting","Boosting","boosting.html","↗"],["flight","Flight Ticket","#","✈"],["tracking","Tracking ID","#","⌖"],["ai","AI Studio","#","✧"]]},
+      {title:"ACCOUNT & SUPPORT",items:[["profile","Profile","profile.html","♙"],["refer","Refer & Earn","refer.html","♧"],["notifications","Notifications","notification.html","♢"],["support","Contact Support","support-chat.html","✉"]]}
     ];
     let panel=document.getElementById("menu"),overlay=document.getElementById("overlay");
-    const existingDashboardMenu=!!panel;
+    const dashboardMenu=!!panel;
     if(!panel){
       overlay=document.createElement("div");overlay.id="dv-global-menu-overlay";overlay.className="dv-global-menu-overlay";
       panel=document.createElement("aside");panel.id="dv-global-menu";panel.className="dv-global-menu";panel.setAttribute("aria-label","Customer menu");
       document.body.append(overlay,panel);
-    } else {
-      // Add a Dashboard shortcut at the very top of the existing dashboard menu.
-      const head=panel.querySelector(".menu-head");
-      if(head&&!panel.querySelector('[data-menu-key="dashboard"]')){
-        const link=document.createElement("a");link.className="menu-item dv-menu-dashboard";link.href="dashboard.html";link.dataset.menuKey="dashboard";link.innerHTML='<span class="menu-item-icon">⌂</span> Dashboard';
-        head.insertAdjacentElement("afterend",link);
-      }
-    }
-    const close=()=>{
-      panel.classList.remove("open");
-      if(overlay)overlay.classList.remove("open");
-      document.body.classList.remove("dv-menu-open");
-    };
-    const open=()=>{
-      panel.classList.add("open");
-      if(overlay)overlay.classList.add("open");
-      document.body.classList.add("dv-menu-open");
-    };
-    if(!existingDashboardMenu){
-      const renderGroups=menuItems.map(group=>'<section class="dv-global-menu-group"><div class="dv-global-menu-title">'+group.group+'</div>'+group.items.map(item=>'<a class="dv-global-menu-item'+(active===item.key?' is-active':'')+'" data-menu-key="'+item.key+'" href="'+item.href+'"'+(item.pending?' data-pending-service="'+item.label+'"':'')+(active===item.key?' aria-current="page"':'')+'><span class="dv-global-menu-icon">'+item.icon+'</span><span>'+item.label+'</span><b>›</b></a>').join("")+'</section>').join("");
-      panel.innerHTML='<div class="dv-global-menu-head"><strong>Your Menu</strong><button type="button" class="dv-global-menu-close" aria-label="Close menu">✕</button></div><a class="dv-global-menu-item'+(active==="dashboard"?' is-active':'')+'" data-menu-key="dashboard" href="dashboard.html"><span class="dv-global-menu-icon">⌂</span><span>Dashboard</span><b>›</b></a>'+renderGroups+'<button type="button" class="dv-global-menu-signout"><span class="dv-global-menu-icon">⇥</span><span>Sign Out</span></button>';
+      const groupsHtml=groups.map(g=>'<section class="dv-global-menu-group"><div class="dv-global-menu-title">'+g.title+'</div>'+g.items.map(it=>'<a class="dv-global-menu-item'+(active===it[0]?' is-active':'')+'" data-menu-key="'+it[0]+'" href="'+it[2]+'"'+(it[2]==="#"?' data-pending-service="'+it[1]+'"':'')+(active===it[0]?' aria-current="page"':'')+'><span class="dv-global-menu-icon">'+it[3]+'</span><span>'+it[1]+'</span><b>›</b></a>').join("")+'</section>').join("");
+      panel.innerHTML='<div class="dv-global-menu-head"><strong>Your Menu</strong><button type="button" class="dv-global-menu-close" aria-label="Close menu">✕</button></div><a class="dv-global-menu-item'+(active==="dashboard"?' is-active':'')+'" data-menu-key="dashboard" href="dashboard.html"'+(active==="dashboard"?' aria-current="page"':'')+'><span class="dv-global-menu-icon">⌂</span><span>Dashboard</span><b>›</b></a>'+groupsHtml+'<button type="button" class="dv-global-menu-signout"><span class="dv-global-menu-icon">⇥</span><span>Sign Out</span></button>';
+      const close=()=>{panel.classList.remove("open");overlay.classList.remove("open");document.body.classList.remove("dv-menu-open");};
+      const open=()=>{panel.classList.add("open");overlay.classList.add("open");document.body.classList.add("dv-menu-open");};
       panel.querySelector(".dv-global-menu-close").addEventListener("click",close);
-      panel.querySelector(".dv-global-menu-signout").addEventListener("click",async()=>{
-        try{
-          if(window.supabase&&typeof window.supabase.createClient==="function"){
-            const client=window.supabase.createClient("https://hkfhehbhmucymusaytoe.supabase.co","sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_");
-            await client.auth.signOut();
-          }
-        }catch(e){}
-        location.href="login.html";
-      });
-      panel.querySelectorAll("[data-pending-service]").forEach(el=>el.addEventListener("click",e=>{
-        e.preventDefault();close();
-        let note=document.getElementById("dvServicePendingNotice");
-        if(!note){note=document.createElement("div");note.id="dvServicePendingNotice";note.className="dv-service-pending-notice";document.body.appendChild(note);}
-        note.textContent=el.dataset.pendingService+" will be connected when its service setup is added.";
-        note.hidden=false;note.scrollIntoView({behavior:"smooth",block:"center"});
-      }));
       overlay.addEventListener("click",close);
+      panel.querySelector(".dv-global-menu-signout").addEventListener("click",async()=>{try{if(window.supabase?.createClient){const c=window.supabase.createClient("https://hkfhehbhmucymusaytoe.supabase.co","sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_");await c.auth.signOut();}}catch(e){}location.href="login.html";});
+      panel.querySelectorAll("[data-pending-service]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();close();let note=document.getElementById("dvServicePendingNotice");if(!note){note=document.createElement("div");note.id="dvServicePendingNotice";note.className="dv-service-pending-notice";document.body.appendChild(note);}note.textContent=el.dataset.pendingService+" will be connected when its service setup is added.";note.hidden=false;note.scrollIntoView({behavior:"smooth",block:"center"});}));
       const trigger=document.createElement("button");trigger.type="button";trigger.className="dv-global-menu-trigger";trigger.setAttribute("aria-label","Open menu");trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';trigger.addEventListener("click",open);document.body.appendChild(trigger);
     } else {
-      // Highlight the current dashboard-menu destination.
-      panel.querySelectorAll("[data-menu-key]").forEach(el=>el.classList.toggle("is-active",el.dataset.menuKey===active));
-      panel.querySelectorAll(".dv-menu-group .menu-item").forEach(el=>{
-        const href=(el.getAttribute("href")||"").split("/").pop();
-        const map={"wallet.html":"wallet","transactions.html":"transactions","purchases.html":"purchases","categories.html":"logs","virtualnumber.html":"numbers","boosting.html":"boosting","profile.html":"profile","refer.html":"refer","notification.html":"notifications","support-chat.html":"support"};
-        const key=map[href];el.classList.toggle("is-active",!!key&&key===active);
-      });
+      // Add Dashboard first, then assign a stable key to every existing menu destination.
+      const head=panel.querySelector(".menu-head");
+      if(head&&!panel.querySelector('[data-menu-key="dashboard"]')){const link=document.createElement("a");link.className="menu-item dv-menu-dashboard";link.href="dashboard.html";link.dataset.menuKey="dashboard";link.innerHTML='<span class="menu-item-icon">⌂</span> Dashboard';head.insertAdjacentElement("afterend",link);}
+      const hrefKeys={"wallet.html":"wallet","transactions.html":"transactions","purchases.html":"purchases","categories.html":"logs","virtualnumber.html":"numbers","boosting.html":"boosting","profile.html":"profile","refer.html":"refer","notification.html":"notifications","support-chat.html":"support"};
+      panel.querySelectorAll("a.menu-item[href]").forEach(el=>{const href=(el.getAttribute("href")||"").split("?")[0].split("/").pop();if(hrefKeys[href])el.dataset.menuKey=hrefKeys[href];});
+      panel.querySelectorAll("[data-menu-key]").forEach(el=>{const yes=el.dataset.menuKey===active;el.classList.toggle("is-active",yes);if(yes)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});
     }
     if(!document.getElementById("dv-universal-navigation-style")){
       const style=document.createElement("style");style.id="dv-universal-navigation-style";
-      style.textContent=`
-      .dv-bottom-nav{position:fixed!important;z-index:1200!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:100%!important;max-width:760px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(15,16,22,.98)!important;border-top:1px solid #57451f!important;box-shadow:0 -10px 30px #0008!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-      .dv-bottom-nav-item{min-width:0!important;min-height:48px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;border-radius:11px!important;color:#aaa394!important;text-decoration:none!important;font-size:10px!important;font-weight:750!important;line-height:1.1!important}
-      .dv-bottom-nav-item svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-      .dv-bottom-nav-item.is-active{color:#e5bd52!important;background:#e5bd5220!important;box-shadow:inset 0 0 0 1px #d4af3740!important}
-      .dv-global-menu-overlay{position:fixed;inset:0;z-index:1300;background:#0009;opacity:0;visibility:hidden;transition:.2s}
-      .dv-global-menu-overlay.open{opacity:1;visibility:visible}
-      .dv-global-menu{position:fixed;z-index:1301;top:0;right:0;width:min(88vw,360px);height:100dvh;overflow:auto;padding:16px 14px 100px;background:#101116;color:#f5f0df;border-left:1px solid #57451f;box-shadow:-12px 0 35px #0008;transform:translateX(105%);transition:transform .24s ease}
-      .dv-global-menu.open{transform:translateX(0)}
-      .dv-global-menu-head{display:flex;align-items:center;justify-content:space-between;padding:7px 4px 16px;border-bottom:1px solid #393126;font-size:18px}
-      .dv-global-menu-close{width:36px;height:36px;border:1px solid #514329;border-radius:10px;background:#211b0b;color:#e5bd52;font-size:17px}
-      .dv-global-menu-item{width:100%;min-height:46px;display:flex;align-items:center;gap:11px;padding:10px 11px;margin:2px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#f4f0e5;text-decoration:none;text-align:left;font:inherit;font-size:13px}
-      .dv-global-menu-item>span:nth-child(2){flex:1}
-      .dv-global-menu-icon{width:25px;min-width:25px;display:grid;place-items:center;color:#d4af37;font-size:17px}
-      .dv-global-menu-item>b{margin-left:auto;color:#b99a4c;font-size:20px;font-weight:500}
-      .dv-global-menu-item.is-active,.dv-menu-group .menu-item.is-active,.dv-menu-dashboard.is-active{background:#d4af3720!important;border-color:#d4af3760!important;color:#f4d77d!important;box-shadow:inset 3px 0 #d4af37!important}
-      .dv-global-menu-group{padding:13px 0 9px;border-bottom:1px solid #342b19}
-      .dv-global-menu-title{padding:0 11px 7px;color:#c6a34e;font-size:10px;font-weight:900;letter-spacing:1.2px}
-      .dv-global-menu-signout{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px;border:1px solid #5a3a2a;border-radius:12px;background:#261714;color:#efb2a5;font:inherit;font-size:13px;text-align:left}
-      .dv-global-menu-trigger{position:fixed;z-index:1250;top:12px;right:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #57451f;border-radius:12px;background:#17140d;color:#e5bd52;box-shadow:0 4px 16px #0005}
-      .dv-global-menu-trigger svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-      body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
-      body.dv-menu-open{overflow:hidden!important}
-      @media(min-width:761px){.dv-bottom-nav{bottom:14px!important;width:min(calc(100% - 32px),560px)!important;border:1px solid #57451f!important;border-radius:18px!important}body{padding-bottom:105px!important}}
-      `;
+      style.textContent='.dv-bottom-nav{position:fixed!important;z-index:1200!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:100%!important;max-width:760px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(15,16,22,.99)!important;border-top:1px solid #80672d!important;box-shadow:0 -10px 30px #0009!important}.dv-bottom-nav-item{min-width:0!important;min-height:51px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;border:1px solid transparent!important;border-radius:12px!important;color:#aaa394!important;text-decoration:none!important;font-size:10px!important;font-weight:750!important;line-height:1.1!important;transition:all .15s ease!important}.dv-bottom-nav-item svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}.dv-bottom-nav-item.is-active{min-height:54px!important;color:#17130a!important;background:linear-gradient(145deg,#f2d477,#d4a936)!important;border:1px solid #ffe69a!important;box-shadow:0 0 0 2px #d4af3740,0 4px 14px #d4af3755!important;font-weight:950!important;transform:translateY(-4px) scale(1.04)!important}.dv-bottom-nav-item.is-active svg{width:24px!important;height:24px!important;stroke:#17130a!important;stroke-width:2.2!important}.dv-bottom-nav-item.is-active span{color:#17130a!important;font-size:10px!important;font-weight:950!important}.dv-global-menu-overlay{position:fixed;inset:0;z-index:1300;background:#0009;opacity:0;visibility:hidden;transition:.2s}.dv-global-menu-overlay.open{opacity:1;visibility:visible}.dv-global-menu{position:fixed;z-index:1301;top:0;right:0;width:min(88vw,360px);height:100dvh;overflow:auto;padding:16px 14px 100px;background:#101116;color:#f5f0df;border-left:1px solid #57451f;box-shadow:-12px 0 35px #0008;transform:translateX(105%);transition:transform .24s ease}.dv-global-menu.open{transform:translateX(0)}.dv-global-menu-head{display:flex;align-items:center;justify-content:space-between;padding:7px 4px 16px;border-bottom:1px solid #393126;font-size:18px}.dv-global-menu-close{width:36px;height:36px;border:1px solid #514329;border-radius:10px;background:#211b0b;color:#e5bd52;font-size:17px}.dv-global-menu-item{width:100%;min-height:46px;display:flex;align-items:center;gap:11px;padding:10px 11px;margin:2px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#f4f0e5;text-decoration:none;text-align:left;font:inherit;font-size:13px}.dv-global-menu-item>span:nth-child(2){flex:1}.dv-global-menu-icon{width:25px;min-width:25px;display:grid;place-items:center;color:#d4af37;font-size:17px}.dv-global-menu-item>b{margin-left:auto;color:#b99a4c;font-size:20px;font-weight:500}.dv-global-menu-item.is-active,.dv-menu-group .menu-item.is-active,.dv-menu-dashboard.is-active{background:#d4af3730!important;border:1px solid #e4bf5a!important;color:#ffe18a!important;box-shadow:inset 4px 0 #e5bd52,0 0 0 2px #d4af3720!important;font-weight:900!important}.dv-global-menu-group{padding:13px 0 9px;border-bottom:1px solid #342b19}.dv-global-menu-title{padding:0 11px 7px;color:#c6a34e;font-size:10px;font-weight:900;letter-spacing:1.2px}.dv-global-menu-signout{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px;border:1px solid #5a3a2a;border-radius:12px;background:#261714;color:#efb2a5;font:inherit;font-size:13px;text-align:left}.dv-global-menu-trigger{position:fixed;z-index:1250;top:12px;right:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #57451f;border-radius:12px;background:#17140d;color:#e5bd52;box-shadow:0 4px 16px #0005}.dv-global-menu-trigger svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}body.dv-menu-open{overflow:hidden!important}@media(min-width:761px){.dv-bottom-nav{bottom:14px!important;width:min(calc(100% - 32px),560px)!important;border:1px solid #57451f!important;border-radius:18px!important}body{padding-bottom:105px!important}}';
       document.head.appendChild(style);
     }
-    // Existing dashboard menu should also have the shared active-state appearance.
-    if(existingDashboardMenu&&!document.getElementById("dv-dashboard-active-menu-style")){
-      const style=document.createElement("style");style.id="dv-dashboard-active-menu-style";
-      style.textContent='#menu.dv-approved-menu .menu-item.is-active{background:#d4af3720!important;border:1px solid #d4af3760!important;border-radius:10px!important;color:#f4d77d!important;box-shadow:inset 3px 0 #d4af37!important}#menu.dv-approved-menu .dv-menu-dashboard{display:flex;align-items:center;min-height:44px;padding:10px 15px;color:#f4f0e5;text-decoration:none;font-size:13px}';
-      document.head.appendChild(style);
-    }
+    if(dashboardMenu&&!document.getElementById("dv-dashboard-active-menu-style")){const st=document.createElement("style");st.id="dv-dashboard-active-menu-style";st.textContent='#menu.dv-approved-menu .menu-item.is-active{background:#d4af3730!important;border:1px solid #e4bf5a!important;border-radius:10px!important;color:#ffe18a!important;box-shadow:inset 4px 0 #e5bd52,0 0 0 2px #d4af3720!important;font-weight:900!important}#menu.dv-approved-menu .dv-menu-dashboard{display:flex;align-items:center;min-height:46px;padding:10px 15px;color:#f4f0e5;text-decoration:none;font-size:13px}';document.head.appendChild(st);}
   }
 
   function setupNotificationBadge(){
