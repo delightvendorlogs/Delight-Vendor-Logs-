@@ -5235,6 +5235,14 @@ function selectCategory(
 
 
     if(
+        String(category||"").toLowerCase().replace(/[^a-z0-9]/g,"") === "workingpictures"
+    ){
+        location.href = "working-profile.html";
+        return;
+    }
+
+
+    if(
         category ===
         "All Countries Number"
     ){
