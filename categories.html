@@ -92,12 +92,13 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function routeFor(name){
  const key=String(name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
  if(key==="gmail"||key==="email")return "gmail.html";
+ if(key==="accountlogs"||key==="sociallogs"||key==="allsociallogs")return "sociallogs.html";
  if(key==="workingpictures"||key==="workingpicture")return "working-profile.html";
  if(key==="allsociallogs"||key==="sociallogs")return "sociallogs.html";
  if(key==="allcountriesnumber"||key==="allcountrynumber"||key==="allcountrynumbers"||key==="countriesnumber")return "virtualnumber.html";
  return "dashboard.html?category="+encodeURIComponent(name);
 }
-const CATEGORY_CACHE_KEY = "delight_vendor_categories_cache_v1";
+const CATEGORY_CACHE_KEY = "delight_vendor_categories_cache_v2";
 const CATEGORY_CACHE_TTL_MS = 30 * 60 * 1000;
 
 function renderCategoryData(data){
