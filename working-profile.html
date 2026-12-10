@@ -30,6 +30,10 @@
  links.innerHTML="";
  const urlMatches=[...new Set((serialized||"").match(/https?:\/\/[^\s"'<>\\]+/g)||[])];
  urlMatches.forEach((url,index)=>{const clean=url.replace(/[),.;\]}]+$/,"");const a=document.createElement("a");a.href=clean;a.target="_blank";a.rel="noopener noreferrer";a.textContent=/\.(zip|pdf|png|jpe?g|mp4|mov|csv|xlsx?|docx?)(\?|$)/i.test(clean)?"Download / open delivered file "+(index+1):"Open delivered link "+(index+1);a.style.cssText="display:block;padding:12px;border:1px solid #695323;border-radius:10px;color:#f0cf70;background:#1b170e;overflow-wrap:anywhere";links.append(a)});
+ const filePayload=payload&&typeof payload==="object"?payload:purchase;
+ const files=[];
+ (function collect(v,depth=0){if(!v||depth>8)return;if(Array.isArray(v)){v.forEach(x=>collect(x,depth+1));return}if(typeof v!=="object")return;const b=v.base64??v.file_base64??v.fileBase64;if(typeof b==="string"&&b.length>100)files.push({base64:b,filename:String(v.filename||v.file_name||v.name||"delivered-file"),contentType:String(v.contentType||v.content_type||v.mime_type||"application/octet-stream")});Object.entries(v).forEach(([k,x])=>{if(!["base64","file_base64","fileBase64"].includes(k))collect(x,depth+1)})})(filePayload);
+ files.forEach((file,index)=>{const a=document.createElement("button");a.type="button";a.textContent="Download "+(files.length>1?"file "+(index+1):"delivered file")+" · "+file.filename;a.onclick=()=>{const binary=atob(file.base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:file.contentType}));const link=document.createElement("a");link.href=url;link.download=file.filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};a.style.cssText="display:block;padding:12px;border:1px solid #695323;border-radius:10px;color:#f0cf70;background:#1b170e;overflow-wrap:anywhere";links.append(a)});
  dialog.style.display="flex";
 }
 document.getElementById("profileDeliveryClose").onclick=()=>document.getElementById("profileDeliveryDialog").style.display="none";
