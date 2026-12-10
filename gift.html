@@ -74,9 +74,9 @@ main{padding-bottom:125px!important}
 (()=>{
 const URL="https://hkfhehbhmucymusaytoe.supabase.co",KEY="sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_",db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
-function giftOpenMenu(){$("menu").classList.add("open");$("overlay").classList.add("open");document.body.style.overflow="hidden"}
-function giftCloseMenu(){$("menu").classList.remove("open");$("overlay").classList.remove("open");document.body.style.overflow=""}
-async function giftLogout(){giftCloseMenu();if(!confirm("Are you sure you want to sign out?"))return;const {error}=await db.auth.signOut();if(error){alert("Could not sign out. Please try again.");return}location.href="login.html"}
+window.giftOpenMenu=()=>{$("menu").classList.add("open");$("overlay").classList.add("open");document.body.style.overflow="hidden"};
+window.giftCloseMenu=()=>{$("menu").classList.remove("open");$("overlay").classList.remove("open");document.body.style.overflow=""};
+window.giftLogout=async()=>{window.giftCloseMenu();if(!confirm("Are you sure you want to sign out?"))return;const {error}=await db.auth.signOut();if(error){alert("Could not sign out. Please try again.");return}location.href="login.html"};
 function customerCategoryName(name){return String(name||"Gift collection").replace(/\bGifts?\s+below\s+₦?\s*40[,.]?000\b/ig,"Affordable Gifts").replace(/\s{2,}/g," ").trim()}
 function customerGiftDescription(value){const raw=String(value||"").trim();if(!raw)return "";return raw.split(/(?<=[.!?])\s+|\n+/).filter(part=>!/(?:order|gift|category|purchase).{0,45}(?:below|under)\s*₦?\s*40[,.]?000|(?:below|under)\s*₦?\s*40[,.]?000.{0,45}(?:order|gift|category|purchase)/i.test(part)).join(" ").replace(/\s{2,}/g," ").trim()}
 let products=[],selected=null,quote=null,uploadRef=null,requirements=[],page=1,totalPages=1,filterData={},selectedCountryCode="NGA",selectedCategoryId="",searchTimer=null,loadRequest=0,giftClientReference=null;
