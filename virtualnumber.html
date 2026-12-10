@@ -1617,8 +1617,11 @@ async function loadOrders(){
  const userId=currentUser.id;
 
  try{
+  // Fetch only the fields used by the customer order cards. This avoids
+  // pulling provider-only/legacy columns and large unused payloads on every
+  // automatic refresh.
   const {data,error}=await sb.from("virtual_number_orders")
-   .select("*")
+   .select("id,user_id,numpool_order_id,service_code,service_name,country_id,country_name,number,customer_price_ngn,price,status,otp_code,full_sms,sms_text,code,sms_code,text,created_at,purchased_at,code_received_at,cancelled_at,refunded_at,provider_key,provider,provider_order_id,activation_id,provider_activation_id,phone_number,provider_state,provider_expires_at,server,server_id,server_name,server_label")
    .eq("user_id",userId)
    .order("created_at",{ascending:false})
    .limit(50);
@@ -1674,7 +1677,12 @@ async function loadOrders(){
    return !isAutomaticProviderRefund && !isUnconfirmedAttempt;
   });
 
-  await resolveOrderServiceNames(allOrders);
+  // Render saved orders immediately. Service-name lookup is optional and
+  // must never prevent the customer's order history from appearing.
+  renderOrders();
+  resolveOrderServiceNames(allOrders).then(()=>{
+   if(currentUser?.id===userId)renderOrders();
+  }).catch(error=>console.warn("Optional order service-name lookup failed:",error));
 
   // Keep the local notification snapshot in sync without calling the removed
   // notification-change handler. A missing handler previously threw here and
@@ -1686,7 +1694,6 @@ async function loadOrders(){
   }));
   virtualNotificationSnapshotsReady=true;
 
-  renderOrders();
   showMessage("ordersMessage","");
 
  }catch(e){
