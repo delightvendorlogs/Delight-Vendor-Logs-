@@ -576,6 +576,7 @@ let currentSection=null,optionsCache=[],optionsExpanded=false,initGeneration=0,s
 let cancellationOrderId=null,cancellationBusy=false,refreshingOrders=false;
 const statusRefreshTimes=new Map();
 let virtualNotificationSnapshotsReady=false;
+const virtualNotificationSnapshots=new Map();
 const virtualNotificationEventsSeen=new Set();
 
 function virtualNotificationDetails(order){
@@ -585,14 +586,58 @@ function virtualNotificationDetails(order){
  const icon=serviceIconHTML(service);
  return {service,country,flag,icon};
 }
-function showVirtualToast({title,message,value}){
- const parts=[title,message,value].filter(Boolean);
- showGlobal(parts.join(" — "),"success");
+async function saveVirtualNumberNotification(order,eventType,title,message,details={}){
+ if(!currentUser?.id||!order?.id)return {ok:false,skipped:true};
+ const normalizedEvent=String(eventType||"").toLowerCase().includes("otp")?"otp":"purchase";
+ const row={
+  user_id:currentUser.id,
+  order_id:Number(order.id),
+  event_type:normalizedEvent,
+  title:String(title||"Virtual number update"),
+  message:String(message||""),
+  phone_number:getOrderNumber(order)||null,
+  otp_code:getCode(order)||null,
+  sms_text:getSms(order)||null,
+  service_name:details.service||order.service_name||null,
+  country_name:details.country||order.country_name||null
+ };
+ try{
+  const {data,error}=await sb.from("virtual_number_notifications").insert(row).select("id").single();
+  if(error)throw error;
+  return {ok:true,data};
+ }catch(error){
+  console.warn("Virtual number notification could not be saved:",error);
+  return {ok:false,error};
+ }
+}
+function showVirtualToast({title,message,value,copyValue,serviceIcon,flag}){
+ let stack=document.getElementById("virtualNumberToastStack");
+ if(!stack){
+  stack=document.createElement("div");
+  stack.id="virtualNumberToastStack";
+  stack.className="vn-toast-stack";
+  document.body.appendChild(stack);
+ }
+ const toast=document.createElement("div");
+ toast.className="vn-toast";
+ const safeTitle=escapeHTML(title||"Virtual number update");
+ const safeMessage=escapeHTML(message||"");
+ const safeValue=escapeHTML(value||"");
+ const iconMarkup=serviceIcon||"";
+ toast.innerHTML='<div class="vn-toast-top"><div class="vn-toast-icon">'+iconMarkup+'</div><div class="vn-toast-app">Delight Vendor Logs</div><div class="vn-toast-time">Now</div></div><div class="vn-toast-copy"><div class="vn-toast-title">'+safeTitle+'</div><div class="vn-toast-message">'+safeMessage+'</div>'+(safeValue?'<div class="vn-toast-value">'+safeValue+'</div>':'')+'</div><div class="vn-toast-bottom"><span class="vn-toast-meta">'+escapeHTML(flag||"")+'</span>'+(copyValue?'<button type="button" class="vn-toast-copybtn">Copy number</button>':'')+'</div>';
+ const copyButton=toast.querySelector(".vn-toast-copybtn");
+ if(copyButton)copyButton.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(String(copyValue));copyButton.textContent="Copied";}
+  catch(e){copyButton.textContent="Select number";}
+ });
+ stack.prepend(toast);
+ while(stack.children.length>3)stack.lastElementChild.remove();
+ window.setTimeout(()=>toast.remove(),6500);
 }
 function showVirtualToastOnce(order,eventType,payload){
  const key=String(order?.id||"")+"|"+eventType;
- if(virtualToastEventsShown.has(key))return;
- virtualToastEventsShown.add(key);
+ if(virtualNotificationEventsSeen.has(key))return;
+ virtualNotificationEventsSeen.add(key);
  showVirtualToast(payload);
 }
 
