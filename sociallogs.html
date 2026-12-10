@@ -115,6 +115,6 @@ async function submitOrder(){if(!selectedService)return;if(document.getElementBy
 
 document.getElementById("quantityMinus").onclick=()=>{const q=document.getElementById("quantity");q.value=Math.max(1,(Number(q.value)||1)-1)};document.getElementById("quantityPlus").onclick=()=>{const q=document.getElementById("quantity");q.value=Math.min(Number(q.max)||100,(Number(q.value)||1)+1)};document.getElementById("globalSearch").addEventListener("input",renderServices);document.getElementById("categorySearch").addEventListener("input",renderServices);
 (async()=>{try{let {data:{user},error}=await Promise.race([sb.auth.getUser(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Sign-in check timed out")),10000))]);if(error||!user){location.href="login.html";return}await Promise.all([loadBalance(),loadCatalog()])}catch(e){console.error("Services startup failed:",e);const msg="Services could not finish loading. Please refresh and try again.";document.getElementById("services").innerHTML='<div class="empty">'+msg+'</div>';notice(msg,"error")}})();
-</script><script src="branding.js?v=f379cad4"></script>
+</script><script src="branding.js?v=42947f74"></script>
 <script src="assets/site-announcement.js" defer></script>
 </body></html>
