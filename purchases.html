@@ -1516,6 +1516,7 @@ async function loadPurchases(){
             });
             if(mirror){
                 if(!mirror.deliveryText&&deliveryText)mirror.deliveryText=deliveryText;
+                mirror.order_ref=mirror.order_ref||order.order_ref||null;
                 return;
             }
             combinedServiceOrders.push({
@@ -1535,6 +1536,7 @@ async function loadPurchases(){
                 date:order.created_at,
                 data:{
                     product_name:(order.service_name||"Service order")+(Number(order.quantity)>1?" × "+order.quantity:""),
+                    order_ref:order.order_ref,
                     amount:order.customer_price,
                     content:order.deliveryText||serviceDeliveryText(order.provider_response),
                     status:order.status,
