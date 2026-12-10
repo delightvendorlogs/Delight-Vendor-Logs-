@@ -1115,6 +1115,18 @@ function downloadBase64File(file){
 function cleanCustomerFacingLabel(value){
  return String(value??'').replace(/\b(?:logsplug|logs\s*plug|thegiftunc|giftunc|gift\s*unc|exclusive|varsha\s*sms|varsha|text\s*verified|textverified|fetch\s*sms|fetchsms|virtual\s*sms|virtualsms|sms\s*bower|smsbower|grizzly\s*sms|grizzlysms|grizzly|5sim)\b/gi,'').replace(/\s{2,}/g,' ').trim();
 }
+function makeOrderIdBlock(orderRef){
+ if(!orderRef)return null;
+ const box=document.createElement("div");
+ box.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:0 0 10px;padding:9px 10px;border:1px solid #57451f;border-radius:10px;background:#0c0c0c";
+ const label=document.createElement("div");
+ label.innerHTML='<div style="font-size:9px;letter-spacing:.12em;color:#c5a34b;font-weight:800">ORDER ID</div><div style="font-size:12px;color:#f3d88a;font-weight:800;overflow-wrap:anywhere"></div>';
+ label.lastElementChild.textContent=String(orderRef);
+ const button=document.createElement("button");button.type="button";button.className="copy-btn";button.style.cssText="margin:0;padding:7px 10px;font-size:11px";button.textContent="Copy ID";
+ button.addEventListener("click",()=>copyContent(button,String(orderRef)));
+ box.append(label,button);return box;
+}
+
 function createNormalPurchaseCard(purchase){
     const status=String(purchase.status||"pending").toLowerCase().trim();
     const content=String(purchase.content??"");
@@ -1124,7 +1136,7 @@ function createNormalPurchaseCard(purchase){
     const purchaseBox=document.createElement("div");
     purchaseBox.className="purchase";
     purchaseBox.innerHTML='<div class="purchase-head"><div><div class="purchase-eyebrow">Purchase details</div><div class="name">'+esc(cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase")+'</div><div class="date">'+esc(date)+'</div></div><div class="amount">₦'+formatMoney(purchase.amount)+'</div></div><div class="status">'+(status==="completed"||status==="complete"||status==="success"||status==="successful"||status==="approved"||status==="delivered"?'<span class="badge badge-received">Completed</span>':status==="cancelled"||status==="canceled"||status==="refunded"||status==="rejected"||status==="failed"?'<span class="badge badge-cancelled">Cancelled</span>':'<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>')+'</div>'+(content.trim()?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Saved for later access</span></div><div class="content">'+safeContent+'</div>'+copyButton+'</section>':"");
-    const copy=purchaseBox.querySelector("[data-copy-delivery]");
+    const orderIdBlock=makeOrderIdBlock(purchase.order_ref);if(orderIdBlock)purchaseBox.prepend(orderIdBlock);\n    const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
     const savedFiles=collectBase64Files(purchase.deliveryPayload);
     savedFiles.forEach((file,index)=>{
