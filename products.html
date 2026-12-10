@@ -327,9 +327,8 @@ const SUPABASE_KEY="sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const productId=new URLSearchParams(window.location.search).get("id");
 const requestedReturnUrl=new URLSearchParams(window.location.search).get("return");
-const safeReturnUrl=requestedReturnUrl&&/^dashboard\.html\?category=/.test(requestedReturnUrl)
-  ? requestedReturnUrl
-  : "dashboard.html";
+const allowedReturn=/^(?:dashboard\.html(?:\?category=[^&]*)?|categories\.html|services\.html(?:\?[^#]*)?|sociallogs\.html|working-profile\.html)$/;
+const safeReturnUrl=requestedReturnUrl&&allowedReturn.test(requestedReturnUrl)?"./"+requestedReturnUrl:"categories.html";
 document.querySelectorAll(".dv-back-link,.dv-secondary-link").forEach(link=>{
   link.href=safeReturnUrl;
 });
