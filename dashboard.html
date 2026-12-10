@@ -4192,7 +4192,13 @@ let productsLoading = true;
 let productsLoaded = false;
 
 const PRODUCTS_CACHE_KEY =
-    "delight_vendor_products_cache_v2";
+    "delight_vendor_products_cache_v3";
+
+const CATEGORIES_CACHE_KEY =
+    "delight_vendor_categories_cache_v1";
+
+const DATA_CACHE_TTL_MS =
+    30 * 60 * 1000; // 30-minute cache lifetime
 
 
 /* =========================================================
@@ -4891,52 +4897,62 @@ function categoryMatches(
 
 async function loadCategories(){
 
-    const {
-        data,
-        error
-    } =
-        await supabaseClient
-            .from("service_categories")
-            .select(
-                "id,name,slug,icon,display_order,is_active"
-            )
-            .eq(
-                "is_active",
-                true
-            )
-            .order(
-                "display_order",
-                {
-                    ascending:true
-                }
-            );
-
-
-    if(error){
-
-        console.error(
-            "Category error:",
-            error
-        );
-
-        categories = [];
-
+    const applyCategories = (rows) => {
+        categories = Array.isArray(rows) ? rows : [];
         renderCategories();
+        const requestedCategory = new URLSearchParams(location.search).get("category");
+        if(requestedCategory && categories.some(item => item.name === requestedCategory)){
+            selectCategory(requestedCategory);
+            history.replaceState({}, "", location.pathname);
+        }
+    };
 
-        return;
+    let cachedRows = null;
+    let cacheIsFresh = false;
+
+    try {
+        const saved = localStorage.getItem(CATEGORIES_CACHE_KEY);
+        if(saved){
+            const parsed = JSON.parse(saved);
+            if(parsed && Array.isArray(parsed.data)){
+                cachedRows = parsed.data;
+                cacheIsFresh = Number.isFinite(parsed.cachedAt) &&
+                    (Date.now() - parsed.cachedAt) < DATA_CACHE_TTL_MS;
+                applyCategories(cachedRows);
+            }
+        }
+    } catch(cacheError) {
+        console.warn("Category cache read error:", cacheError);
     }
 
+    if(cacheIsFresh) return;
 
-    categories =
-        data || [];
+    try {
+        const {data,error} = await supabaseClient
+            .from("service_categories")
+            .select("id,name,slug,icon,display_order,is_active")
+            .eq("is_active",true)
+            .order("display_order",{ascending:true});
 
+        if(error) throw error;
 
-    renderCategories();
+        const rows = data || [];
+        applyCategories(rows);
 
-    const requestedCategory = new URLSearchParams(location.search).get("category");
-    if(requestedCategory && categories.some(item => item.name === requestedCategory)){
-        selectCategory(requestedCategory);
-        history.replaceState({}, "", location.pathname);
+        try {
+            localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify({
+                cachedAt: Date.now(),
+                data: rows
+            }));
+        } catch(cacheError) {
+            console.warn("Category cache save error:", cacheError);
+        }
+    } catch(error) {
+        console.error("Category error:",error);
+        if(!cachedRows) {
+            categories = [];
+            renderCategories();
+        }
     }
 }
 
@@ -5017,65 +5033,28 @@ function renderCategories(){
 
 function loadProductsFromCache(){
 
-    try{
+    try {
+        const saved = localStorage.getItem(PRODUCTS_CACHE_KEY);
+        if(!saved) return {found:false,fresh:false};
 
-        const saved =
-            localStorage.getItem(
-                PRODUCTS_CACHE_KEY
-            );
+        const parsed = JSON.parse(saved);
+        // Older array-format entries remain usable as stale data during upgrade.
+        const rows = Array.isArray(parsed) ? parsed : parsed && parsed.data;
+        if(!Array.isArray(rows)) return {found:false,fresh:false};
 
-
-        if(!saved){
-
-            return false;
-        }
-
-
-        const parsed =
-            JSON.parse(saved);
-
-
-        if(
-            !Array.isArray(parsed) ||
-            !parsed.length
-        ){
-
-            return false;
-        }
-
-
-        allServices =
-            parsed.filter(
-                product =>
-                    product &&
-                    product.is_active !== false
-            );
-
+        allServices = rows.filter(product => product && product.is_active !== false);
+        const cachedAt = Array.isArray(parsed) ? 0 : Number(parsed.cachedAt);
+        const fresh = Number.isFinite(cachedAt) && cachedAt > 0 &&
+            (Date.now() - cachedAt) < DATA_CACHE_TTL_MS;
 
         productsLoaded = true;
-
         productsLoading = false;
+        if(selectedCategory !== "Home") renderServices();
 
-
-        if(
-            selectedCategory !== "Home"
-        ){
-
-            renderServices();
-        }
-
-
-        return true;
-
-
-    }catch(error){
-
-        console.error(
-            "Product cache error:",
-            error
-        );
-
-        return false;
+        return {found:true,fresh};
+    } catch(error) {
+        console.error("Product cache error:",error);
+        return {found:false,fresh:false};
     }
 }
 
@@ -5084,25 +5063,15 @@ function loadProductsFromCache(){
    SAVE PRODUCT CACHE
 ========================================================= */
 
-function saveProductsToCache(
-    products
-){
+function saveProductsToCache(products){
 
-    try{
-
-        localStorage.setItem(
-            PRODUCTS_CACHE_KEY,
-            JSON.stringify(
-                products
-            )
-        );
-
-    }catch(error){
-
-        console.error(
-            "Product cache save error:",
-            error
-        );
+    try {
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({
+            cachedAt: Date.now(),
+            data: products
+        }));
+    } catch(error) {
+        console.error("Product cache save error:",error);
     }
 }
 
@@ -5113,19 +5082,19 @@ function saveProductsToCache(
 
 async function loadProducts(){
 
-    const hasCache =
-        loadProductsFromCache();
-    productsLoading = true;
+    const cacheState = loadProductsFromCache();
+    const hasCache = cacheState.found;
 
-
-    if(
-        hasCache &&
-        selectedCategory !== "Home"
-    ){
-
-        renderServices();
+    // Fresh inventory cache includes manually-added Working Pictures.
+    if(cacheState.fresh){
+        productsLoaded = true;
+        productsLoading = false;
+        if(selectedCategory !== "Home") renderServices();
+        return;
     }
 
+    productsLoading = true;
+    if(hasCache && selectedCategory !== "Home") renderServices();
 
     try{
 
