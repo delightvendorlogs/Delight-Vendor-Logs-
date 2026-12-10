@@ -1144,7 +1144,16 @@ function attachOrderActions(card,orderRef,itemTitle){
  const tools=document.createElement("div");tools.className="purchase-order-buttons";
  const copy=document.createElement("button");copy.type="button";copy.className="purchase-copy-icon";copy.title="Copy order ID";copy.setAttribute("aria-label","Copy order ID");
  copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>';
- copy.addEventListener("click",()=>copyContent(copy,String(orderRef)));
+ const copyMarkup=copy.innerHTML;
+ copy.addEventListener("click",async()=>{
+  try{
+   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(String(orderRef));
+   else{const temp=document.createElement("textarea");temp.value=String(orderRef);temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const ok=document.execCommand("copy");temp.remove();if(!ok)throw new Error("Copy unavailable");}
+   copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+   copy.setAttribute("aria-label","Order ID copied");copy.title="Copied";
+   setTimeout(()=>{copy.innerHTML=copyMarkup;copy.setAttribute("aria-label","Copy order ID");copy.title="Copy order ID";},1300);
+  }catch(error){copy.title="Select and copy the Order ID shown beside this icon";copy.setAttribute("aria-label","Copy failed");}
+ });
  const report=document.createElement("button");report.type="button";report.className="purchase-report-button";report.textContent="Report an issue";
  tools.append(copy,report);row.append(id,tools);
  const form=document.createElement("form");form.className="purchase-report-form";form.hidden=true;
