@@ -8,13 +8,14 @@ main{padding-bottom:125px!important}
 
 <style id="dv-copy-feedback-style">.copy-feedback{margin:0 0 14px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.45}.copy-feedback.error{display:block;background:#341515;color:#ffd1d1;border:1px solid #633}</style>
 <style id="dv-purchase-inline-order-actions">
-.purchase-order-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;max-width:100%}
-.purchase-order-id{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
+.purchase-order-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;max-width:100%}
+.purchase-order-id{display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 .purchase-order-label{font-size:10px;color:#a89b7c;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 .purchase-order-id strong{font-size:11px;color:#e6c66e;overflow-wrap:anywhere}
 .purchase-order-buttons{display:flex;align-items:center;gap:8px}
-.purchase-copy-icon{width:34px;height:32px;display:grid;place-items:center;border:1px solid #80672d;border-radius:8px;background:#19160e;color:#f1d17a;cursor:pointer;flex:0 0 auto}
-.purchase-copy-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.purchase-copy-icon{width:19px;height:19px;min-width:19px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:#e6c66e;cursor:pointer;flex:0 0 auto;vertical-align:middle}
+.purchase-copy-icon:hover{background:#e6c66e18}
+.purchase-copy-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .purchase-report-button{border:1px solid #514322;background:#17140d;color:#e8cb7b;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
 .purchase-report-form{display:grid;gap:8px;margin-top:10px;padding:11px;border:1px solid #3b3322;border-radius:10px;background:#0c0c0c}
 .purchase-report-form[hidden]{display:none}
@@ -1141,7 +1142,6 @@ function attachOrderActions(card,orderRef,itemTitle){
  const label=document.createElement("span");label.className="purchase-order-label";label.textContent="Order ID";
  const value=document.createElement("strong");value.textContent=String(orderRef);
  id.append(label,value);
- const tools=document.createElement("div");tools.className="purchase-order-buttons";
  const copy=document.createElement("button");copy.type="button";copy.className="purchase-copy-icon";copy.title="Copy order ID";copy.setAttribute("aria-label","Copy order ID");
  copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>';
  const copyMarkup=copy.innerHTML;
@@ -1154,8 +1154,10 @@ function attachOrderActions(card,orderRef,itemTitle){
    setTimeout(()=>{copy.innerHTML=copyMarkup;copy.setAttribute("aria-label","Copy order ID");copy.title="Copy order ID";},1300);
   }catch(error){copy.title="Select and copy the Order ID shown beside this icon";copy.setAttribute("aria-label","Copy failed");}
  });
+ id.append(copy);
+ const tools=document.createElement("div");tools.className="purchase-order-buttons";
  const report=document.createElement("button");report.type="button";report.className="purchase-report-button";report.textContent="Report an issue";
- tools.append(copy,report);row.append(id,tools);
+ tools.append(report);row.append(id,tools);
  const form=document.createElement("form");form.className="purchase-report-form";form.hidden=true;
  const heading=document.createElement("strong");heading.className="purchase-report-heading";heading.textContent="Report a problem with this order";
  const subject=document.createElement("input");subject.type="text";subject.maxLength=120;subject.required=true;subject.placeholder="Subject";subject.value="Issue with "+String(itemTitle||"my order").slice(0,90);
