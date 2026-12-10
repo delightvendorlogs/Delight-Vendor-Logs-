@@ -87,7 +87,7 @@ function profileImageUrls(p){
   if(typeof value==="string"){
    const raw=value.trim();
    if(raw.startsWith("[")||raw.startsWith("{")){try{add(JSON.parse(raw),depth+1);return}catch{}}
-   if(/^https?:\/\//i.test(raw)||/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,/i.test(raw)){urls.push(raw);return;}if(/^\/9j\//.test(raw))urls.push("data:image/jpeg;base64,"+raw);else if(/^iVBOR/.test(raw))urls.push("data:image/png;base64,"+raw);else if(/^UklGR/.test(raw))urls.push("data:image/webp;base64,"+raw);else if(/^R0lGOD/.test(raw))urls.push("data:image/gif;base64,"+raw);
+   if(/^https?:\/\//i.test(raw)){urls.push(raw);return;}if(/^\/\//.test(raw)){urls.push("https:"+raw);return;}if(/^data:image\/[a-z0-9.+-]+;base64,/i.test(raw)){urls.push(raw);return;}if(/^\/(?:uploads|storage|images|profiles|files)\//i.test(raw)){urls.push("https://thegiftunc.com"+raw);return;}if(/^(?:uploads|storage|images|profiles|files)\//i.test(raw)){urls.push("https://thegiftunc.com/"+raw);return;}if(/^\/9j\//.test(raw))urls.push("data:image/jpeg;base64,"+raw);else if(/^iVBOR/.test(raw))urls.push("data:image/png;base64,"+raw);else if(/^UklGR/.test(raw))urls.push("data:image/webp;base64,"+raw);else if(/^R0lGOD/.test(raw))urls.push("data:image/gif;base64,"+raw);
    return;
   }
   if(Array.isArray(value)){value.forEach(item=>add(item,depth+1));return}
