@@ -508,7 +508,7 @@ function viewProduct(
     "products.html?id=" +
     encodeURIComponent(
       productId
-    );
+    ) + "&return=" + encodeURIComponent("services.html");
 
 
   console.log(
@@ -615,7 +615,7 @@ function goBackFromServices(){
     sessionStorage.removeItem("dvOpenedFromCategories");
     location.href="categories.html";
   }else{
-    location.href="dashboard.html";
+    location.href="categories.html";
   }
 }
 
