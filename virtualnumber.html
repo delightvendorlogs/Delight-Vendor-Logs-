@@ -386,10 +386,11 @@ header{padding:12px 14px;margin:0 0 20px;background:linear-gradient(115deg,#1714
 #usaSection:not(.active){display:none!important}
 #usaSection > .panel{margin:0!important}
 .orders-panel{margin:12px 0 16px!important}
+<style id="dv-no-virtual-popup">.vn-toast-stack,.vn-toast{display:none!important}</style>
 </style>
 </head>
 <body>
-<div id="virtualToastStack" class="vn-toast-stack" aria-live="polite" aria-atomic="false"></div>
+
 
 
 <div class="container">
@@ -584,79 +585,10 @@ function virtualNotificationDetails(order){
  const icon=serviceIconHTML(service);
  return {service,country,flag,icon};
 }
-function showVirtualToast({title,message,value,copyValue,serviceIcon,flag}){
- const stack=$("virtualToastStack");if(!stack)return;
- const card=document.createElement("div");card.className="vn-toast";
- const top=document.createElement("div");top.className="vn-toast-top";
- const icon=document.createElement("div");icon.className="vn-toast-icon";
- const logo=document.createElement("img");logo.src="assets/dv-logo.png";logo.alt="";icon.appendChild(logo);
- const app=document.createElement("div");app.className="vn-toast-app";app.textContent="Delight Vendor Logs";
- const time=document.createElement("div");time.className="vn-toast-time";time.textContent="now";
- top.append(icon,app,time);
- const copy=document.createElement("div");copy.className="vn-toast-copy";
- const heading=document.createElement("div");heading.className="vn-toast-title";heading.textContent=title;
- const body=document.createElement("div");body.className="vn-toast-message";body.textContent=message;
- if(value){const strong=document.createElement("div");strong.className="vn-toast-value";strong.textContent=value;body.appendChild(strong)}
- copy.append(heading,body);
- const bottom=document.createElement("div");bottom.className="vn-toast-bottom";
- const meta=document.createElement("div");meta.className="vn-toast-meta";
- if(flag){const flagNode=document.createElement("span");flagNode.innerHTML=flag;meta.appendChild(flagNode);meta.appendChild(document.createTextNode(" "))}
- meta.appendChild(document.createTextNode("Virtual Number · "+(title.toLowerCase().includes("sms")?"New SMS":"Purchase update")));
- const button=document.createElement("button");button.type="button";button.className="vn-toast-copybtn";button.textContent=title.toLowerCase().includes("sms")?"Copy code":"Copy number";
- button.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(copyValue||""));button.textContent="Copied";setTimeout(()=>{button.textContent=title.toLowerCase().includes("sms")?"Copy code":"Copy number"},1100)}catch{button.textContent="Unavailable"}});
- bottom.append(meta,button);card.append(top,copy,bottom);stack.appendChild(card);
- while(stack.children.length>2)stack.firstElementChild.remove();
- window.setTimeout(()=>{card.style.transition="opacity .28s,transform .28s";card.style.opacity="0";card.style.transform="translateY(-12px) scale(.98)";window.setTimeout(()=>card.remove(),290)},6000);
+function showVirtualToast({title,message,value}){
+ const parts=[title,message,value].filter(Boolean);
+ showGlobal(parts.join(" — "),"success");
 }
-async function saveVirtualNumberNotification(order,eventType,title,message,details){
- const dbEventType=eventType==="number_purchased"?"purchase":eventType==="sms_received"?"otp":eventType;
- const key=String(order.id)+"|"+dbEventType;
- if(virtualNotificationEventsSeen.has(key))return "exists";
- try{
-  const existing=await sb.from("virtual_number_notifications").select("id").eq("user_id",currentUser.id).eq("order_id",order.id).eq("event_type",dbEventType).maybeSingle();
-  if(existing.error)throw existing.error;
-  if(existing.data){virtualNotificationEventsSeen.add(key);return "exists";}
-  const {error}=await sb.from("virtual_number_notifications").insert({
-   user_id:currentUser.id,order_id:order.id,event_type:dbEventType,title,message,
-   phone_number:getOrderNumber(order)||null,otp_code:getCode(order)||null,sms_text:getSms(order)||null,
-   service_name:details.service,country_name:details.country
-  });
-  if(error)throw error;
-  virtualNotificationEventsSeen.add(key);
-  return "created";
- }catch(error){console.error("Could not save virtual-number notification:",error);return "failed";}
-}
-async function processVirtualNumberNotificationChanges(orders){
- const next=new Map();
- for(const order of orders||[]){
-  const id=String(order.id),number=String(getOrderNumber(order)||"").trim(),code=String(getCode(order)||"").trim(),sms=String(getSms(order)||"").trim();
-  const prior=virtualNotificationSnapshots.get(id)||{number:"",code:"",sms:""};
-  const details=virtualNotificationDetails(order);
-  let savedNumber=number,savedCode=code,savedSms=sms;
-  if(number&&!prior.number){
-   const title=details.country+" "+details.service+" number purchased";
-   const message="Your "+details.country+" "+details.service+" number is";
-   const result=await saveVirtualNumberNotification(order,"number_purchased",title,message,details);
-   showVirtualToastOnce(order,"number_purchased",{title:"Number purchased",message,value:number,copyValue:number,serviceIcon:details.icon,flag:details.flag});
-   if(result==="failed")savedNumber=prior.number;
-  }
-  if((code&&!prior.code)||(!prior.sms&&sms&&!prior.code&&!code)){
-   const value=code||extractCodeFromSms(sms)||"";
-   if(value){
-    const title=details.country+" "+details.service+" verification code";
-    const message="Your "+details.country+" "+details.service+" verification code is";
-    const result=await saveVirtualNumberNotification(order,"sms_received",title,message,details);
-    showVirtualToastOnce(order,"sms_received",{title:"SMS received",message,value,copyValue:value,serviceIcon:details.icon,flag:details.flag});
-    if(result==="failed"){savedCode=prior.code;savedSms=prior.sms;}
-   }
-  }
-  next.set(id,{number:savedNumber,code:savedCode,sms:savedSms});
- }
- virtualNotificationSnapshots.clear();
- for(const [snapshotId,snapshot] of next)virtualNotificationSnapshots.set(snapshotId,snapshot);
-}
-const virtualNotificationSnapshots=new Map();
-const virtualToastEventsShown=new Set();
 function showVirtualToastOnce(order,eventType,payload){
  const key=String(order?.id||"")+"|"+eventType;
  if(virtualToastEventsShown.has(key))return;
