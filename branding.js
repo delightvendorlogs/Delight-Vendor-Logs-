@@ -22,12 +22,12 @@
 
   function setupCustomerNavigation(){
     const path=(location.pathname.split("/").pop()||"dashboard.html").toLowerCase();
-    if(/^(index|login|register|forgot-password|admin|admin_|admin-)/.test(path))return;
+    if(/^(index|login|register|forgot-password|admin|admin_|admin-|delete-users|view-user)/.test(path))return;
     const activeMap={
       "dashboard.html":"dashboard",
       "virtualnumber.html":"number",
-      "categories.html":"log","sociallogs.html":"log","products.html":"log","services.html":"log",
-      "purchases.html":"order","transactions.html":"order",
+      "categories.html":"log","sociallogs.html":"log","products.html":"log","services.html":"log","gmail.html":"log",
+      "purchases.html":"order","transactions.html":"order","pending.html":"order",
       "profile.html":"profile"
     };
     const active=activeMap[path]||"";
