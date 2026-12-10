@@ -13,9 +13,6 @@ main{padding-bottom:125px!important}
 .purchase-order-label{font-size:10px;color:#a89b7c;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 .purchase-order-id strong{display:inline-block!important;flex:0 0 auto!important;width:auto!important;font-size:11px;color:#e6c66e;min-width:0;max-width:100%;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 .purchase-order-buttons{display:contents}
-.purchase-copy-icon{width:18px;height:18px;min-width:18px;display:inline-grid;place-items:center;padding:0;margin:0 0 1px 7px;border:0;border-radius:4px;background:transparent;color:#e6c66e;cursor:pointer;flex:0 0 18px;align-self:center;vertical-align:middle}
-.purchase-copy-icon:hover{background:#e6c66e18}
-.purchase-copy-icon svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .purchase-report-button{border:1px solid #514322;background:#17140d;color:#e8cb7b;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
 .purchase-report-form{display:grid;gap:8px;margin-top:10px;padding:11px;border:1px solid #3b3322;border-radius:10px;background:#0c0c0c}
 .purchase-report-form[hidden]{display:none}
@@ -24,7 +21,7 @@ main{padding-bottom:125px!important}
 .purchase-report-submit{justify-self:start;border:0;border-radius:8px;background:#d4af37;color:#080808;padding:9px 13px;font-weight:800;cursor:pointer}
 .purchase-report-submit:disabled{opacity:.6}
 .purchase-report-feedback{font-size:12px;color:#f1a0a0}.purchase-report-feedback.success{color:#86d69b}
-@media(max-width:380px){.purchase-order-id{max-width:100%;gap:4px}.purchase-order-id strong{font-size:10px}.purchase-copy-icon{width:18px;height:18px;min-width:18px}.purchase-report-button{padding:7px 8px}}
+@media(max-width:380px){.purchase-order-id{max-width:100%;gap:4px}.purchase-order-id strong{font-size:10px}.purchase-report-button{padding:7px 8px}}
 </style>
 </head>
 <!DOCTYPE html>
@@ -1142,19 +1139,6 @@ function attachOrderActions(card,orderRef,itemTitle){
  const label=document.createElement("span");label.className="purchase-order-label";label.textContent="Order ID";
  const value=document.createElement("strong");value.textContent=String(orderRef);
  id.append(label,value);
- const copy=document.createElement("button");copy.type="button";copy.className="purchase-copy-icon";copy.title="Copy order ID";copy.setAttribute("aria-label","Copy order ID");
- copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>';
- const copyMarkup=copy.innerHTML;
- copy.addEventListener("click",async()=>{
-  try{
-   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(String(orderRef));
-   else{const temp=document.createElement("textarea");temp.value=String(orderRef);temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const ok=document.execCommand("copy");temp.remove();if(!ok)throw new Error("Copy unavailable");}
-   copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
-   copy.setAttribute("aria-label","Order ID copied");copy.title="Copied";
-   setTimeout(()=>{copy.innerHTML=copyMarkup;copy.setAttribute("aria-label","Copy order ID");copy.title="Copy order ID";},1300);
-  }catch(error){copy.title="Select and copy the Order ID shown beside this icon";copy.setAttribute("aria-label","Copy failed");}
- });
- id.append(copy);
  const tools=document.createElement("div");tools.className="purchase-order-buttons";
  const report=document.createElement("button");report.type="button";report.className="purchase-report-button";report.textContent="Report an issue";
  row.append(id,report);
