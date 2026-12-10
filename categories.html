@@ -71,16 +71,51 @@ function routeFor(name){
  if(key==="allcountriesnumber"||key==="allcountrynumber"||key==="allcountrynumbers"||key==="countriesnumber")return "virtualnumber.html";
  return "dashboard.html?category="+encodeURIComponent(name);
 }
-async function load(){
+const CATEGORY_CACHE_KEY = "dv_service_categories_cache_v1";
+const CATEGORY_CACHE_TTL_MS = 30 * 60 * 1000;
+
+function renderCategoryData(data){
  const box=document.getElementById("categoryList");
- const {data,error}=await client.from("service_categories").select("id,name,slug,display_order,is_active").eq("is_active",true).order("display_order",{ascending:true});
- if(error){console.error(error);box.innerHTML='<div class="state">Could not load categories. Please return to the dashboard and try again.</div>';return}
  const rows=(data||[]).filter(c=>c&&c.name).map(c=>({name:c.name,description:"Explore "+c.name+" services and available options.",href:routeFor(c.name)}));
  const have=new Set(rows.map(c=>c.name.toLowerCase().replace(/[^a-z0-9]/g,"")));
  const extra=[{name:"All Country Numbers",description:"Choose a country and get a number for verification",href:"virtualnumber.html"},{name:"Account Logs",description:"Explore social logs, testing apps, streaming and more",href:"sociallogs.html"}];
  extra.forEach(c=>{const key=c.name.toLowerCase().replace(/[^a-z0-9]/g,"");if(!have.has(key)){rows.push(c);have.add(key)}});
  if(!rows.length){box.innerHTML='<div class="state">No active categories are available right now.</div>';return}
  box.innerHTML=rows.map(c=>'<a class="category-row" href="'+esc(c.href)+'"><span class="category-icon">'+svgIcon(c.name)+'</span><span class="category-copy"><strong class="category-name">'+esc(c.name)+'</strong><small class="category-desc">'+esc(c.description)+'</small></span><span class="arrow" aria-hidden="true">→</span></a>').join("");
+}
+
+async function load(){
+ const box=document.getElementById("categoryList");
+ let cachedRows=null;
+ let cacheIsFresh=false;
+
+ try{
+  const saved=localStorage.getItem(CATEGORY_CACHE_KEY);
+  if(saved){
+   const parsed=JSON.parse(saved);
+   if(parsed&&Array.isArray(parsed.data)){
+    cachedRows=parsed.data;
+    cacheIsFresh=Number.isFinite(parsed.cachedAt)&&(Date.now()-parsed.cachedAt)<CATEGORY_CACHE_TTL_MS;
+    renderCategoryData(cachedRows);
+   }
+  }
+ }catch(cacheError){console.warn("Category cache read error:",cacheError)}
+
+ // Reuse the category list for 30 minutes instead of querying Supabase on every visit.
+ if(cacheIsFresh)return;
+
+ try{
+  const {data,error}=await client.from("service_categories").select("id,name,slug,display_order,is_active").eq("is_active",true).order("display_order",{ascending:true});
+  if(error)throw error;
+  const rows=data||[];
+  renderCategoryData(rows);
+  try{
+   localStorage.setItem(CATEGORY_CACHE_KEY,JSON.stringify({cachedAt:Date.now(),data:rows}));
+  }catch(cacheError){console.warn("Category cache save error:",cacheError)}
+ }catch(error){
+  console.error(error);
+  if(!cachedRows)box.innerHTML='<div class="state">Could not load categories. Please return to the dashboard and try again.</div>';
+ }
 }
 document.addEventListener("click",e=>{if(e.target.closest("a.category-row"))sessionStorage.setItem("dvOpenedFromCategories","1")});
 function filterCategories(){
