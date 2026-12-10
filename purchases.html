@@ -8,11 +8,11 @@ main{padding-bottom:125px!important}
 
 <style id="dv-copy-feedback-style">.copy-feedback{margin:0 0 14px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.45}.copy-feedback.error{display:block;background:#341515;color:#ffd1d1;border:1px solid #633}</style>
 <style id="dv-purchase-inline-order-actions">
-.purchase-order-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-top:9px;max-width:100%}
-.purchase-order-id{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;flex-wrap:nowrap;white-space:nowrap}
+.purchase-order-actions{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:9px;max-width:100%}
+.purchase-order-id{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:5px;min-width:0;max-width:100%;width:max-content;flex-wrap:nowrap!important;white-space:nowrap!important}
 .purchase-order-label{font-size:10px;color:#a89b7c;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.purchase-order-id strong{font-size:11px;color:#e6c66e;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
-.purchase-order-buttons{display:flex;align-items:center;gap:8px;margin-left:auto}
+.purchase-order-id strong{display:inline-block!important;flex:0 1 auto!important;font-size:11px;color:#e6c66e;min-width:0;max-width:100%;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.purchase-order-buttons{display:contents}
 .purchase-copy-icon{width:19px;height:19px;min-width:19px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:#e6c66e;cursor:pointer;flex:0 0 auto;vertical-align:middle}
 .purchase-copy-icon:hover{background:#e6c66e18}
 .purchase-copy-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1157,7 +1157,7 @@ function attachOrderActions(card,orderRef,itemTitle){
  id.append(copy);
  const tools=document.createElement("div");tools.className="purchase-order-buttons";
  const report=document.createElement("button");report.type="button";report.className="purchase-report-button";report.textContent="Report an issue";
- tools.append(report);row.append(id,tools);
+ row.append(id,report);
  const form=document.createElement("form");form.className="purchase-report-form";form.hidden=true;
  const heading=document.createElement("strong");heading.className="purchase-report-heading";heading.textContent="Report a problem with this order";
  const subject=document.createElement("input");subject.type="text";subject.maxLength=120;subject.required=true;subject.placeholder="Subject";subject.value="Issue with "+String(itemTitle||"my order").slice(0,90);
