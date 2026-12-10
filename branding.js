@@ -32,7 +32,7 @@
       "terms.html":"terms","privacy.html":"privacy","refund-policy.html":"refund"
     };
     const active=activeMap[path]||"";
-    const bottomActive=({dashboard:"dashboard",numbers:"number",logs:"log",boosting:"log",purchases:"order",transactions:"order",profile:"profile"})[active]||"";
+    const bottomActive=({dashboard:"dashboard",numbers:"number",logs:"log",purchases:"order",profile:"profile"})[active]||"";
     const bottomItems=[
       {key:"dashboard",label:"Dashboard",href:"dashboard.html",svg:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'},
       {key:"number",label:"Number",href:"virtualnumber.html",svg:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 5h4M10 18h4"/>'},
@@ -41,7 +41,9 @@
       {key:"profile",label:"Profile",href:"profile.html",svg:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>'}
     ];
     let nav=document.querySelector(".dv-bottom-nav");
-    if(!nav){nav=document.createElement("nav");nav.className="dv-bottom-nav";nav.setAttribute("aria-label","Main navigation");document.body.appendChild(nav);}
+    if(!nav){nav=document.createElement("nav");nav.className="dv-bottom-nav";document.body.appendChild(nav);}
+    nav.setAttribute("aria-label","Main navigation");
+    // Rebuild even pre-existing page navigation: old static markup had the wrong active tab.
     nav.innerHTML=bottomItems.map(item=>'<a class="dv-bottom-nav-item'+(bottomActive===item.key?' is-active':'')+'" href="'+item.href+'"'+(bottomActive===item.key?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+item.svg+'</svg><span>'+item.label+'</span></a>').join("");
     document.querySelectorAll(".dv-bottom-nav").forEach((el,i)=>{if(i>0)el.remove();});
     const groups=[
