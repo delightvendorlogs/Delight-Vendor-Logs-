@@ -8,13 +8,61 @@
 <style id="dv-gift-site-header">
 .gift-brand{display:flex;align-items:center;gap:10px}.gift-brand img{width:42px;height:42px;object-fit:contain;border-radius:10px}.gift-header-actions{display:flex;align-items:center;gap:9px}.gift-notification{width:42px;height:42px;display:grid;place-items:center;border:1px solid #8b6d20;border-radius:12px;background:#111;color:#e5bd52;text-decoration:none}.topin{gap:12px}.top{border-bottom-color:#493b1c}
 @media(max-width:420px){.gift-brand img{width:38px;height:38px}.gift-notification{width:38px;height:38px}}
+</style><style id="dv-gift-dashboard-header-menu">
+.topin{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gift-header-actions{display:flex;align-items:center;gap:10px}
+.gift-notification,.gift-menu-button{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #73591e;border-radius:13px;background:#111;color:#e5bd52;text-decoration:none;padding:0}
+.gift-menu-button{cursor:pointer}
+.gift-menu-button svg,.gift-notification svg{display:block}
+@media(max-width:420px){.gift-brand img{width:38px;height:38px}.gift-notification,.gift-menu-button{width:40px;height:40px;flex-basis:40px}}
+.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:900}
+.overlay.open{display:block}
+#menu.dv-approved-menu{position:fixed;right:0;top:0;width:320px;max-width:88%;height:100dvh;z-index:901;padding:18px 12px 22px;background:#101114;border-left:1px solid #73591e;box-shadow:-12px 0 35px #0009;transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;color:#f4f0e5}
+#menu.dv-approved-menu.open{transform:translateX(0)}
+#menu.dv-approved-menu .menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 13px;border-bottom:1px solid #342b19}
+#menu.dv-approved-menu .menu-head h3{margin:0;color:#f5e8c4;font-size:19px}
+#menu.dv-approved-menu .menu-close-btn{width:38px;height:38px;border:1px solid #73591e;border-radius:11px;background:#191919;color:#e5bd52;font-size:18px}
+#menu.dv-approved-menu .dv-menu-group{padding:13px 0 9px;border-bottom:1px solid #342b19}
+#menu.dv-approved-menu .dv-menu-group-title{padding:0 13px 8px;color:#c6a34e;font-size:10px;font-weight:900;letter-spacing:1.25px}
+#menu.dv-approved-menu .dv-menu-group .menu-item{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 13px;gap:11px;border:0;border-radius:9px;background:transparent;color:#f4f0e5;text-decoration:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+#menu.dv-approved-menu .dv-menu-group .menu-item-icon{width:25px;min-width:25px;display:grid;place-items:center;color:#d4af37;font-size:17px}
+#menu.dv-approved-menu .dv-menu-service-link{min-height:43px}
+#menu.dv-approved-menu .dv-menu-item-arrow{margin-left:auto;color:#b99a4c;font-size:20px}
+#menu.dv-approved-menu .menu-item.is-active{background:#d4af3730;color:#ffe18a;border-left:4px solid #e5bd52;padding-left:9px;font-weight:900}
+#menu.dv-approved-menu .menu-logout{display:flex;width:calc(100% - 24px);margin:14px 12px 0;padding:13px;border:1px solid #5a3a2a;border-radius:12px;background:#261714;color:#efb2a5;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+#menu.dv-approved-menu .menu-logout .menu-item-icon{margin-right:9px}
 </style><style id="dv-gift-dashboard-bottom-nav">
 main{padding-bottom:125px!important}
 .dv-bottom-nav{position:fixed;z-index:300;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:760px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(15,16,19,.97);border-top:1px solid #57451f;box-shadow:0 -10px 30px #0008;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .dv-bottom-nav-item{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:11px;color:#aaa394;text-decoration:none;font-size:10px;font-weight:700;line-height:1.1}.dv-bottom-nav-item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dv-bottom-nav-item.is-active{color:#e5bd52;background:#e5bd5212}
 @media(min-width:761px){.dv-bottom-nav{bottom:14px;width:min(100% - 32px,560px);border:1px solid #57451f;border-radius:18px}}
 </style></head><body>
-<header class="top"><div class="topin"><a class="brand gift-brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="Delight Vendor Logs logo" onerror="this.style.display='none'"></a><div class="gift-header-actions"><a class="gift-notification" href="notification.html" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></a></div></div></header>
+<header class="top"><div class="topin"><a class="brand gift-brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="Delight Vendor Logs logo" onerror="this.style.display='none'"></a><div class="gift-header-actions"><a class="gift-notification" href="notification.html" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></a><button class="gift-menu-button" type="button" aria-label="Open menu" onclick="giftOpenMenu()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>
+<div id="overlay" class="overlay" onclick="giftCloseMenu()"></div>
+<div id="menu" class="dv-approved-menu" aria-label="Site menu">
+  <div class="menu-head"><h3>Your Menu</h3><button class="menu-close-btn" type="button" onclick="giftCloseMenu()" aria-label="Close menu">✕</button></div>
+  <div class="dv-menu-group"><div class="dv-menu-group-title">WALLET &amp; ACTIVITY</div>
+    <a class="menu-item" href="wallet.html"><span class="menu-item-icon">◈</span>Fund Wallet</a>
+    <a class="menu-item" href="transactions.html"><span class="menu-item-icon">▤</span>Transactions</a>
+    <a class="menu-item" href="purchases.html"><span class="menu-item-icon">▣</span>My Orders &amp; Support</a>
+  </div>
+  <div class="dv-menu-group"><div class="dv-menu-group-title">SERVICES</div>
+    <a class="menu-item dv-menu-service-link" href="categories.html"><span class="menu-item-icon">▦</span>Logs<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link" href="virtualnumber.html"><span class="menu-item-icon">☎</span>Virtual Numbers<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link" href="boosting.html"><span class="menu-item-icon">↗</span>Boosting<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link" href="flight-ticket.html"><span class="menu-item-icon">✈</span>Flight Ticket<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link" href="tracking-number.html"><span class="menu-item-icon">⌖</span>Tracking ID<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link" href="ai-studio.html"><span class="menu-item-icon">✧</span>AI Studio<span class="dv-menu-item-arrow">›</span></a>
+    <a class="menu-item dv-menu-service-link is-active" href="gift.html" aria-current="page"><span class="menu-item-icon">🎁</span>Gift<span class="dv-menu-item-arrow">✓</span></a>
+  </div>
+  <div class="dv-menu-group"><div class="dv-menu-group-title">ACCOUNT &amp; SUPPORT</div>
+    <a class="menu-item" href="profile.html"><span class="menu-item-icon">♙</span>Profile</a>
+    <a class="menu-item" href="refer.html"><span class="menu-item-icon">♧</span>Refer &amp; Earn</a>
+    <a class="menu-item" href="notification.html"><span class="menu-item-icon">♢</span>Notifications</a>
+    <a class="menu-item" href="support-chat.html"><span class="menu-item-icon">✉</span>Contact Support / Live Chat</a>
+  </div>
+  <button class="menu-item menu-logout" type="button" onclick="giftLogout()"><span class="menu-item-icon">⇥</span>Sign Out</button>
+</div>
 <main><section class="intro"><p class="eyebrow">THOUGHTFUL SURPRISES, DELIVERED</p><h1>Send a Gift</h1><p class="muted">Choose a gift, enter the delivery details and review your quote before paying from your wallet.</p></section>
 <section class="balance"><div><div class="muted">Available wallet balance</div><strong id="balance">Loading…</strong></div><a class="link primary" href="wallet.html">＋ Fund wallet</a></section>
 <div class="sectionhead"><div><h2>Explore gifts</h2><p>Find something special for someone you care about.</p></div></div><div class="tools"><input id="search" placeholder="Search gifts by name…"><div class="filter-picker"><button type="button" class="filter-trigger" id="countryTrigger">🇳🇬 Nigeria <span>⌄</span></button></div><div class="filter-picker"><button type="button" class="filter-trigger" id="categoryTrigger">All categories <span>⌄</span></button></div><select id="collection"><option value="">All collections</option></select><select id="sort"><option value="newest">Newest</option><option value="name">Name</option><option value="price_asc">Lowest price</option><option value="price_desc">Highest price</option></select><label class="checkfilter"><input id="customizable" type="checkbox"> Customizable gifts only</label><select id="delivery"><option value="normal">Standard delivery</option><option value="fast">Fast delivery</option></select><button id="reload">Search / Refresh</button></div>
@@ -26,6 +74,9 @@ main{padding-bottom:125px!important}
 (()=>{
 const URL="https://hkfhehbhmucymusaytoe.supabase.co",KEY="sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_",db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+function giftOpenMenu(){$("menu").classList.add("open");$("overlay").classList.add("open");document.body.style.overflow="hidden"}
+function giftCloseMenu(){$("menu").classList.remove("open");$("overlay").classList.remove("open");document.body.style.overflow=""}
+async function giftLogout(){giftCloseMenu();if(!confirm("Are you sure you want to sign out?"))return;const {error}=await db.auth.signOut();if(error){alert("Could not sign out. Please try again.");return}location.href="login.html"}
 function customerCategoryName(name){return String(name||"Gift collection").replace(/\bGifts?\s+below\s+₦?\s*40[,.]?000\b/ig,"Affordable Gifts").replace(/\s{2,}/g," ").trim()}
 function customerGiftDescription(value){const raw=String(value||"").trim();if(!raw)return "";return raw.split(/(?<=[.!?])\s+|\n+/).filter(part=>!/(?:order|gift|category|purchase).{0,45}(?:below|under)\s*₦?\s*40[,.]?000|(?:below|under)\s*₦?\s*40[,.]?000.{0,45}(?:order|gift|category|purchase)/i.test(part)).join(" ").replace(/\s{2,}/g," ").trim()}
 let products=[],selected=null,quote=null,uploadRef=null,requirements=[],page=1,totalPages=1,filterData={},selectedCountryCode="NGA",selectedCategoryId="",searchTimer=null,loadRequest=0,giftClientReference=null;
@@ -46,10 +97,10 @@ $("back").onclick=()=>{$("detail").classList.add("hidden");$("catalog").classLis
 })();
 </script>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
-<a class="dv-bottom-nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-<a class="dv-bottom-nav-item" href="categories.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Categories</span></a>
-<a class="dv-bottom-nav-item" href="wallet.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="15" rx="2"/><path d="M2.5 9h19M16 14h2"/></svg><span>Wallet</span></a>
-<a class="dv-bottom-nav-item" href="purchases.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Orders</span></a>
+<a class="dv-bottom-nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+<a class="dv-bottom-nav-item" href="virtualnumber.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 5h4M10 18.5h4"/></svg><span>Number</span></a>
+<a class="dv-bottom-nav-item" href="categories.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span>Log</span></a>
+<a class="dv-bottom-nav-item" href="purchases.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Order</span></a>
 <a class="dv-bottom-nav-item" href="profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Profile</span></a>
 </nav>
 </body></html>
