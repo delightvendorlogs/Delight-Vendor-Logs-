@@ -35,7 +35,7 @@
     };
     const active=activeMap[page]||"";
     const bottomActive=({
-      dashboard:"dashboard",numbers:"number",logs:"log",boosting:"log",
+      dashboard:"dashboard",numbers:"number",logs:"log",boosting:"log",flight:"log",tracking:"log",ai:"log",gift:"log",
       purchases:"order",profile:"profile"
     })[active]||"";
     const bottomItems=[
