@@ -1071,28 +1071,40 @@ function workingProfileDeliveryText(value){
         return content?label+": "+content:"";
     }).filter(Boolean).join("\n");
 }
-function serviceDeliveryText(value){
+function serviceDeliveryText(value,depth=0){
     if(value===null||value===undefined||value==="")return "";
+    if(depth>10)return "";
     if(typeof value==="string"){
         const raw=value.trim();if(!raw)return "";
-        try{return serviceDeliveryText(JSON.parse(raw))}catch{return raw}
+        try{return serviceDeliveryText(JSON.parse(raw),depth+1)}catch{return raw}
     }
-    if(Array.isArray(value))return value.map(serviceDeliveryText).filter(Boolean).join("\n\n");
+    if(Array.isArray(value))return value.map(item=>serviceDeliveryText(item,depth+1)).filter(Boolean).join("\n\n");
     if(typeof value!=="object")return String(value);
-    const priority=["credentials","credential","delivery_info","delivery","content","result","data","account","details","items","logs","log"];
-    for(const key of priority){
-        if(value[key]!==undefined&&value[key]!==null&&value[key]!==""){
-            const extracted=serviceDeliveryText(value[key]);
-            if(extracted)return extracted;
-        }
-    }
-    const hidden=new Set(["id","_id","order_id","provider_order_id","reference","wallet_reference","transaction_id","created_at","updated_at","status","success","provider","provider_name","provider_status","provider_order","provider_reference","source","vendor","service_provider","provider_label","provider_code","api_provider","raw_response","raw"]);
-    const rows=Object.entries(value).filter(([key,val])=>!hidden.has(key.toLowerCase())&&val!==null&&val!=="").map(([key,val])=>{
+    const hidden=new Set(["_id","order_id","provider_order_id","wallet_reference","transaction_id","created_at","updated_at","provider","provider_name","provider_status","provider_order","provider_reference","source","vendor","service_provider","provider_label","provider_code","api_provider","raw_response","raw"]);
+    return Object.entries(value).filter(([key,val])=>!hidden.has(key.toLowerCase())&&val!==null&&val!=="").map(([key,val])=>{
+        if(["base64","file_base64","filebase64"].includes(key.toLowerCase()))return "";
         const label=key.replace(/_/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
-        const content=typeof val==="object"?serviceDeliveryText(val):String(val);
+        const content=typeof val==="object"?serviceDeliveryText(val,depth+1):String(val);
         return content?label+": "+content:"";
-    }).filter(Boolean);
-    return rows.join("\n");
+    }).filter(Boolean).join("\n");
+}
+function collectBase64Files(value,out=[],depth=0){
+    if(!value||depth>8)return out;
+    if(Array.isArray(value)){value.forEach(item=>collectBase64Files(item,out,depth+1));return out}
+    if(typeof value!=="object")return out;
+    const base64=value.base64??value.file_base64??value.fileBase64;
+    if(typeof base64==="string"&&base64.length>100){
+        out.push({base64,filename:String(value.filename||value.file_name||value.name||"delivered-file"),contentType:String(value.contentType||value.content_type||value.mime_type||"application/octet-stream")});
+    }
+    for(const [key,item] of Object.entries(value))if(!["base64","file_base64","fileBase64"].includes(key))collectBase64Files(item,out,depth+1);
+    return out;
+}
+function downloadBase64File(file){
+    const binary=atob(file.base64),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:file.contentType}));
+    const a=document.createElement("a");a.href=url;a.download=file.filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
 
@@ -1114,6 +1126,14 @@ function createNormalPurchaseCard(purchase){
     purchaseBox.innerHTML='<div class="purchase-head"><div><div class="purchase-eyebrow">Purchase details</div><div class="name">'+esc(cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase")+'</div><div class="date">'+esc(date)+'</div></div><div class="amount">₦'+formatMoney(purchase.amount)+'</div></div><div class="status">'+(status==="completed"||status==="complete"||status==="success"||status==="successful"||status==="approved"||status==="delivered"?'<span class="badge badge-received">Completed</span>':status==="cancelled"||status==="canceled"||status==="refunded"||status==="rejected"||status==="failed"?'<span class="badge badge-cancelled">Cancelled</span>':'<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>')+'</div>'+(content.trim()?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Saved for later access</span></div><div class="content">'+safeContent+'</div>'+copyButton+'</section>':"");
     const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
+    const savedFiles=collectBase64Files(purchase.deliveryPayload);
+    savedFiles.forEach((file,index)=>{
+        const download=document.createElement("button");
+        download.type="button";download.className="copy-btn";
+        download.textContent="Download "+(savedFiles.length>1?"file "+(index+1):"delivered file")+" · "+file.filename;
+        download.addEventListener("click",()=>downloadBase64File(file));
+        purchaseBox.append(download);
+    });
     return purchaseBox;
 }
 
@@ -1471,6 +1491,7 @@ async function loadPurchases(){
                 product_name:order.item_title||providerServiceLabels[order.service_key]||"Service purchase",
                 amount:order.customer_price,
                 content:delivery,
+                deliveryPayload:order.delivery_data,
                 status:order.status,
                 created_at:order.created_at
             }});
