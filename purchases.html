@@ -1470,6 +1470,7 @@ async function loadPurchases(){
             }
             combinedServiceOrders.push({
                 provider_order_id:order.provider_order_id,
+                order_ref:order.order_ref,
                 service_name:order.title_snapshot||order.category_name||"Service purchase",
                 customer_price:order.customer_total??(Number(order.customer_unit_price||0)*Number(order.quantity||1)),
                 quantity:order.quantity,
@@ -1513,6 +1514,7 @@ async function loadPurchases(){
             const delivery=order.service_key==="working-profile"?workingProfileDeliveryText(order.delivery_data):serviceDeliveryText(order.delivery_data);
             combined.push({type:"normal",date:order.created_at,data:{
                 product_name:order.item_title||providerServiceLabels[order.service_key]||"Service purchase",
+                order_ref:order.order_ref,
                 amount:order.customer_price,
                 content:delivery,
                 deliveryPayload:order.delivery_data,
@@ -1524,6 +1526,7 @@ async function loadPurchases(){
         (aiJobsResult.data||[]).forEach(job=>{
             combined.push({type:"normal",date:job.created_at,data:{
                 product_name:"AI Studio · "+(aiServiceNames.get(String(job.service_id))||"Generated result"),
+                order_ref:job.order_ref,
                 amount:job.price,
                 content:job.result_url||job.error_message||"",
                 status:job.status,created_at:job.created_at
