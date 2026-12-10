@@ -55,10 +55,21 @@ main{padding-bottom:125px!important}
 @media(max-width:360px){.category-list{gap:9px!important}.category-row{min-height:148px!important;padding:12px 7px!important;gap:11px!important}.category-icon{width:76px!important;height:76px!important;flex-basis:76px!important;border-width:7px!important}.category-icon svg{width:44px!important;height:44px!important}.category-emoji{font-size:35px!important}.category-name{font-size:11px!important}}
 @media(min-width:700px){.category-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}.category-row{min-height:210px!important}}
 </style>
+
+<style id="dv-compact-category-cards">
+.category-list{gap:10px!important}
+.category-row{min-height:145px!important;aspect-ratio:1.12/1!important;padding:12px 8px!important;gap:10px!important;border-radius:16px!important}
+.category-icon{width:70px!important;height:70px!important;flex-basis:70px!important;border-width:7px!important}
+.category-icon svg{width:40px!important;height:40px!important}
+.category-emoji{font-size:33px!important}
+.category-name{font-size:clamp(11px,2.8vw,14px)!important;line-height:1.25!important;letter-spacing:.15px!important}
+@media(max-width:360px){.category-row{min-height:128px!important;gap:8px!important;padding:10px 6px!important}.category-icon{width:62px!important;height:62px!important;flex-basis:62px!important;border-width:6px!important}.category-icon svg{width:36px!important;height:36px!important}.category-emoji{font-size:29px!important}.category-name{font-size:10px!important}}
+@media(min-width:700px){.category-row{min-height:165px!important}.category-icon{width:76px!important;height:76px!important;flex-basis:76px!important}}
+</style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="DV logo"><span>Delight Vendor Logs</span></a><button class="search-button" type="button" aria-label="Search categories" onclick="document.getElementById('categorySearch').focus();document.getElementById('categorySearch').scrollIntoView({behavior:'smooth',block:'center'})"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></header><div class="back-row"><a class="back" href="dashboard.html" aria-label="Back to Dashboard">← Back to Dashboard</a></div>
-<main><div class="eyebrow">Explore services</div><h1>All Categories</h1><p class="intro">Choose a category to view its available services.</p><input id="categorySearch" type="search" placeholder="Find a category..." aria-label="Find a category"><div id="categoryList" class="category-list"><div class="state">Loading categories…</div></div></main>
+<header class="topbar"><a class="brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="DV logo"><span>Delight Vendor Logs</span></a></header><div class="back-row"><a class="back" href="dashboard.html" aria-label="Back to Dashboard">← Back to Dashboard</a></div>
+<main><div class="eyebrow">Explore services</div><h1>All Categories</h1><p class="intro">Choose a category to view its available services.</p><div id="categoryList" class="category-list"><div class="state">Loading categories…</div></div></main>
 <script>
 const client=window.supabase.createClient("https://hkfhehbhmucymusaytoe.supabase.co","sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_");
 const iconPaths={
@@ -149,23 +160,6 @@ async function load(){
  }
 }
 document.addEventListener("click",e=>{if(e.target.closest("a.category-row"))sessionStorage.setItem("dvOpenedFromCategories","1")});
-function filterCategories(){
- const q=document.getElementById("categorySearch").value.trim().toLowerCase();
- const box=document.getElementById("categoryList");
- const rows=[...box.querySelectorAll(".category-row")];
- let visible=0;
- rows.forEach(row=>{
-  const match=!q||row.textContent.toLowerCase().includes(q);
-  row.hidden=!match;
-  if(match)visible++;
- });
- let empty=box.querySelector(".search-empty");
- if(q&&rows.length&&visible===0){
-  if(!empty){empty=document.createElement("div");empty.className="state search-empty";empty.textContent="No matching categories found." ;box.appendChild(empty);}
- }else if(empty){empty.remove();}
-}
-document.getElementById("categorySearch").addEventListener("input",filterCategories);
-load().then(filterCategories);
 </script>
 <script src="branding.js?v=9b450471"></script><script src="assets/site-announcement.js" defer></script>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
