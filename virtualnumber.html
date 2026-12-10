@@ -656,10 +656,10 @@ function formatError(error,fallback){
    const amount=raw.match(/₦\s?[\d,.]+/);
    return "Insufficient fund, please fund wallet.";
   }
-  return "Insufficient fund. Please contact support.";
+  return "Insufficient fund, please contact support.";
  }
  if(/provider[\s_-]*(balance|fund)|(?:balance|fund)[\s_-]*(provider|account)|account balance too low|not enough credit|out of credit|credit exhausted|funds exhausted/.test(m)){
-  return "Insufficient fund. Please contact support.";
+  return "Insufficient fund, please contact support.";
  }
  if(/jwt|unauthori[sz]ed|session expired|invalid token/.test(m)){
   return "Your session has expired. Please sign in again.";
