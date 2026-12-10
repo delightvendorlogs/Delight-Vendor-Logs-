@@ -1051,6 +1051,7 @@ function createVirtualNumberCard(order){
     `;
 
 
+    const orderIdBlock=makeOrderIdBlock(order.order_ref);if(orderIdBlock)card.prepend(orderIdBlock);
     return card;
 
 }
@@ -1136,7 +1137,8 @@ function createNormalPurchaseCard(purchase){
     const purchaseBox=document.createElement("div");
     purchaseBox.className="purchase";
     purchaseBox.innerHTML='<div class="purchase-head"><div><div class="purchase-eyebrow">Purchase details</div><div class="name">'+esc(cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase")+'</div><div class="date">'+esc(date)+'</div></div><div class="amount">₦'+formatMoney(purchase.amount)+'</div></div><div class="status">'+(status==="completed"||status==="complete"||status==="success"||status==="successful"||status==="approved"||status==="delivered"?'<span class="badge badge-received">Completed</span>':status==="cancelled"||status==="canceled"||status==="refunded"||status==="rejected"||status==="failed"?'<span class="badge badge-cancelled">Cancelled</span>':'<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>')+'</div>'+(content.trim()?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Saved for later access</span></div><div class="content">'+safeContent+'</div>'+copyButton+'</section>':"");
-    const orderIdBlock=makeOrderIdBlock(purchase.order_ref);if(orderIdBlock)purchaseBox.prepend(orderIdBlock);\n    const copy=purchaseBox.querySelector("[data-copy-delivery]");
+    const orderIdBlock=makeOrderIdBlock(purchase.order_ref);if(orderIdBlock)purchaseBox.prepend(orderIdBlock);
+    const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
     const savedFiles=collectBase64Files(purchase.deliveryPayload);
     savedFiles.forEach((file,index)=>{
@@ -1339,6 +1341,16 @@ async function loadPurchases(){
             supabaseClient.from("ai_services").select("id,name"),
             supabaseClient.from("provider_service_orders").select("id,service_key,action,item_title,customer_price,status,delivery_data,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
         ]);
+        const registryResult=await supabaseClient.functions.invoke("order-support",{body:{action:"myOrderRefs"}});
+        const registryRows=registryResult.data?.orders||[];
+        if(registryResult.error)console.error("Order ID lookup failed:",registryResult.error);
+        const orderRefMap=new Map(registryRows.map(row=>[String(row.source_table)+":"+String(row.source_row_id),row.order_ref]));
+        const attachOrderRefs=(table,rows)=>{(rows||[]).forEach(row=>{row.order_ref=row.order_ref||orderRefMap.get(table+":"+String(row.id))||null;});};
+        attachOrderRefs("virtual_number_orders",virtualData);
+        attachOrderRefs("purchases",normalData);
+        attachOrderRefs("logsplug_orders",logsplugResult.data);
+        attachOrderRefs("ai_jobs",aiJobsResult.data);
+        attachOrderRefs("provider_service_orders",providerServicesResult.data);
         if(logsplugResult.error)console.error("LogsPlug delivery history loading error:",logsplugResult.error);
         if(youngpgResult.error)console.error("Product purchase history loading error:",youngpgResult.error);
         if(boostingResult.error)console.error("Service order history loading error:",boostingResult.error);
