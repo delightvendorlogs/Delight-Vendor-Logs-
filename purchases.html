@@ -7,6 +7,24 @@ main{padding-bottom:125px!important}
 </style>
 
 <style id="dv-copy-feedback-style">.copy-feedback{margin:0 0 14px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.45}.copy-feedback.error{display:block;background:#341515;color:#ffd1d1;border:1px solid #633}</style>
+<style id="dv-purchase-inline-order-actions">
+.purchase-order-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;max-width:100%}
+.purchase-order-id{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
+.purchase-order-label{font-size:10px;color:#a89b7c;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.purchase-order-id strong{font-size:11px;color:#e6c66e;overflow-wrap:anywhere}
+.purchase-order-buttons{display:flex;align-items:center;gap:8px}
+.purchase-copy-icon{width:34px;height:32px;display:grid;place-items:center;border:1px solid #80672d;border-radius:8px;background:#19160e;color:#f1d17a;cursor:pointer;flex:0 0 auto}
+.purchase-copy-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.purchase-report-button{border:1px solid #514322;background:#17140d;color:#e8cb7b;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.purchase-report-form{display:grid;gap:8px;margin-top:10px;padding:11px;border:1px solid #3b3322;border-radius:10px;background:#0c0c0c}
+.purchase-report-form[hidden]{display:none}
+.purchase-report-heading{font-size:12px;color:#f1d17a}
+.purchase-report-form input,.purchase-report-form textarea{width:100%;box-sizing:border-box;background:#151515;border:1px solid #383838;border-radius:8px;padding:10px;color:#eee;font:inherit;font-size:13px}
+.purchase-report-submit{justify-self:start;border:0;border-radius:8px;background:#d4af37;color:#080808;padding:9px 13px;font-weight:800;cursor:pointer}
+.purchase-report-submit:disabled{opacity:.6}
+.purchase-report-feedback{font-size:12px;color:#f1a0a0}.purchase-report-feedback.success{color:#86d69b}
+@media(max-width:380px){.purchase-order-id{max-width:100%}.purchase-order-id strong{font-size:10px}.purchase-report-button{padding:7px 8px}}
+</style>
 </head>
 <!DOCTYPE html>
 <html lang="en">
@@ -1051,7 +1069,7 @@ function createVirtualNumberCard(order){
     `;
 
 
-    const orderIdBlock=makeOrderIdBlock(order.order_ref);if(orderIdBlock)card.prepend(orderIdBlock);
+    attachOrderActions(card,order.order_ref,serviceName+" "+countryName);
     return card;
 
 }
@@ -1116,16 +1134,39 @@ function downloadBase64File(file){
 function cleanCustomerFacingLabel(value){
  return String(value??'').replace(/\b(?:logsplug|logs\s*plug|thegiftunc|giftunc|gift\s*unc|exclusive|varsha\s*sms|varsha|text\s*verified|textverified|fetch\s*sms|fetchsms|virtual\s*sms|virtualsms|sms\s*bower|smsbower|grizzly\s*sms|grizzlysms|grizzly|5sim)\b/gi,'').replace(/\s{2,}/g,' ').trim();
 }
-function makeOrderIdBlock(orderRef){
- if(!orderRef)return null;
- const box=document.createElement("div");
- box.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:0 0 10px;padding:9px 10px;border:1px solid #57451f;border-radius:10px;background:#0c0c0c";
- const label=document.createElement("div");
- label.innerHTML='<div style="font-size:9px;letter-spacing:.12em;color:#c5a34b;font-weight:800">ORDER ID</div><div style="font-size:12px;color:#f3d88a;font-weight:800;overflow-wrap:anywhere"></div>';
- label.lastElementChild.textContent=String(orderRef);
- const button=document.createElement("button");button.type="button";button.className="copy-btn";button.style.cssText="margin:0;padding:7px 10px;font-size:11px";button.textContent="Copy ID";
- button.addEventListener("click",()=>copyContent(button,String(orderRef)));
- box.append(label,button);return box;
+function attachOrderActions(card,orderRef,itemTitle){
+ if(!card||!orderRef)return;
+ const row=document.createElement("div");row.className="purchase-order-actions";
+ const id=document.createElement("span");id.className="purchase-order-id";
+ const label=document.createElement("span");label.className="purchase-order-label";label.textContent="Order ID";
+ const value=document.createElement("strong");value.textContent=String(orderRef);
+ id.append(label,value);
+ const tools=document.createElement("div");tools.className="purchase-order-buttons";
+ const copy=document.createElement("button");copy.type="button";copy.className="purchase-copy-icon";copy.title="Copy order ID";copy.setAttribute("aria-label","Copy order ID");
+ copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>';
+ copy.addEventListener("click",()=>copyContent(copy,String(orderRef)));
+ const report=document.createElement("button");report.type="button";report.className="purchase-report-button";report.textContent="Report an issue";
+ tools.append(copy,report);row.append(id,tools);
+ const form=document.createElement("form");form.className="purchase-report-form";form.hidden=true;
+ const heading=document.createElement("strong");heading.className="purchase-report-heading";heading.textContent="Report a problem with this order";
+ const subject=document.createElement("input");subject.type="text";subject.maxLength=120;subject.required=true;subject.placeholder="Subject";subject.value="Issue with "+String(itemTitle||"my order").slice(0,90);
+ const message=document.createElement("textarea");message.required=true;message.minLength=8;message.maxLength=3000;message.rows=3;message.placeholder="Describe the problem with this order…";
+ const submit=document.createElement("button");submit.type="submit";submit.className="purchase-report-submit";submit.textContent="Send report";
+ const feedback=document.createElement("div");feedback.className="purchase-report-feedback";feedback.setAttribute("role","status");
+ form.append(heading,subject,message,submit,feedback);
+ report.addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)subject.focus();});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(!subject.value.trim()||message.value.trim().length<8)return;
+  submit.disabled=true;submit.textContent="Sending…";feedback.textContent="";
+  try{
+   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"createReport",order_ref:String(orderRef),subject:subject.value.trim(),message:message.value.trim()}});
+   if(result.error||!result.data?.success)throw new Error(result.data?.error||result.error?.message||"Could not send your report. Please try again.");
+   feedback.textContent="Report sent. Support can now find this order and reply.";
+   feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";
+  }catch(error){feedback.textContent=error?.message||"Could not send your report. Please try again.";feedback.classList.remove("success");submit.disabled=false;submit.textContent="Send report";}
+ });
+ const target=card.classList.contains("purchase")?card.querySelector(".purchase-head > div:first-child"):card.querySelector(".virtual-title");
+ if(target){target.appendChild(row);target.appendChild(form);}else{card.prepend(row);card.appendChild(form);}
 }
 
 function createNormalPurchaseCard(purchase){
@@ -1137,7 +1178,7 @@ function createNormalPurchaseCard(purchase){
     const purchaseBox=document.createElement("div");
     purchaseBox.className="purchase";
     purchaseBox.innerHTML='<div class="purchase-head"><div><div class="purchase-eyebrow">Purchase details</div><div class="name">'+esc(cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase")+'</div><div class="date">'+esc(date)+'</div></div><div class="amount">₦'+formatMoney(purchase.amount)+'</div></div><div class="status">'+(status==="completed"||status==="complete"||status==="success"||status==="successful"||status==="approved"||status==="delivered"?'<span class="badge badge-received">Completed</span>':status==="cancelled"||status==="canceled"||status==="refunded"||status==="rejected"||status==="failed"?'<span class="badge badge-cancelled">Cancelled</span>':'<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>')+'</div>'+(content.trim()?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Saved for later access</span></div><div class="content">'+safeContent+'</div>'+copyButton+'</section>':"");
-    const orderIdBlock=makeOrderIdBlock(purchase.order_ref);if(orderIdBlock)purchaseBox.prepend(orderIdBlock);
+    attachOrderActions(purchaseBox,purchase.order_ref,purchase.product_name);
     const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
     const savedFiles=collectBase64Files(purchase.deliveryPayload);
