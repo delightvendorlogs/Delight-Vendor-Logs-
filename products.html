@@ -434,7 +434,7 @@ const {data:order,error}=await supabaseClient.rpc("buy_product",{p_product_id:Nu
 if(error){
 console.error("Purchase error:",error);
 let errorMessage=error.message||"Purchase failed.";
-if(errorMessage.toLowerCase().includes("insufficient")) errorMessage="Insufficient wallet balance. Please fund your wallet.";
+if(errorMessage.toLowerCase().includes("insufficient")) errorMessage="Insufficient funds. Please fund your wallet.";
 if(errorMessage.toLowerCase().includes("not authenticated")) errorMessage="Please login first.";
 if(errorMessage.toLowerCase().includes("not available")) errorMessage="Service is currently unavailable. Please choose another service.";
 message.textContent=errorMessage;
