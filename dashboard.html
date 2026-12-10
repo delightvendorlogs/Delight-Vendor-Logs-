@@ -68,7 +68,19 @@
 #products .dv-working-tool-buy{width:100%;margin-top:12px;background:#e9bd53;color:#171208;border:0;border-radius:9px;padding:10px 8px;font-weight:800;font-size:14px}
 #products .dv-working-tool-buy:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:360px){#products .dv-working-tools-grid{gap:8px}#products .dv-working-tool-card{padding:9px}#products .dv-working-tool-name{font-size:12px}#products .dv-working-tool-price{font-size:18px}}
-</style><style id="dv-unread-notification-badge-style">.notification-btn{position:relative}.dv-unread-notification-badge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;display:flex;align-items:center;justify-content:center;border:2px solid #080808;border-radius:999px;background:#e53935;color:#fff;font:800 10px/1 Arial,sans-serif;box-shadow:0 2px 7px #0009}.dv-unread-notification-badge[hidden]{display:none!important}</style></head><!DOCTYPE html>
+</style><style id="dv-unread-notification-badge-style">.notification-btn{position:relative}.dv-unread-notification-badge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;display:flex;align-items:center;justify-content:center;border:2px solid #080808;border-radius:999px;background:#e53935;color:#fff;font:800 10px/1 Arial,sans-serif;box-shadow:0 2px 7px #0009}.dv-unread-notification-badge[hidden]{display:none!important}</style><style id="dv-menu-organized-style">
+#menu.dv-approved-menu{overflow-y:auto!important;max-height:calc(100dvh - 20px)!important;padding-bottom:18px!important}
+#menu.dv-approved-menu .dv-menu-group{padding:13px 0 9px!important;border-bottom:1px solid #342b19!important}
+#menu.dv-approved-menu .dv-menu-group-title{padding:0 16px 8px!important;color:#c6a34e!important;font-size:10px!important;font-weight:900!important;letter-spacing:1.25px!important}
+#menu.dv-approved-menu .dv-menu-group .menu-item{display:flex!important;align-items:center!important;width:100%!important;min-height:46px!important;padding:10px 15px!important;gap:11px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f4f0e5!important;text-decoration:none!important;text-align:left!important;font:inherit!important;font-size:13px!important;cursor:pointer!important}
+#menu.dv-approved-menu .dv-menu-group .menu-item:active{background:#d4af3718!important}
+#menu.dv-approved-menu .dv-menu-group .menu-item-icon{width:25px!important;min-width:25px!important;display:grid!important;place-items:center!important;color:#d4af37!important;font-size:17px!important}
+#menu.dv-approved-menu .dv-menu-service-link{min-height:43px!important}
+#menu.dv-approved-menu .dv-menu-item-arrow{margin-left:auto!important;color:#b99a4c!important;font-size:20px!important}
+#menu.dv-approved-menu .dv-menu-pending{opacity:.78!important}
+#menu.dv-approved-menu .menu-logout{display:flex!important;width:calc(100% - 24px)!important;margin:14px 12px 0!important;padding:13px!important;border:1px solid #5a3a2a!important;border-radius:12px!important;background:#261714!important;color:#efb2a5!important;text-align:left!important;font:inherit!important;font-size:13px!important;cursor:pointer!important}
+#menu.dv-approved-menu .menu-logout .menu-item-icon{margin-right:9px!important}
+</style></head><!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -4096,18 +4108,32 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
         <h3>Your Menu</h3>
         <button class="menu-close-btn" type="button" onclick="closeMenu()" aria-label="Close menu">✕</button>
     </div>
-    <div class="menu-item" onclick="location.href='wallet.html'"><span class="menu-item-icon" aria-hidden="true">◈</span> Fund Wallet</div>
-    <div class="menu-item" onclick="location.href='transactions.html'"><span class="menu-item-icon" aria-hidden="true">▤</span> Transactions</div>
-    <div class="menu-item" onclick="location.href='purchases.html'"><span class="menu-item-icon" aria-hidden="true">▣</span> My Purchases</div>
-    <div class="menu-item" onclick="location.href='profile.html'"><span class="menu-item-icon" aria-hidden="true">♙</span> Profile</div>
-    <div class="menu-item" onclick="location.href='refer.html'"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8H7.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h4.5A2.5 2.5 0 1 0 14 5.5V8Z"/></svg></span> Refer &amp; Earn</div>
-    <div class="menu-item" onclick="location.href='notification.html'"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span> Notifications</div>
-    <div class="menu-item" onclick="openContactSupport()"><span class="menu-item-icon" aria-hidden="true">✉</span> Contact Support</div>
-    <button id="menuCategoriesToggle" class="menu-item menu-categories-toggle" type="button" aria-expanded="false" aria-controls="menuCategoryList" onclick="toggleMenuCategories()">
-        <span class="menu-item-icon" aria-hidden="true">▦</span><span>Services</span><span class="menu-categories-chevron" aria-hidden="true">⌄</span>
-    </button>
-    <div id="menuCategoryList" class="menu-category-list" hidden></div>
-    <div class="menu-item menu-logout" onclick="logoutFromDashboard()"><span class="menu-item-icon" aria-hidden="true">⇥</span> Sign Out</div>
+
+    <div class="dv-menu-group">
+      <div class="dv-menu-group-title">WALLET &amp; ACTIVITY</div>
+      <a class="menu-item" href="wallet.html"><span class="menu-item-icon">◈</span> Fund Wallet</a>
+      <a class="menu-item" href="transactions.html"><span class="menu-item-icon">▤</span> Transactions</a>
+      <a class="menu-item" href="purchases.html"><span class="menu-item-icon">▣</span> My Purchases</a>
+    </div>
+
+    <div class="dv-menu-group dv-menu-services">
+      <div class="dv-menu-group-title">SERVICES</div>
+      <a class="menu-item dv-menu-service-link" href="categories.html"><span class="menu-item-icon">▦</span> Logs <span class="dv-menu-item-arrow">›</span></a>
+      <a class="menu-item dv-menu-service-link" href="virtualnumber.html"><span class="menu-item-icon">☎</span> Virtual Numbers <span class="dv-menu-item-arrow">›</span></a>
+      <a class="menu-item dv-menu-service-link" href="boosting.html"><span class="menu-item-icon">↗</span> Boosting <span class="dv-menu-item-arrow">›</span></a>
+      <button class="menu-item dv-menu-service-link dv-menu-pending" type="button" data-pending-service="Flight Ticket"><span class="menu-item-icon">✈</span> Flight Ticket <span class="dv-menu-item-arrow">›</span></button>
+      <button class="menu-item dv-menu-service-link dv-menu-pending" type="button" data-pending-service="Tracking ID"><span class="menu-item-icon">⌖</span> Tracking ID <span class="dv-menu-item-arrow">›</span></button>
+      <button class="menu-item dv-menu-service-link dv-menu-pending" type="button" data-pending-service="AI Studio"><span class="menu-item-icon">✧</span> AI Studio <span class="dv-menu-item-arrow">›</span></button>
+    </div>
+
+    <div class="dv-menu-group">
+      <div class="dv-menu-group-title">ACCOUNT &amp; SUPPORT</div>
+      <a class="menu-item" href="profile.html"><span class="menu-item-icon">♙</span> Profile</a>
+      <a class="menu-item" href="refer.html"><span class="menu-item-icon">♧</span> Refer &amp; Earn</a>
+      <a class="menu-item" href="notification.html"><span class="menu-item-icon">♢</span> Notifications</a>
+      <button class="menu-item" type="button" onclick="openContactSupport()"><span class="menu-item-icon">✉</span> Contact Support</button>
+    </div>
+    <button class="menu-item menu-logout" type="button" onclick="logoutFromDashboard()"><span class="menu-item-icon">⇥</span> Sign Out</button>
 </div>
 
 <div id="dvLogoutModal" class="dv-dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="dvDialogTitle" onclick="dashboardDialogBackdrop(event)">
@@ -6034,6 +6060,7 @@ function toggleMenuCategories(){
 
 <script id="dv-service-pending-actions">
 document.querySelectorAll("[data-pending-service]").forEach(button=>button.addEventListener("click",()=>{
+ if(typeof closeMenu==="function")closeMenu();
  const notice=document.getElementById("dvServicePendingNotice");
  if(notice){notice.textContent=button.dataset.pendingService+" will be connected when its service setup is added.";notice.hidden=false;notice.scrollIntoView({behavior:"smooth",block:"nearest"});}
 }));
