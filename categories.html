@@ -41,6 +41,20 @@ main{padding-bottom:125px!important}
 @media(min-width:761px){.dv-bottom-nav{bottom:14px;width:min(100% - 32px,560px);border:1px solid #57451f;border-radius:18px}}
 .category-row[hidden]{display:none!important}
 </style>
+<style id="dv-logs-category-card-grid">
+.category-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:stretch}
+.category-row{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:14px!important;min-width:0!important;min-height:178px!important;aspect-ratio:1/1!important;padding:17px 10px!important;border:1px solid #24243c!important;border-left:1px solid #24243c!important;border-radius:19px!important;background:linear-gradient(145deg,#17172b,#121222)!important;color:#8278ff!important;text-decoration:none!important;text-align:center!important;overflow:hidden!important}
+.category-row:nth-child(even){border-color:#24243c!important}
+.category-row:hover,.category-row:focus-visible{border-color:#7770ff!important;background:linear-gradient(145deg,#1d1d38,#151529)!important;outline:none}
+.category-icon{width:94px!important;height:94px!important;flex:0 0 94px!important;display:grid!important;place-items:center!important;border:9px solid #6258f2!important;border-radius:50%!important;background:#fff!important;color:#5147e9!important;overflow:hidden!important}
+.category-icon svg{width:54px!important;height:54px!important;display:block!important}
+.category-icon img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%!important;padding:7px!important}
+.category-emoji{font-size:43px!important;line-height:1!important}
+.category-name{display:block!important;max-width:100%!important;font-size:clamp(12px,3.2vw,16px)!important;line-height:1.35!important;font-weight:900!important;letter-spacing:.25px!important;text-transform:uppercase!important;color:#8278ff!important;overflow-wrap:anywhere!important}
+.category-row .arrow,.category-row .category-copy,.category-row .category-desc{display:none!important}
+@media(max-width:360px){.category-list{gap:9px!important}.category-row{min-height:148px!important;padding:12px 7px!important;gap:11px!important}.category-icon{width:76px!important;height:76px!important;flex-basis:76px!important;border-width:7px!important}.category-icon svg{width:44px!important;height:44px!important}.category-emoji{font-size:35px!important}.category-name{font-size:11px!important}}
+@media(min-width:700px){.category-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}.category-row{min-height:210px!important}}
+</style>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="DV logo"><span>Delight Vendor Logs</span></a><button class="search-button" type="button" aria-label="Search categories" onclick="document.getElementById('categorySearch').focus();document.getElementById('categorySearch').scrollIntoView({behavior:'smooth',block:'center'})"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></header><div class="back-row"><a class="back" href="dashboard.html" aria-label="Back to Dashboard">← Back to Dashboard</a></div>
@@ -71,19 +85,35 @@ function routeFor(name){
  if(key==="allcountriesnumber"||key==="allcountrynumber"||key==="allcountrynumbers"||key==="countriesnumber")return "virtualnumber.html";
  return "dashboard.html?category="+encodeURIComponent(name);
 }
-const CATEGORY_CACHE_KEY = "dv_service_categories_cache_v1";
+const CATEGORY_CACHE_KEY = "delight_vendor_categories_cache_v1";
 const CATEGORY_CACHE_TTL_MS = 30 * 60 * 1000;
 
 function renderCategoryData(data){
  const box=document.getElementById("categoryList");
- const rows=(data||[]).filter(c=>c&&c.name).map(c=>({name:c.name,description:"Explore "+c.name+" services and available options.",href:routeFor(c.name)}));
- const have=new Set(rows.map(c=>c.name.toLowerCase().replace(/[^a-z0-9]/g,"")));
- const extra=[{name:"All Country Numbers",description:"Choose a country and get a number for verification",href:"virtualnumber.html"},{name:"Account Logs",description:"Explore social logs, testing apps, streaming and more",href:"sociallogs.html"}];
- extra.forEach(c=>{const key=c.name.toLowerCase().replace(/[^a-z0-9]/g,"");if(!have.has(key)){rows.push(c);have.add(key)}});
- if(!rows.length){box.innerHTML='<div class="state">No active categories are available right now.</div>';return}
- box.innerHTML=rows.map(c=>'<a class="category-row" href="'+esc(c.href)+'"><span class="category-icon">'+svgIcon(c.name)+'</span><span class="category-copy"><strong class="category-name">'+esc(c.name)+'</strong><small class="category-desc">'+esc(c.description)+'</small></span><span class="arrow" aria-hidden="true">→</span></a>').join("");
+ // Logs contains every active category except the two services kept in their own tabs.
+ const rows=(data||[]).filter(c=>{
+  if(!c||!c.name)return false;
+  const key=String(c.name).toLowerCase().replace(/[^a-z0-9]/g,"");
+  return key!=="boosting"&&key!=="allcountrynumber"&&key!=="allcountrynumbers"&&key!=="allcountriesnumber";
+ });
+ if(!rows.length){
+  box.innerHTML='<div class="state">No active log categories are available right now.</div>';
+  return;
+ }
+ box.innerHTML=rows.map(c=>{
+  const name=String(c.name);
+  const icon=String(c.icon||"").trim();
+  let iconHtml;
+  if(/^https:\/\//i.test(icon)||/^assets\/[a-z0-9_./-]+$/i.test(icon)){
+   iconHtml='<img src="'+esc(icon)+'" alt="" loading="lazy">';
+  }else if(icon&&icon.length<=8){
+   iconHtml='<span class="category-emoji">'+esc(icon)+'</span>';
+  }else{
+   iconHtml=svgIcon(name);
+  }
+  return '<a class="category-row" href="'+esc(routeFor(name))+'" aria-label="Open '+esc(name)+'"><span class="category-icon">'+iconHtml+'</span><span class="category-name">'+esc(name)+'</span></a>';
+ }).join("");
 }
-
 async function load(){
  const box=document.getElementById("categoryList");
  let cachedRows=null;
