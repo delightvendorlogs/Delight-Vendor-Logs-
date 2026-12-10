@@ -1056,6 +1056,21 @@ function createVirtualNumberCard(order){
 }
 
 
+function workingProfileDeliveryText(value){
+    if(value===null||value===undefined||value==="")return "";
+    if(typeof value==="string"){
+        const raw=value.trim();if(!raw)return "";
+        try{return workingProfileDeliveryText(JSON.parse(raw))}catch{return raw}
+    }
+    if(Array.isArray(value))return value.map(workingProfileDeliveryText).filter(Boolean).join("\n\n");
+    if(typeof value!=="object")return String(value);
+    const hidden=new Set(["_id","order_id","provider_order_id","wallet_reference","transaction_id","created_at","updated_at","provider","provider_name","provider_status","provider_order","provider_reference","source","vendor","service_provider","provider_label","provider_code","api_provider","raw_response","raw"]);
+    return Object.entries(value).filter(([key,val])=>!hidden.has(key.toLowerCase())&&val!==null&&val!=="").map(([key,val])=>{
+        const label=key.replace(/_/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
+        const content=typeof val==="object"?workingProfileDeliveryText(val):String(val);
+        return content?label+": "+content:"";
+    }).filter(Boolean).join("\n");
+}
 function serviceDeliveryText(value){
     if(value===null||value===undefined||value==="")return "";
     if(typeof value==="string"){
@@ -1451,7 +1466,7 @@ async function loadPurchases(){
         });
         const providerServiceLabels={"working-profile":"Working Pictures","tracking-number":"Tracking Number","flight-ticket":"Flight Ticket","ai-studio":"AI Studio","gift":"Gift"};
         (providerServicesResult.data||[]).forEach(order=>{
-            const delivery=serviceDeliveryText(order.delivery_data);
+            const delivery=order.service_key==="working-profile"?workingProfileDeliveryText(order.delivery_data):serviceDeliveryText(order.delivery_data);
             combined.push({type:"normal",date:order.created_at,data:{
                 product_name:order.item_title||providerServiceLabels[order.service_key]||"Service purchase",
                 amount:order.customer_price,
