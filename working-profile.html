@@ -11,6 +11,7 @@
   }
   @media(min-width:901px){.mobile-bottom-nav{display:none!important}}
 </style>
+<style id="dv-working-pictures-page-style">nav.mobile-bottom-nav{display:none!important}.profile-image-tap{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}.profile-image-tap img{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:12px}.result{overflow:hidden}</style>
 </head><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080808"><meta name="description" content="Working Pictures on DelightVendorEdit."><title>Working Pictures — DelightVendorEdit</title><link rel="icon" type="image/png" href="assets/dv-logo.png"><link rel="apple-touch-icon" href="assets/dv-logo.png"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -18,48 +19,64 @@
 </style></head><body><div id="siteDialog" style="display:none;position:fixed;inset:0;z-index:10000;background:#000b;align-items:center;justify-content:center;padding:20px" role="dialog" aria-modal="true" aria-labelledby="siteDialogTitle"><div style="width:min(100%,420px);background:#111;border:1px solid #5b471d;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000"><h2 id="siteDialogTitle" style="margin:0 0 10px;color:#e9bd53;font-size:21px">Please confirm</h2><p id="siteDialogText" style="color:#f6f3eb;line-height:1.55;margin:0 0 22px"></p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" id="siteDialogCancel" class="secondary">Cancel</button><button type="button" id="siteDialogOK">Continue</button></div></div></div><div id="globalNotice" role="alert" aria-live="assertive" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;padding:14px 16px;background:#3a1010;border-bottom:2px solid #ff7777;color:#fff;font-weight:700;box-shadow:0 6px 24px #000b;overflow-wrap:anywhere"><span id="globalNoticeText"></span><button type="button" id="globalNoticeClose" style="float:right;margin-left:12px;padding:3px 9px">×</button></div><header class="top"><nav class="nav"><a class="brand" href="dashboard.html"><img src="assets/dv-logo.png" alt="DV logo"><span>DelightVendorEdit</span></a><div class="navlinks"><a href="dashboard.html">Dashboard</a></div></nav></header><main class="wrap"><section class="hero"><div class="eyebrow">Delight Vendor Logs</div><h1>Working Pictures</h1><p class="muted">Browse available working profiles. Delivery and repeat-stock handling depend on the supplier's listing rules.</p></section><section class="balance"><div><span class="muted">Your shopping wallet</span><strong id="walletBalance">Loading…</strong><small id="walletNote" class="muted">Checking your secure balance</small></div><a class="btn" href="wallet.html">＋ Fund wallet</a></section>
 <section class="card"><div class="actions"><button id="reloadProfiles">Refresh profiles</button><button id="profileHistory" class="secondary">Purchase history</button></div><div id="profileMsg" class="status"></div><div class="field"><label for="profileSearch">Search profiles</label><input id="profileSearch" type="search" placeholder="Search title, description or category"></div><div id="profiles" class="results"></div><div id="profileImageViewer" class="profile-image-viewer" role="dialog" aria-modal="true" aria-label="Working profile image"><button type="button" id="profileImageClose" class="secondary">Close ✕</button><img id="profileImageFull" alt="Working profile preview"></div></section>
 </main><footer class="wrap footer">Need help? <a href="https://wa.me/2347015908401">WhatsApp support</a> · <a href="https://t.me/DelightVendorLogsSupportBot">Telegram support</a></footer><script>const SUPABASE_URL="https://hkfhehbhmucymusaytoe.supabase.co";const SUPABASE_KEY="sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let currentUser=null;const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.href="login.html";return}currentUser=data.user;await loadBalance()}async function loadBalance(){const n=document.getElementById("walletBalance"),s=document.getElementById("walletNote");try{const {data,error}=await db.from("wallet").select("balance").eq("user-id",currentUser.id).maybeSingle();if(error)throw error;n.textContent=money(data?.balance||0);s.textContent="Available balance"}catch(e){n.textContent="Unavailable";s.textContent="Refresh or contact support"}}async function api(action,body={},extra={}){const {data:{session}}=await db.auth.getSession();if(!session)throw Error("Please sign in again.");const {data,error}=await db.functions.invoke("provider-services",{body:{action,body,...extra}});if(error){let detail=error.message||"Request failed.";try{if(error.context&&typeof error.context.json==="function"){const j=await error.context.json();detail=j.error||j.message||detail}}catch{}throw Error(detail)}if(data?.error)throw Object.assign(Error(data.error),{data});return data}function msg(id,text,type=""){const n=document.getElementById(id);if(n){n.textContent=text;n.className="status "+type}const g=document.getElementById("globalNotice"),gt=document.getElementById("globalNoticeText");if(g&&gt){if(type==="error"){gt.textContent=text;g.style.display="block";g.style.background="#3a1010";g.style.borderColor="#ff7777";g.scrollTop=0}else if(type==="ok"){gt.textContent=text;g.style.display="block";g.style.background="#10351d";g.style.borderColor="#85e0a0";setTimeout(()=>{if(gt.textContent===text)g.style.display="none"},5000)}}}document.getElementById("globalNoticeClose").onclick=()=>document.getElementById("globalNotice").style.display="none";function confirmUI(message,opts={}){return new Promise(resolve=>{const box=document.getElementById("siteDialog"),txt=document.getElementById("siteDialogText"),title=document.getElementById("siteDialogTitle"),ok=document.getElementById("siteDialogOK"),cancel=document.getElementById("siteDialogCancel");title.textContent=opts.title||"Please confirm";txt.textContent=message;ok.textContent=opts.confirmText||"Continue";cancel.textContent=opts.cancelText||"Cancel";box.style.display="flex";const finish=value=>{box.style.display="none";ok.removeEventListener("click",yes);cancel.removeEventListener("click",no);box.removeEventListener("click",outside);document.removeEventListener("keydown",escapeKey);resolve(value)};const yes=()=>finish(true),no=()=>finish(false),outside=e=>{if(e.target===box)finish(false)},escapeKey=e=>{if(e.key==="Escape")finish(false)};ok.addEventListener("click",yes);cancel.addEventListener("click",no);box.addEventListener("click",outside);document.addEventListener("keydown",escapeKey);ok.focus()})}function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}init();
-let allProfiles=[];let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
+let allProfiles=[];let manualWorkingPictures=[];let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
 function profileCustomerPrice(p){if(profilePricing.pricing_mode==="fixed"){const n=Number(profilePricing.fixed_price);return Number.isFinite(n)&&n>0?n:null}const base=Number(p.sellingPrice??p.price??p.cost??p.amount);if(!Number.isFinite(base)||base<=0)return null;return Math.ceil(base*(1+Number(profilePricing.markup_percent||0)/100))}
 async function loadProfiles(){
  const box=document.getElementById("profiles");
- box.textContent="Loading profiles…";
+ box.textContent="Loading Working Pictures…";
+ manualWorkingPictures=[];
+ try{
+  const local=await db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true});
+  if(!local.error)manualWorkingPictures=local.data||[];
+ }catch(e){console.warn("Manual Working Pictures could not be loaded",e)}
  try{
   const d=await api("profileList");
   profilePricing=d?.pricing||{pricing_mode:"markup",markup_percent:0,fixed_price:null};
   const raw=d?.result??d?.data??d;
   allProfiles=Array.isArray(raw)?raw:(raw?.profiles||raw?.results||raw?.data||raw?.items||raw?.list||[]);
-  renderProfiles();
-  if(!allProfiles.length)msg("profileMsg","No profiles are currently available.","");
-  else msg("profileMsg","","");
  }catch(e){
   allProfiles=[];
-  box.textContent="Unable to load profiles. Please try Refresh profiles.";
-  msg("profileMsg",e.message||"Unable to load profiles.","error");
+  if(!manualWorkingPictures.length)msg("profileMsg","Working Pictures are temporarily unavailable. Please try again.","error");
  }
-}
-function renderProfiles(){
+ renderProfiles();
+}function renderProfiles(){
  const q=document.getElementById("profileSearch").value.trim().toLowerCase();
  const box=document.getElementById("profiles");
  box.innerHTML="";
- const items=allProfiles.filter(p=>[p.title,p.name,p.description,p.category,p.country,p.type].some(v=>String(v||"").toLowerCase().includes(q)));
- if(!items.length){box.textContent=q?"No profiles match that search.":"No profiles are available right now.";return}
- items.forEach(p=>{
+ const localItems=manualWorkingPictures.filter(p=>[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(q)));
+ const providerItems=allProfiles.filter(p=>[p.title,p.name,p.description,p.category,p.country,p.type].some(v=>String(v||"").toLowerCase().includes(q)));
+ if(!localItems.length&&!providerItems.length){box.textContent=q?"No Working Pictures match that search.":"No Working Pictures are available right now.";return}
+ // Manually-added stock is always shown before the live catalogue.
+ localItems.forEach(p=>{
+  const el=document.createElement("article");el.className="result";
+  const img=String(p.image_url||"").trim();
+  const media=img&&/^https?:\/\//i.test(img)?"<button type='button' class='profile-image-tap' aria-label='View image'><img src='"+safe(img)+"' alt='"+safe(p.name||"Working Picture")+"' loading='lazy'></button>":"";
+  const stock=Number(p.stock||0),tracked=p.track_stock!==false;
+  const sold=tracked?(stock<=0||/sold|unavailable/i.test(String(p.status||""))):/unavailable/i.test(String(p.status||""));
+  const price=Number(p.price);
+  el.innerHTML=media+"<h3>"+safe(p.name||"Working Picture")+"</h3><p>"+safe(p.description||"")+"</p><p class='price'>"+(Number.isFinite(price)&&price>0?money(price):"Price unavailable")+"</p><button "+(sold||!Number.isFinite(price)||price<=0?"disabled":"")+">"+(sold?"Sold Out":"Purchase")+"</button>";
+  const imageButton=el.querySelector(".profile-image-tap");
+  if(imageButton)imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=img;viewer.classList.add("show")};
+  const buy=el.querySelector("button:not(.profile-image-tap)");
+  if(buy)buy.onclick=()=>{location.href="products.html?id="+encodeURIComponent(p.id)+"&return="+encodeURIComponent("working-profile.html")};
+  box.append(el);
+ });
+ providerItems.forEach(p=>{
   const el=document.createElement("article");el.className="result";
   const img=Array.isArray(p.images)?p.images[0]:p.image||"";
-  const customerPrice=profileCustomerPrice(p);
-  const imageMarkup=img&&/^https:\/\//i.test(img)?"<button type='button' class='profile-image-tap' aria-label='"+safe(p.title||p.name||"working profile")+" image'><img src='"+safe(img)+"' alt='"+safe(p.title||p.name||"Working profile")+"' loading='lazy'></button>":"";
-  el.innerHTML=imageMarkup+"<h3>"+safe(p.title||p.name||"Working profile")+"</h3><p>"+safe(p.description||"")+"</p><p class='price'>Your price: "+(customerPrice===null?"Price unavailable":money(customerPrice))+"</p><button "+(customerPrice===null?"disabled":"")+">Purchase profile</button>";
+  const customerPrice=Number(p.customerPrice)||profileCustomerPrice(p);
+  const imageMarkup=img&&/^https?:\/\//i.test(img)?"<button type='button' class='profile-image-tap' aria-label='View image'><img src='"+safe(img)+"' alt='"+safe(p.title||p.name||"Working Picture")+"' loading='lazy'></button>":"";
+  el.innerHTML=imageMarkup+"<h3>"+safe(p.title||p.name||"Working Picture")+"</h3><p>"+safe(p.description||"")+"</p><p class='price'>Your price: "+(Number.isFinite(customerPrice)&&customerPrice>0?money(customerPrice):"Price unavailable")+"</p><button "+(!(Number.isFinite(customerPrice)&&customerPrice>0)?"disabled":"")+">Purchase</button>";
   const imageButton=el.querySelector(".profile-image-tap");
   if(imageButton)imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=img;viewer.classList.add("show")};
   el.querySelector("button:not(.profile-image-tap)").onclick=async()=>{
    msg("profileMsg","Processing purchase…");
-   try{await api("profilePurchase",{profileId:p.id});msg("profileMsg","Purchase completed. Check your purchases page for delivery.","ok");await loadBalance()}
-   catch(e){msg("profileMsg",e.message||"Purchase could not be completed. Contact support if money was deducted.","error")}
+   try{await api("profilePurchase",{profileId:p.id});msg("profileMsg","Purchase completed. Check your purchases page for delivery.","ok");await loadBalance();await loadProfiles()}
+   catch(e){msg("profileMsg",e.message||"Purchase could not be completed. Please contact support.","error")}
   };
   box.append(el);
  });
 }
-
 document.getElementById("profileImageClose").onclick=()=>{document.getElementById("profileImageViewer").classList.remove("show");document.getElementById("profileImageFull").src=""};document.getElementById("profileImageViewer").addEventListener("click",e=>{if(e.target.id==="profileImageViewer")document.getElementById("profileImageClose").click()});document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("profileImageClose").click()});
 
 document.getElementById("profileSearch").addEventListener("input",renderProfiles);
