@@ -21,6 +21,10 @@
 
 
   function setupCustomerNavigation(){
+    // Public acquisition/auth pages must stay clean: no customer drawer, hamburger, or bottom navigation.
+    const publicPages=new Set(["index.html","login.html","register.html","about.html","terms.html","privacy.html","refund-policy.html","faq.html"]);
+    const currentFile=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+    if(publicPages.has(currentFile))return;
     const rawPath=(location.pathname.split("/").pop()||"dashboard.html").toLowerCase();
     const page=rawPath.replace(/\.html$/,"").replace(/[^a-z0-9_-]/g,"")||"dashboard";
     const activeMap={
