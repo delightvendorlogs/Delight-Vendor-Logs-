@@ -59,7 +59,7 @@ async function loadProfiles(force=false){
    const parsed=JSON.parse(saved);
    if(parsed&&Array.isArray(parsed.manual)&&Array.isArray(parsed.live)){
     stale=parsed;
-    if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL){
+    if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL&&(parsed.manual.length>0||parsed.live.length>0)){
      manualWorkingPictures=parsed.manual;allProfiles=parsed.live;
      profilePricing=parsed.pricing||profilePricing;renderProfiles();
      if(!force)return;
@@ -68,17 +68,29 @@ async function loadProfiles(force=false){
   }
  }catch(e){console.warn("Working Pictures cache could not be read",e)}
  let manualOk=false,liveOk=false,livePricing=profilePricing;
- const localPromise=db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true});
- const livePromise=api("profileList");
- const [localResult,liveResult]=await Promise.allSettled([localPromise,livePromise]);
- if(localResult.status==="fulfilled"&&!localResult.value.error){manualWorkingPictures=localResult.value.data||[];manualOk=true}
- else if(stale)manualWorkingPictures=stale.manual;
- if(liveResult.status==="fulfilled"){
-  const d=liveResult.value;livePricing=d?.pricing||profilePricing;
+ // Load manually-added catalogue first so the page never waits for the supplier
+ // before showing the products already stored in our own database.
+ try{
+  const localResult=await db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true});
+  if(localResult.error)throw localResult.error;
+  manualWorkingPictures=localResult.data||[];manualOk=true;
+ }catch(e){
+  console.error("Working Pictures local catalogue failed",e);
+  if(stale)manualWorkingPictures=stale.manual;
+ }
+ renderProfiles();
+ // Supplier catalogue loads separately; supplier delays/errors must not hide
+ // the manually-added Working Pictures above.
+ try{
+  const d=await api("profileList");
+  livePricing=d?.pricing||profilePricing;
   const raw=d?.result??d?.data??d;
-  allProfiles=Array.isArray(raw)?raw:(raw?.profiles||raw?.results||raw?.data||raw?.items||raw?.list||[]);
+  allProfiles=Array.isArray(raw)?raw:(raw?.profiles||raw?.workingProfiles||raw?.working_profiles||raw?.results||raw?.items||raw?.list||raw?.records||raw?.catalog||[]);
   profilePricing=livePricing;liveOk=true;
- }else if(stale){allProfiles=stale.live;profilePricing=stale.pricing||profilePricing}
+ }catch(e){
+  console.error("Working Pictures supplier catalogue failed",e);
+  if(stale){allProfiles=stale.live;profilePricing=stale.pricing||profilePricing;}
+ }
  if(manualOk||liveOk){
   try{localStorage.setItem(WORKING_PICTURES_CACHE_KEY,JSON.stringify({cachedAt:Date.now(),manual:manualWorkingPictures,live:allProfiles,pricing:profilePricing}))}catch(e){console.warn("Working Pictures cache could not be saved",e)}
  }
