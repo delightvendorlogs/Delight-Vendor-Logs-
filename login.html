@@ -454,10 +454,7 @@ body {
 
     <!-- LOGO -->
 
-    <div class="logo">
-        <span class="delight">Delight</span>
-        <span class="vendor">VENDOR LOGS</span>
-    </div>
+    <a class="logo" href="index.html" aria-label="Back to Delight Vendor Logs home"><span class="delight">Delight</span><span class="vendor">VENDOR LOGS</span></a>
 
     <!-- LOGIN CARD -->
 
@@ -539,19 +536,7 @@ body {
 
         </form>
 
-        <!-- TERMS & POLICIES -->
-
-        <details class="policy-menu" id="policyMenu">
-            <summary>Terms &amp; Policies</summary>
-
-            <div class="policy-links">
-                <a href="about.html">About Us</a>
-                <a href="terms.html">Terms &amp; Conditions</a>
-                <a href="privacy.html">Privacy Policy</a>
-                <a href="refund-policy.html">Refund Policy</a>
-                <a href="faq.html">Frequently Asked Questions (FAQ)</a>
-            </div>
-        </details>
+        
 
         <!-- REGISTER -->
 
@@ -564,9 +549,7 @@ body {
 
     <!-- BACK HOME -->
 
-    <div class="back-home">
-        
-    </div>
+    <div class="back-home"><a href="index.html">← Back to Home</a></div>
 
     <!-- FOOTER -->
 
@@ -806,28 +789,6 @@ document.getElementById("email")
             document.getElementById("password").focus();
         }
     });
-
-/* CLOSE POLICY MENU WHEN CLICKING OUTSIDE */
-
-document.addEventListener("click", function(event) {
-    const menu = document.getElementById("policyMenu");
-
-    if (menu && !menu.contains(event.target)) {
-        menu.open = false;
-    }
-});
-
-/* CLOSE POLICY MENU WITH ESCAPE */
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        const menu = document.getElementById("policyMenu");
-
-        if (menu) {
-            menu.open = false;
-        }
-    }
-});
 
 </script>
 
