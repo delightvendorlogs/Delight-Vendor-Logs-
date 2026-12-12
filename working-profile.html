@@ -71,7 +71,7 @@ async function loadProfiles(force=false){
  // Load manually-added catalogue first so the page never waits for the supplier
  // before showing the products already stored in our own database.
  try{
-  const localResult=await db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true});
+  const localResult=await Promise.race([db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Working Pictures database request timed out")),12000))]);
   if(localResult.error)throw localResult.error;
   manualWorkingPictures=localResult.data||[];manualOk=true;
  }catch(e){
@@ -82,7 +82,7 @@ async function loadProfiles(force=false){
  // Supplier catalogue loads separately; supplier delays/errors must not hide
  // the manually-added Working Pictures above.
  try{
-  const d=await api("profileList");
+  const d=await Promise.race([api("profileList"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Working Pictures supplier catalogue timed out")),18000))]);
   livePricing=d?.pricing||profilePricing;
   const raw=d?.result??d?.data??d;
   allProfiles=Array.isArray(raw)?raw:(raw?.profiles||raw?.workingProfiles||raw?.working_profiles||raw?.results||raw?.items||raw?.list||raw?.records||raw?.catalog||[]);
