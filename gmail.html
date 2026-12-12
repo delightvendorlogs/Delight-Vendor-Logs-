@@ -1288,6 +1288,21 @@ function getPurchaseErrorMessage(error){
    PURCHASE RESULT
 ========================= */
 
+function renderCustomerDelivery(input){
+ const clean=v=>{if(typeof v==="string"){const s=v.trim();if((s.startsWith("{")&&s.endsWith("}"))||(s.startsWith("[")&&s.endsWith("]"))){try{return JSON.parse(s)}catch{}}}return v};
+ const label=k=>String(k||"Details").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/^\\w/,c=>c.toUpperCase());
+ const root=document.createElement("div");
+ function add(v,k=""){v=clean(v);if(v===null||v===undefined||v==="")return;
+  if(typeof v==="object"){if(Array.isArray(v)){v.forEach((x,i)=>add(x,"Item "+(i+1)));return}Object.entries(v).forEach(([key,val])=>{if(["success","ok","status","code","message","error","timestamp","createdat","updatedat"].includes(key.toLowerCase()))return;add(val,key)});return}
+  const row=document.createElement("div");row.style.cssText="padding:7px 0;border-bottom:1px solid #3b3426;overflow-wrap:anywhere";
+  if(k){const strong=document.createElement("strong");strong.textContent=label(k)+": ";row.append(strong)}
+  const raw=String(v).trim(),match=raw.match(/https?:\\/\\/[^\\s"'<>]+/);
+  if(match){const a=document.createElement("a");a.href=match[0].replace(/[),.;\\]}]+$/,"");a.target="_blank";a.rel="noopener noreferrer";a.textContent=a.href;a.style.cssText="color:#f0cf70;text-decoration:underline";row.append(a)}else row.append(document.createTextNode(raw));
+  root.append(row)
+ }
+ add(input);return root.innerHTML||"Your delivery details are not available here. Please check My Orders.";
+}
+
 function showPurchaseResult(data){
 
     selectedGmail =
@@ -1296,10 +1311,7 @@ function showPurchaseResult(data){
 
     document
         .getElementById("credential")
-        .textContent =
-            typeof data.credential === "string"
-                ? data.credential
-                : JSON.stringify(data.credential || "", null, 2);
+        .innerHTML = renderCustomerDelivery(data.credential);
 
 
     document
