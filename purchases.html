@@ -1271,6 +1271,12 @@ function createNormalPurchaseCard(purchase){
     const summary=purchaseBox.querySelector(".purchase-summary");
     const expanded=purchaseBox.querySelector(".purchase-expanded");
     summary.addEventListener("click",()=>{
+        if(purchase.detail_source&&purchase.detail_id){
+            const params=new URLSearchParams({source:String(purchase.detail_source),id:String(purchase.detail_id)});
+            if(purchase.extra_source&&purchase.extra_id){params.set("extra_source",String(purchase.extra_source));params.set("extra_id",String(purchase.extra_id));}
+            location.href="order-details.html?"+params.toString();
+            return;
+        }
         const opening=expanded.hidden;
         expanded.hidden=!opening;
         purchaseBox.classList.toggle("purchase-expanded-open",opening);
@@ -1585,7 +1591,8 @@ async function loadPurchases(){
 
         (normalData || []).forEach(
             purchase => {
-
+                purchase.detail_source="purchases";
+                purchase.detail_id=purchase.id;
                 combined.push({
 
                     type:"normal",
@@ -1603,6 +1610,8 @@ async function loadPurchases(){
 
         const combinedServiceOrders=(serviceOrderData||[]).map(order=>({
             ...order,
+            detail_source:"customer_social_log_order_history",
+            detail_id:order.id,
             deliveryText:serviceDeliveryText(order.provider_response)
         }));
         (logsplugResult.data||[]).forEach(order=>{
@@ -1616,6 +1625,8 @@ async function loadPurchases(){
             if(mirror){
                 if(!mirror.deliveryText&&deliveryText)mirror.deliveryText=deliveryText;
                 mirror.order_ref=mirror.order_ref||order.order_ref||null;
+                mirror.extra_source="customer_logsplug_order_history";
+                mirror.extra_id=order.id;
                 return;
             }
             combinedServiceOrders.push({
@@ -1626,6 +1637,8 @@ async function loadPurchases(){
                 quantity:order.quantity,
                 status:order.status,
                 created_at:order.created_at,
+                detail_source:"customer_logsplug_order_history",
+                detail_id:order.id,
                 deliveryText
             });
         });
@@ -1639,13 +1652,17 @@ async function loadPurchases(){
                     amount:order.customer_price,
                     content:order.deliveryText||serviceDeliveryText(order.provider_response),
                     status:order.status,
-                    created_at:order.created_at
+                    created_at:order.created_at,
+                    detail_source:order.detail_source,
+                    detail_id:order.detail_id,
+                    extra_source:order.extra_source,
+                    extra_id:order.extra_id
                 }
             });
         });
 
         (youngpgResult.data || []).forEach(order => {
-            combined.push({type:"normal",date:order.created_at,data:{
+            combined.push({type:"normal",date:order.created_at,data:{detail_source:"youngpg_orders",detail_id:order.id,
                 product_name:order.product_name||"Digital product",
                 amount:order.customer_price_ngn,
                 content:serviceDeliveryText(order.content)||serviceDeliveryText(order.provider_response),
@@ -1653,7 +1670,7 @@ async function loadPurchases(){
             }});
         });
         (boostingResult.data || []).forEach(order => {
-            combined.push({type:"normal",date:order.created_at,data:{
+            combined.push({type:"normal",date:order.created_at,data:{detail_source:"customer_boosting_order_history",detail_id:order.id,
                 product_name:order.service_name||order.platform||"Service order",
                 amount:order.customer_charge,
                 content:order.link?"Order link: "+order.link:"",
@@ -1670,7 +1687,8 @@ async function loadPurchases(){
                 content:delivery,
                 deliveryPayload:order.delivery_data,
                 status:order.status,
-                created_at:order.created_at
+                created_at:order.created_at,
+                detail_source:"provider_service_orders",detail_id:order.id
             }});
         });
         const aiServiceNames=new Map((aiServicesResult.data||[]).map(service=>[String(service.id),service.name]));
@@ -1680,7 +1698,8 @@ async function loadPurchases(){
                 order_ref:job.order_ref,
                 amount:job.price,
                 content:job.result_url||job.error_message||"",
-                status:job.status,created_at:job.created_at
+                status:job.status,created_at:job.created_at,
+                detail_source:"ai_jobs",detail_id:job.id
             }});
         });
 
