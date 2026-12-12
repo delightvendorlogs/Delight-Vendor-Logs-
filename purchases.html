@@ -423,6 +423,30 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 @media(max-width:520px){main{padding:14px 12px 48px!important}.dv-list-header{padding:14px 13px!important}.dv-list-header h1{font-size:22px!important}.purchase-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.card{padding:13px!important}.purchase,.virtual-number-card{padding:14px!important}.purchase .name,.purchase h3,.purchase-title{font-size:16px!important}}
 
 </style>
+
+<style id="dv-expandable-normal-purchases">
+.purchase-collapsed{padding:0!important;overflow:hidden}
+.purchase-summary{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 17px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.purchase-summary-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+.purchase-summary-title{font-size:16px;line-height:1.35;font-weight:850;color:#fff1d0;overflow-wrap:anywhere}
+.purchase-summary-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.purchase-summary-date{font-size:12px;color:#aaa18f}
+.purchase-summary-hint{font-size:12px;color:#aaa18f}
+.purchase-summary-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 0 auto}
+.purchase-summary-side .amount{font-size:15px}
+.purchase-expand-label{font-size:11px;font-weight:800;color:#e5bd52;white-space:nowrap}
+.purchase-expanded{border-top:1px solid #39301e;padding:0 16px 16px}
+.purchase-expanded-inner{padding-top:14px}
+.purchase-expanded[hidden]{display:none!important}
+.purchase-collapsed .purchase-order-actions{margin-top:12px}
+.purchase-link-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.purchase-delivery-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid #76602d;border-radius:10px;background:#211b0e;color:#f0d17a;text-decoration:none;font-size:13px;font-weight:800}
+.purchase-no-delivery{padding:12px;border:1px dashed #443a27;border-radius:10px;color:#aaa18f;font-size:13px;line-height:1.5}
+.purchase-files{display:grid;gap:8px;margin-top:10px}
+.purchase-files:empty{display:none}
+.purchase-expanded .purchase-report-form{margin-bottom:4px}
+@media(max-width:420px){.purchase-summary{padding:14px 12px;gap:9px}.purchase-summary-title{font-size:15px}.purchase-summary-side .amount{font-size:13px}.purchase-expand-label{font-size:10px}.purchase-expanded{padding:0 12px 13px}}
+</style>
 </head>
 
 <body>
@@ -1211,26 +1235,71 @@ function attachOrderActions(card,orderRef,itemTitle){
 function createNormalPurchaseCard(purchase){
     const status=String(purchase.status||"pending").toLowerCase().trim();
     const content=String(purchase.content??"");
-    const safeContent=formatContent(content);
-    const copyButton=content.trim()?'<button class="copy-btn" type="button" data-copy-delivery="1">Copy delivery</button>':"";
     const date=formatDate(purchase.created_at);
-    const purchaseBox=document.createElement("div");
-    purchaseBox.className="purchase";
-    purchaseBox.innerHTML='<div class="purchase-head"><div><div class="purchase-eyebrow">Purchase details</div><div class="name">'+esc(cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase")+'</div><div class="date">'+esc(date)+'</div></div><div class="amount">₦'+formatMoney(purchase.amount)+'</div></div><div class="status">'+(status==="completed"||status==="complete"||status==="success"||status==="successful"||status==="approved"||status==="delivered"?'<span class="badge badge-received">Completed</span>':status==="cancelled"||status==="canceled"||status==="refunded"||status==="rejected"||status==="failed"?'<span class="badge badge-cancelled">Cancelled</span>':'<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>')+'</div>'+(content.trim()?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Saved for later access</span></div><div class="content">'+safeContent+'</div>'+copyButton+'</section>':"");
-    attachOrderActions(purchaseBox,purchase.order_ref,purchase.product_name);
+    const title=cleanCustomerFacingLabel(purchase.product_name||"Purchase")||"Purchase";
+    const completed=["completed","complete","success","successful","approved","delivered"].includes(status);
+    const cancelled=["cancelled","canceled","refunded","rejected","failed"].includes(status);
+    const statusMarkup=completed
+        ? '<span class="badge badge-received">Completed</span>'
+        : cancelled
+            ? '<span class="badge badge-cancelled">Cancelled</span>'
+            : '<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>';
+    const hasFiles=collectBase64Files(purchase.deliveryPayload).length>0;
+    const hasDelivery=Boolean(content.trim()||hasFiles);
+    const urls=[...new Set((content.match(/https?:\\/\\/[^\\s<>"']+/gi)||[]).map(value=>value.replace(/[),.;]+$/,"")))].filter(value=>{try{return ["http:","https:"].includes(new URL(value).protocol)}catch{return false}});
+    const telegramUrls=urls.filter(value=>/\\b(t\\.me|telegram\\.me)\\//i.test(value));
+    const otherUrls=urls.filter(value=>!telegramUrls.includes(value));
+    const purchaseBox=document.createElement("article");
+    purchaseBox.className="purchase purchase-collapsed";
+    purchaseBox.innerHTML=
+        '<button type="button" class="purchase-summary" aria-expanded="false">'+
+            '<span class="purchase-summary-main">'+
+                '<span class="purchase-summary-title">'+esc(title)+'</span>'+
+                '<span class="purchase-summary-meta">'+statusMarkup+'<span class="purchase-summary-date">'+esc(date)+'</span></span>'+
+                '<span class="purchase-summary-hint">'+(hasDelivery?"Delivery information available":"View order details")+'</span>'+
+            '</span>'+
+            '<span class="purchase-summary-side"><strong class="amount">₦'+formatMoney(purchase.amount)+'</strong><span class="purchase-expand-label">View details <span aria-hidden="true">⌄</span></span></span>'+
+        '</button>'+
+        '<div class="purchase-expanded" hidden>'+
+            '<div class="purchase-expanded-inner">'+
+                (hasDelivery?'<section class="purchase-delivery"><div class="delivery-heading"><strong>Delivery information</strong><span>Order details</span></div>'+(content.trim()?'<div class="content">'+formatContent(content)+'</div><button class="copy-btn" type="button" data-copy-delivery="1">Copy delivery</button>':"")+'</section>': '<div class="purchase-no-delivery">There is no delivery link or message attached to this order.</div>')+
+                '<div class="purchase-link-actions"></div>'+
+                '<div class="purchase-order-actions-slot"></div>'+
+                '<div class="purchase-files"></div>'+
+            '</div>'+
+        '</div>';
+    const summary=purchaseBox.querySelector(".purchase-summary");
+    const expanded=purchaseBox.querySelector(".purchase-expanded");
+    summary.addEventListener("click",()=>{
+        const opening=expanded.hidden;
+        expanded.hidden=!opening;
+        purchaseBox.classList.toggle("purchase-expanded-open",opening);
+        summary.setAttribute("aria-expanded",String(opening));
+        const label=summary.querySelector(".purchase-expand-label");
+        if(label)label.innerHTML=opening?'Hide details <span aria-hidden="true">⌃</span>':'View details <span aria-hidden="true">⌄</span>';
+    });
     const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
+    const linkActions=purchaseBox.querySelector(".purchase-link-actions");
+    telegramUrls.forEach((url,index)=>{
+        const a=document.createElement("a");a.className="purchase-delivery-link";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=telegramUrls.length>1?"Open Telegram "+(index+1):"Open in Telegram";linkActions.appendChild(a);
+    });
+    otherUrls.forEach((url,index)=>{
+        const a=document.createElement("a");a.className="purchase-delivery-link";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=otherUrls.length>1?"Open delivery link "+(index+1):"Open delivery link";linkActions.appendChild(a);
+    });
+    const actionsSlot=purchaseBox.querySelector(".purchase-order-actions-slot");
+    attachOrderActions(actionsSlot,purchase.order_ref,title);
+    const filesBox=purchaseBox.querySelector(".purchase-files");
     const savedFiles=collectBase64Files(purchase.deliveryPayload);
     savedFiles.forEach((file,index)=>{
         const download=document.createElement("button");
         download.type="button";download.className="copy-btn";
         download.textContent="Download "+(savedFiles.length>1?"file "+(index+1):"delivered file")+" · "+file.filename;
         download.addEventListener("click",()=>downloadBase64File(file));
-        purchaseBox.append(download);
+        filesBox.appendChild(download);
     });
     return purchaseBox;
 }
-
 
 
 // =====================================================
