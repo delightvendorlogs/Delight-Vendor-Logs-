@@ -478,12 +478,20 @@
     .more-services-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:22px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(120deg,#17140c,#0c0c0c)}
     .more-services-panel strong{font-size:17px}
     .more-services-panel p{margin-top:5px;color:var(--muted);font-size:13px}
-    .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-    .reveal.is-visible{opacity:1;transform:translateY(0)}
-    .service-feature-card:nth-child(2){transition-delay:.08s}
-    .service-feature-card:nth-child(3){transition-delay:.16s}
-    .service-feature-card:nth-child(4){transition-delay:.24s}
-    .service-feature-card:nth-child(5){transition-delay:.32s}
+    .reveal{opacity:0;transform:translate3d(0,14px,0) scale(.99);transition:opacity .42s ease-out,transform .42s cubic-bezier(.2,.75,.25,1);will-change:opacity,transform}
+    .reveal.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
+    .service-feature-card:nth-child(2){transition-delay:.04s}
+    .service-feature-card:nth-child(3){transition-delay:.08s}
+    .service-feature-card:nth-child(4){transition-delay:.12s}
+    .service-feature-card:nth-child(5){transition-delay:.16s}
+    .how-card:nth-child(2){transition-delay:.05s}.how-card:nth-child(3){transition-delay:.1s}
+    .dv-number-card{animation:showcaseFloat 5.5s ease-in-out infinite}
+    .dv-message-card{animation:messageFloat 5s ease-in-out infinite}
+    .dv-esim-pill{animation:pillFloat 4.8s ease-in-out infinite}
+    .dv-social-pill{animation:pillFloat 5.4s ease-in-out infinite reverse}
+    @keyframes showcaseFloat{0%,100%{transform:rotate(-4deg) translate(-5px,-20px)}50%{transform:rotate(-2deg) translate(-5px,-29px)}}
+    @keyframes messageFloat{0%,100%{transform:rotate(5deg) translateY(0)}50%{transform:rotate(3deg) translateY(-9px)}}
+    @keyframes pillFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
     @media(max-width:760px){
       .featured-services-grid{grid-template-columns:1fr}
       .service-feature-card{min-height:0}
@@ -553,10 +561,10 @@
           <div>
             <div class="section-kicker">Global virtual numbers</div>
             <h2>Connect with more countries.</h2>
-            <p>Explore numbers across 160+ countries and 50+ supported services. Browse country and service availability before choosing a number. Number type and network availability can vary by listing.</p>
+            <p>Explore virtual numbers across 160+ countries. Inside your account, you can browse 3,000+ digital service options across the marketplace. Number type and network availability can vary by listing.</p>
             <div class="sample-sms-demo" aria-label="Illustrative virtual number and received verification message. Demonstration only."><div class="sample-sms-top"><span class="sample-live-dot"></span><span>MESSAGE PREVIEW</span><b>DEMO ONLY</b></div><div class="sample-sms-number"><small>ILLUSTRATIVE VIRTUAL NUMBER</small><strong>+1 (202) 555-0147</strong><span>United States · Example number</span></div><div class="sample-sms-message"><div class="sample-sms-app">✉</div><div><strong>Verification message</strong><p>Your example verification code is <b>482 916</b>.</p><small>Sample message · Not sent by a live service</small></div></div><p class="sample-sms-disclaimer">Visual demonstration only. The number and code are fictional examples, not an active number or a real received SMS.</p></div><div class="number-stats">
               <div class="number-stat"><strong class="count-up" data-count="160" data-suffix="+">160+</strong><span>Countries</span></div>
-              <div class="number-stat"><strong class="count-up" data-count="50" data-suffix="+">50+</strong><span>Services</span></div>
+              <div class="number-stat"><strong class="count-up" data-count="3000" data-suffix="+">3,000+</strong><span>Services inside your account</span></div>
               <div class="number-stat"><strong>🌐</strong><span>Global options</span></div>
             </div>
           </div>
@@ -577,7 +585,7 @@
             <div class="category-icon" aria-hidden="true">📱</div>
             <span class="service-tag">GLOBAL CONNECTIVITY</span>
             <h3>Virtual Numbers</h3>
-            <p>Explore international numbers across 160+ countries and 50+ services. Carrier-based, non-VoIP options may be available in supported locations; check each listing for its number type.</p>
+            <p>Explore international numbers across 160+ countries. Browse 3,000+ digital service options inside your account, with carrier-based, non-VoIP number options available in supported locations; check each listing for its number type.</p>
             <span class="service-card-link">Explore numbers <b>→</b></span>
           </a>
           <a class="category-card service-feature-card reveal" href="login.html?redirect=ai-studio.html">
@@ -611,7 +619,7 @@
           </a>
         </div>
         <div class="more-services-panel reveal">
-          <div><strong>Looking for something else?</strong><p>There are more digital services inside the marketplace. Create an account to explore the full range.</p></div>
+          <div><strong>Looking for something else?</strong><p>More than 3,000 digital service options are available inside your account. Create an account or sign in to explore the marketplace.</p></div>
           <a class="btn btn-outline" href="register.html">Discover More Services <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -634,22 +642,22 @@
 
     <section class="section" id="how-it-works">
       <div class="container">
-        <div class="section-heading">
+        <div class="section-heading reveal">
           <div class="section-kicker">How It Works</div>
           <h2>How It <span style="color:var(--gold)">Works</span></h2>
           <p>Getting started is simple and straightforward.</p>
         </div>
         <div class="how-grid">
-          <article class="how-card"><span class="how-number">01</span><h3>Create an account</h3><p>Register with your email and password to access your personal dashboard.</p></article>
-          <article class="how-card"><span class="how-number">02</span><h3>Explore available options</h3><p>Browse categories, review the details of each listing, and choose what you need.</p></article>
-          <article class="how-card"><span class="how-number">03</span><h3>Get help when needed</h3><p>Contact support anytime if you have questions about an option or your account.</p></article>
+          <article class="how-card reveal"><span class="how-number">01</span><h3>Create an account</h3><p>Register with your email and password to access your personal dashboard.</p></article>
+          <article class="how-card reveal"><span class="how-number">02</span><h3>Explore available options</h3><p>Browse categories, review the details of each listing, and choose what you need.</p></article>
+          <article class="how-card reveal"><span class="how-number">03</span><h3>Get help when needed</h3><p>Contact support anytime if you have questions about an option or your account.</p></article>
         </div>
       </div>
     </section>
 
     <section class="section" id="quick-faq">
       <div class="container">
-        <div class="section-heading">
+        <div class="section-heading reveal">
           <div class="section-kicker">Helpful information</div>
           <h2>Quick <span style="color:var(--gold)">Answers</span></h2>
           <p>A few things to know before using the marketplace.</p>
@@ -670,16 +678,16 @@
 
     <section class="section" id="support">
       <div class="container">
-        <div class="section-heading">
+        <div class="section-heading reveal">
           <div class="section-kicker">We’re Here to Help</div>
           <h2>Contact <span style="color:var(--gold)">Support</span></h2>
           <p>Choose Live Chat, WhatsApp, Telegram, or email to reach our support team quickly.</p>
         </div>
         <div class="support-grid">
-          <a class="feature-card support-card" href="support-chat.html"><div class="category-icon" aria-hidden="true">💬</div><h3>Live Chat</h3><p>Chat with our support team directly on the website.</p><span class="category-link">Start Live Chat →</span></a>
-          <a class="feature-card support-card" href="https://wa.me/2347015908401" target="_blank" rel="noopener noreferrer"><div class="category-icon" aria-hidden="true">☏</div><h3>WhatsApp</h3><p>Reach our team through WhatsApp.</p><span class="category-link">Open WhatsApp →</span></a>
-          <a class="feature-card support-card" href="https://t.me/DelightVendorLogsSupportBot" target="_blank" rel="noopener noreferrer"><div class="category-icon" aria-hidden="true">➤</div><h3>Telegram</h3><p>Get assistance through our Telegram support bot.</p><span class="category-link">Open Telegram →</span></a>
-          <a class="feature-card support-card" href="mailto:delightvendorlogs@gmail.com"><div class="category-icon" aria-hidden="true">✉</div><h3>Email</h3><p>Send your questions to our support team.</p><span class="category-link">Send Email →</span></a>
+          <a class="feature-card support-card reveal" href="support-chat.html"><div class="category-icon" aria-hidden="true">💬</div><h3>Live Chat</h3><p>Chat with our support team directly on the website.</p><span class="category-link">Start Live Chat →</span></a>
+          <a class="feature-card support-card reveal" href="https://wa.me/2347015908401" target="_blank" rel="noopener noreferrer"><div class="category-icon" aria-hidden="true">☏</div><h3>WhatsApp</h3><p>Reach our team through WhatsApp.</p><span class="category-link">Open WhatsApp →</span></a>
+          <a class="feature-card support-card reveal" href="https://t.me/DelightVendorLogsSupportBot" target="_blank" rel="noopener noreferrer"><div class="category-icon" aria-hidden="true">➤</div><h3>Telegram</h3><p>Get assistance through our Telegram support bot.</p><span class="category-link">Open Telegram →</span></a>
+          <a class="feature-card support-card reveal" href="mailto:delightvendorlogs@gmail.com"><div class="category-icon" aria-hidden="true">✉</div><h3>Email</h3><p>Send your questions to our support team.</p><span class="category-link">Send Email →</span></a>
         </div>
       </div>
     </section>
@@ -801,7 +809,7 @@
               observer.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+        }, { threshold: 0.04, rootMargin: '0px 0px 110px 0px' });
         revealItems.forEach(el => revealObserver.observe(el));
       }
 
@@ -809,7 +817,7 @@
       const animateCounter = el => {
         const target = Number(el.dataset.count || 0);
         const suffix = el.dataset.suffix || '';
-        const duration = 1500;
+        const duration = 850;
         const start = performance.now();
         const frame = now => {
           const progress = Math.min((now - start) / duration, 1);
@@ -829,7 +837,7 @@
               observer.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.55 });
+        }, { threshold: 0.08, rootMargin: '0px 0px 90px 0px' });
         counters.forEach(el => countObserver.observe(el));
       }
     })();
