@@ -1154,7 +1154,7 @@ function attachOrderActions(card,orderRef,itemTitle){
   event.preventDefault();if(!subject.value.trim()||message.value.trim().length<8)return;
   submit.disabled=true;submit.textContent="Sending…";feedback.textContent="";
   try{
-   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"createReport",order_ref:String(orderRef),subject:subject.value.trim(),message:message.value.trim()}});
+   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"createReport",body:{order_ref:String(orderRef),subject:subject.value.trim(),message:message.value.trim()}}});
    if(result.error||!result.data?.success)throw new Error(result.data?.error||result.error?.message||"Could not send your report. Please try again.");
    feedback.textContent="Report sent. Support can now find this order and reply.";
    feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";
