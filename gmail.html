@@ -731,24 +731,22 @@ document.addEventListener(
 
         resetToListView();
 
-        const {
-            data:{
-                session
+        const loading = document.getElementById("loading");
+        try {
+            const sessionResult = await Promise.race([
+                supabaseClient.auth.getSession(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("Your secure session is taking too long to load. Please refresh the page.")), 12000))
+            ]);
+            const session = sessionResult?.data?.session;
+            if(!session){
+                location.href = "login.html";
+                return;
             }
-        } =
-        await supabaseClient
-            .auth
-            .getSession();
-
-        if(!session){
-
-            location.href =
-                "login.html";
-
-            return;
+            await loadGmails();
+        } catch (error) {
+            loading.style.display = "none";
+            showMessage(error?.message || "Gmail could not be loaded. Please refresh and try again.", "error");
         }
-
-        loadGmails();
 
     }
 );
@@ -771,34 +769,27 @@ async function loadGmails(){
     document.getElementById("gmailList").innerHTML = "";
 
 
-    const {
-        data,
-        error
-    } =
-    await supabaseClient
-        .from("gmail_inventory")
-        .select(
-            "id,gmail,price,status,created_at"
-        )
-        .eq(
-            "status",
-            "available"
-        )
-        .order(
-            "created_at",
-            {
-                ascending:false
-            }
-        );
-
+    let data, error;
+    try {
+        const inventoryResult = await Promise.race([
+            supabaseClient
+                .from("gmail_inventory")
+                .select("id,gmail,price,status,created_at")
+                .eq("status", "available")
+                .order("created_at", {ascending:false}),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("Gmail inventory is taking too long to respond. Please refresh and try again.")), 15000))
+        ]);
+        data = inventoryResult.data;
+        error = inventoryResult.error;
+    } catch (loadError) {
+        loading.style.display = "none";
+        showMessage(loadError?.message || "Gmail inventory could not be loaded. Please try again.", "error");
+        return;
+    }
 
     if(error){
-
-        showMessage(
-            error.message,
-            "error"
-        );
-
+        loading.style.display = "none";
+        showMessage(error.message || "Gmail inventory could not be loaded. Please try again.", "error");
         return;
     }
 
