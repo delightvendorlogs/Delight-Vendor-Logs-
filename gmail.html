@@ -644,6 +644,8 @@
 
             </div>
 
+            <div id="credentialActions" class="credential-actions" style="display:grid;gap:9px;margin:14px 0"></div>
+
             <button
                 class="done-btn"
                 onclick="goDashboard()"
@@ -1268,20 +1270,11 @@ function getPurchaseErrorMessage(error){
    PURCHASE RESULT
 ========================= */
 
-function renderCustomerDelivery(input){
- const clean=v=>{if(typeof v==="string"){const s=v.trim();if((s.startsWith("{")&&s.endsWith("}"))||(s.startsWith("[")&&s.endsWith("]"))){try{return JSON.parse(s)}catch{}}}return v};
- const label=k=>String(k||"Details").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/^\\w/,c=>c.toUpperCase());
- const root=document.createElement("div");
- function add(v,k=""){v=clean(v);if(v===null||v===undefined||v==="")return;
-  if(typeof v==="object"){if(Array.isArray(v)){v.forEach((x,i)=>add(x,"Item "+(i+1)));return}Object.entries(v).forEach(([key,val])=>{if(["success","ok","status","code","message","error","timestamp","createdat","updatedat"].includes(key.toLowerCase()))return;add(val,key)});return}
-  const row=document.createElement("div");row.style.cssText="padding:7px 0;border-bottom:1px solid #3b3426;overflow-wrap:anywhere";
-  if(k){const strong=document.createElement("strong");strong.textContent=label(k)+": ";row.append(strong)}
-  const raw=String(v).trim(),match=raw.match(/https?:\/\/[^\s"'<>]+/);
-  if(match){const a=document.createElement("a");a.href=match[0].replace(/[),.;\\]}]+$/,"");a.target="_blank";a.rel="noopener noreferrer";a.textContent=a.href;a.style.cssText="color:#f0cf70;text-decoration:underline";row.append(a)}else row.append(document.createTextNode(raw));
-  root.append(row)
- }
- add(input);return root.innerHTML||"Your delivery details are not available here. Please check My Orders.";
-}
+function parseGmailDelivery(value,depth=0){if(depth>5||typeof value!=="string")return value;let out=value.trim();for(let i=0;i<3;i++){if(!((out.startsWith("{")&&out.endsWith("}"))||(out.startsWith("[")&&out.endsWith("]"))))break;try{const parsed=JSON.parse(out);if(typeof parsed==="string"){out=parsed.trim();continue}return parsed}catch{break}}return out}
+function gmailDeliveryLinks(value,out=[],depth=0){value=parseGmailDelivery(value);if(depth>9||value==null)return out;if(typeof value==="string"){(value.match(/https?:\/\/[^\s"'<>]+/gi)||[]).forEach(raw=>{const url=raw.replace(/[),.;\]}]+$/,"");try{const u=new URL(url);if(["http:","https:"].includes(u.protocol)&&!out.includes(url))out.push(url)}catch{}});return out}if(Array.isArray(value)){value.forEach(v=>gmailDeliveryLinks(v,out,depth+1));return out}if(typeof value==="object")Object.values(value).forEach(v=>gmailDeliveryLinks(v,out,depth+1));return out}
+function gmailDeliveryText(value,depth=0){value=parseGmailDelivery(value);if(depth>9||value==null||value==="")return"";if(typeof value==="string")return value.replace(/https?:\/\/[^\s"'<>]+/gi,"").trim();if(typeof value==="number"||typeof value==="boolean")return String(value);if(Array.isArray(value))return value.map(v=>gmailDeliveryText(v,depth+1)).filter(Boolean).join("\n");if(typeof value==="object")return Object.entries(value).filter(([k,v])=>!["success","ok","status","code","message","error","link","url","accountlink","downloadurl","resulturl","timestamp","createdat","updatedat"].includes(k.toLowerCase())&&v!=null&&v!=="").map(([k,v])=>{const text=gmailDeliveryText(v,depth+1);return text?String(k).replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_-]/g," ")+": "+text:""}).filter(Boolean).join("\n");return""}
+function gmailLinkName(url){try{const h=new URL(url).hostname.toLowerCase().replace(/^www\./,"");if(/wa\.me|whatsapp/.test(h))return"WhatsApp";if(/t\.me|telegram/.test(h))return"Telegram";if(/tiktok/.test(h))return"TikTok";if(/mega\.nz|mega\.io/.test(h))return"Mega";if(/instagram/.test(h))return"Instagram";if(/facebook|fb\.com/.test(h))return"Facebook";if(/drive\.google|docs\.google/.test(h))return"Google Drive";return h}catch{return"Open link"}}
+function renderCustomerDelivery(input){const text=gmailDeliveryText(input);return text?text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"):"Your delivery details are ready. Use the actions below or check My Orders.";}
 
 function showPurchaseResult(data){
 
@@ -1293,6 +1286,14 @@ function showPurchaseResult(data){
         .getElementById("credential")
         .innerHTML = renderCustomerDelivery(data.credential);
 
+    const credentialActions=document.getElementById("credentialActions");
+    credentialActions.innerHTML="";
+    const credentialText=gmailDeliveryText(data.credential);
+    const credentialLinks=gmailDeliveryLinks(data.credential);
+    credentialLinks.forEach(url=>{const name=gmailLinkName(url);const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";const open=document.createElement("a");open.className="done-btn";open.href=url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Open in "+name;row.append(open);const copyLink=document.createElement("button");copyLink.className="done-btn";copyLink.type="button";copyLink.textContent="Copy "+name+" link";copyLink.onclick=async()=>{try{await navigator.clipboard.writeText(url);copyLink.textContent="Copied"}catch{copyLink.textContent="Copy unavailable"}};row.append(copyLink);credentialActions.append(row)});
+    const exportText=["LOGS EXPORT","Generated on: "+new Date().toISOString(),"Total Orders: 1","=".repeat(84),"ORDER #1","=".repeat(84),"Log Type: Gmail","CREDENTIALS / DELIVERY",credentialText,...credentialLinks.map(url=>gmailLinkName(url)+": "+url)].join("\n");
+    const copyCredential=document.createElement("button");copyCredential.className="done-btn";copyCredential.type="button";copyCredential.textContent="Copy inventory";copyCredential.onclick=async()=>{try{await navigator.clipboard.writeText(exportText);copyCredential.textContent="Copied"}catch{copyCredential.textContent="Copy unavailable"}};credentialActions.append(copyCredential);
+    const downloadCredential=document.createElement("button");downloadCredential.className="done-btn";downloadCredential.type="button";downloadCredential.textContent="Download inventory";downloadCredential.onclick=()=>{const blob=new Blob([exportText],{type:"text/plain;charset=utf-8"});const href=URL.createObjectURL(blob);const a=document.createElement("a");a.href=href;a.download="LOGS-EXPORT-GMAIL.txt";a.click();setTimeout(()=>URL.revokeObjectURL(href),30000)};credentialActions.append(downloadCredential);
 
     document
         .getElementById("listView")
