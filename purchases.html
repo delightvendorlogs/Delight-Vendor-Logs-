@@ -23,6 +23,10 @@ main{padding-bottom:125px!important}
 .purchase-report-feedback{font-size:12px;color:#f1a0a0}.purchase-report-feedback.success{color:#86d69b}
 @media(max-width:380px){.purchase-order-id{max-width:100%;gap:4px}.purchase-order-id strong{font-size:10px}.purchase-report-button{padding:7px 8px}}
 </style>
+
+<style id="dv-my-support-reports">
+.support-reports{margin:22px 0 24px}.support-reports-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.support-reports-head h2{margin:0;color:#f2d88d;font-size:19px}.support-report-card{background:#111216;border:1px solid #3a3325;border-radius:13px;padding:13px;margin:10px 0}.support-report-title{font-weight:800;color:#fff1d0;font-size:14px;line-height:1.45}.support-report-meta{font-size:11px;color:#aaa18c;margin-top:5px}.support-report-status{display:inline-block;margin-top:8px;padding:4px 8px;border:1px solid #65512b;border-radius:20px;color:#edcf7a;font-size:10px;font-weight:800;text-transform:uppercase}.support-report-open{margin-top:9px;border:1px solid #8b7136;border-radius:8px;padding:8px 11px;background:#211b0e;color:#f3d782;font-weight:800;font-size:12px}.support-thread{margin-top:12px;border-top:1px solid #302a1e;padding-top:10px}.support-thread-message{padding:9px 10px;border-radius:9px;background:#0a0b0e;margin:7px 0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.support-thread-message.admin{border-left:3px solid #d4af37;background:#17150f}.support-thread-message small{display:block;color:#c7ad6b;font-size:10px;margin-bottom:4px}.support-report-empty{padding:12px;color:#aaa;font-size:12px;background:#101114;border:1px dashed #3a352b;border-radius:10px}
+</style>
 </head>
 <!DOCTYPE html>
 <html lang="en">
@@ -442,6 +446,12 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 </div>
 
 <div id="purchaseStats" class="purchase-stats" aria-label="Purchase status filters"></div>
+
+
+<section class="support-reports" aria-labelledby="myReportsHeading">
+ <div class="support-reports-head"><h2 id="myReportsHeading">My Support Reports</h2><span class="dv-live-label">● SUPPORT</span></div>
+ <div id="myReportsList"><div class="support-report-empty">Loading your reports…</div></div>
+</section>
 
 <div class="dv-list-section-head"><div><span>YOUR ORDER HISTORY</span><h2 class="section-title">Purchases &amp; Orders</h2></div><span class="dv-live-label">● LIVE ACCOUNT</span></div>
 
@@ -1132,6 +1142,30 @@ function downloadBase64File(file){
 function cleanCustomerFacingLabel(value){
  return String(value??'').replace(/\b(?:logsplug|logs\s*plug|thegiftunc|giftunc|gift\s*unc|exclusive|varsha\s*sms|varsha|text\s*verified|textverified|fetch\s*sms|fetchsms|virtual\s*sms|virtualsms|sms\s*bower|smsbower|grizzly\s*sms|grizzlysms|grizzly|5sim)\b/gi,'').replace(/\s{2,}/g,' ').trim();
 }
+
+function supportStatusLabel(status){const s=String(status||"open").toLowerCase();return s==="in_progress"?"In Progress":s==="resolved"?"Resolved":s==="closed"?"Closed":"Open";}
+async function loadMyReports(){
+ const host=document.getElementById("myReportsList");if(!host)return;
+ try{
+  const result=await supabaseClient.functions.invoke("order-support",{body:{action:"myReports"}});
+  if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load your support reports.");
+  const reports=result.data.reports||[];
+  if(!reports.length){host.innerHTML='<div class="support-report-empty">You have not submitted any reports yet. If you report an order issue, your conversation and support updates will appear here.</div>';return;}
+  host.innerHTML=reports.map(r=>'<article class="support-report-card" data-support-report="'+esc(r.id)+'"><div class="support-report-title">'+esc(r.subject)+'</div><div class="support-report-meta">Order '+esc(r.order_ref)+' · '+esc(new Date(r.updated_at||r.created_at).toLocaleString())+'</div><span class="support-report-status">'+esc(supportStatusLabel(r.status))+'</span><div><button class="support-report-open" type="button" data-open-support-report="'+esc(r.id)+'">View conversation</button></div><div class="support-thread" id="support-thread-'+esc(r.id)+'" hidden></div></article>').join("");
+  host.querySelectorAll("[data-open-support-report]").forEach(button=>button.addEventListener("click",()=>openMySupportReport(button.dataset.openSupportReport)));
+ }catch(error){host.innerHTML='<div class="support-report-empty">'+esc(error.message||"Could not load your support reports.")+'</div>';}
+}
+async function openMySupportReport(reportId){
+ const box=document.getElementById("support-thread-"+reportId);if(!box)return;
+ if(!box.hidden){box.hidden=true;return;}box.hidden=false;box.innerHTML='<div class="support-report-meta">Loading conversation…</div>';
+ try{
+  const result=await supabaseClient.functions.invoke("order-support",{body:{action:"reportMessages",body:{report_id:reportId}}});
+  if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load this conversation.");
+  const messages=result.data.messages||[];
+  box.innerHTML=messages.map(m=>'<div class="support-thread-message '+(m.sender_role==="admin"?"admin":"")+'"><small>'+(m.sender_role==="admin"?"Delight Vendor Logs Support":"You")+' · '+esc(new Date(m.created_at).toLocaleString())+'</small>'+esc(m.message)+'</div>').join("")+'<div class="support-report-meta">You will receive an account notification when support replies or updates this report.</div>';
+ }catch(error){box.innerHTML='<div class="support-report-empty">'+esc(error.message||"Could not load this conversation.")+'</div>';}
+}
+
 function attachOrderActions(card,orderRef,itemTitle){
  if(!card||!orderRef)return;
  const row=document.createElement("div");row.className="purchase-order-actions";
@@ -1157,7 +1191,7 @@ function attachOrderActions(card,orderRef,itemTitle){
    const result=await supabaseClient.functions.invoke("order-support",{body:{action:"createReport",body:{order_ref:String(orderRef),subject:subject.value.trim(),message:message.value.trim()}}});
    if(result.error||!result.data?.success)throw new Error(result.data?.error||result.error?.message||"Could not send your report. Please try again.");
    feedback.textContent="Report sent. Support can now find this order and reply.";
-   feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";
+   feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";loadMyReports();
   }catch(error){feedback.textContent=error?.message||"Could not send your report. Please try again.";feedback.classList.remove("success");submit.disabled=false;submit.textContent="Send report";}
  });
  const target=card.classList.contains("purchase")?card.querySelector(".purchase-head > div:first-child"):card.querySelector(".virtual-title");
@@ -1789,6 +1823,7 @@ async function loadPurchases(){
 // =====================================================
 
 loadPurchases();
+loadMyReports();
 
 </script>
 
