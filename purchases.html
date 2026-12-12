@@ -451,10 +451,6 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 
 <div id="purchaseStats" class="purchase-stats" aria-label="Purchase status filters"></div>
 
-<div class="support-reports-launch-row">
- <button type="button" id="toggleSupportReports" class="support-reports-launch" aria-expanded="false" aria-controls="mySupportReportsPanel">Support Reports <span id="supportReportsUnread" class="support-reports-unread" hidden>0</span></button>
-</div>
-
 <section class="support-reports" id="mySupportReportsPanel" aria-labelledby="myReportsHeading" hidden>
  <div class="support-reports-head"><h2 id="myReportsHeading">My Support Reports</h2><span class="dv-live-label">● SUPPORT</span></div>
  <div id="myReportsList"><div class="support-report-empty">Loading your reports…</div></div>
@@ -1151,25 +1147,13 @@ function cleanCustomerFacingLabel(value){
 }
 
 function supportStatusLabel(status){const s=String(status||"open").toLowerCase();return s==="in_progress"?"In Progress":s==="resolved"?"Resolved":s==="closed"?"Closed":"Open";}
-function supportReportReadKey(id){return "dvl_support_report_seen_"+String(id);}
-function updateSupportReportsUnread(reports){
- let unread=0;
- (reports||[]).forEach(r=>{
-  const updated=Date.parse(r.updated_at||r.created_at||"")||Date.parse(r.created_at||"")||0;
-  let seen=0;try{seen=Number(localStorage.getItem(supportReportReadKey(r.id))||0)}catch(_){}
-  // A newly submitted report is unread too; viewing it clears the badge.
-  if(updated>seen)unread++;
- });
- const badge=document.getElementById("supportReportsUnread");
- if(badge){badge.textContent=String(unread);badge.hidden=unread===0;}
-}
 let mySupportReportsCache=[];
 async function loadMyReports(){
  const host=document.getElementById("myReportsList");if(!host)return;
  try{
   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"myReports"}});
   if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load your support reports.");
-  const reports=result.data.reports||[];mySupportReportsCache=reports;updateSupportReportsUnread(reports);
+  const reports=result.data.reports||[];mySupportReportsCache=reports;
   if(!reports.length){host.innerHTML='<div class="support-report-empty">You have not submitted any reports yet. If you report an order issue, your conversation and support updates will appear here.</div>';return;}
   host.innerHTML=reports.map(r=>'<article class="support-report-card" data-support-report="'+esc(r.id)+'" data-support-updated="'+esc(r.updated_at||r.created_at||"")+'"><div class="support-report-title">'+esc(r.subject)+'</div><div class="support-report-meta">Order '+esc(r.order_ref)+' · '+esc(new Date(r.updated_at||r.created_at).toLocaleString())+'</div><span class="support-report-status">'+esc(supportStatusLabel(r.status))+'</span><div><button class="support-report-open" type="button" data-open-support-report="'+esc(r.id)+'">View conversation</button></div><div class="support-thread" id="support-thread-'+esc(r.id)+'" hidden></div></article>').join("");
   host.querySelectorAll("[data-open-support-report]").forEach(button=>button.addEventListener("click",()=>openMySupportReport(button.dataset.openSupportReport)));
@@ -1188,7 +1172,7 @@ async function openMySupportReport(reportId){
   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"reportMessages",body:{report_id:reportId}}});
   if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load this conversation.");
   const messages=result.data.messages||[];
-  box.innerHTML=messages.map(m=>'<div class="support-thread-message '+(m.sender_role==="admin"?"admin":"")+'"><small>'+(m.sender_role==="admin"?"Delight Vendor Logs Support":"You")+' · '+esc(new Date(m.created_at).toLocaleString())+'</small>'+esc(m.message)+'</div>').join("")+'<div class="support-report-meta">You will receive an account notification when support replies or updates this report.</div>';
+  box.innerHTML=messages.map(m=>'<div class="support-thread-message '+(m.sender_role==="admin"?"admin":"")+'"><small>'+(m.sender_role==="admin"?"Delight Vendor Logs Support":"You")+' · '+esc(new Date(m.created_at).toLocaleString())+'</small>'+esc(m.message)+'</div>').join("")+'<div class="support-report-meta">You will receive updates about this conversation in your Notifications page.</div>';
  }catch(error){box.innerHTML='<div class="support-report-empty">'+esc(error.message||"Could not load this conversation.")+'</div>';}
 }
 
@@ -1217,7 +1201,7 @@ function attachOrderActions(card,orderRef,itemTitle){
    const result=await supabaseClient.functions.invoke("order-support",{body:{action:"createReport",body:{order_ref:String(orderRef),subject:subject.value.trim(),message:message.value.trim()}}});
    if(result.error||!result.data?.success)throw new Error(result.data?.error||result.error?.message||"Could not send your report. Please try again.");
    feedback.textContent="Report sent. Support can now find this order and reply.";
-   feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";loadMyReports();
+   feedback.classList.add("success");subject.disabled=true;message.disabled=true;submit.hidden=true;report.textContent="Report sent";
   }catch(error){feedback.textContent=error?.message||"Could not send your report. Please try again.";feedback.classList.remove("success");submit.disabled=false;submit.textContent="Send report";}
  });
  const target=card.classList.contains("purchase")?card.querySelector(".purchase-head > div:first-child"):card.querySelector(".virtual-title");
@@ -1848,16 +1832,19 @@ async function loadPurchases(){
 // START
 // =====================================================
 
-document.getElementById("toggleSupportReports")?.addEventListener("click",()=>{
- const panel=document.getElementById("mySupportReportsPanel");
- const button=document.getElementById("toggleSupportReports");
- if(!panel||!button)return;
- const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));
- if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
-});
-
 loadPurchases();
-loadMyReports();
+const supportReportId=new URLSearchParams(location.search).get("support_report");
+if(supportReportId){
+ const panel=document.getElementById("mySupportReportsPanel");
+ if(panel)panel.hidden=false;
+ loadMyReports().then(()=>{
+  const target=document.getElementById("support-thread-"+supportReportId);
+  if(target){
+   openMySupportReport(supportReportId);
+   document.getElementById("myReportsHeading")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+ });
+}
 
 </script>
 
