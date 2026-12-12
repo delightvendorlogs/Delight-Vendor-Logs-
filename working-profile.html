@@ -59,7 +59,7 @@ async function loadProfiles(force=false){
    const parsed=JSON.parse(saved);
    if(parsed&&Array.isArray(parsed.manual)&&Array.isArray(parsed.live)){
     stale=parsed;
-    if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL){
+    if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL&&(parsed.manual.length>0||parsed.live.length>0)){
      manualWorkingPictures=parsed.manual;allProfiles=parsed.live;
      profilePricing=parsed.pricing||profilePricing;renderProfiles();
      if(!force)return;
