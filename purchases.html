@@ -1155,12 +1155,10 @@ function supportReportReadKey(id){return "dvl_support_report_seen_"+String(id);}
 function updateSupportReportsUnread(reports){
  let unread=0;
  (reports||[]).forEach(r=>{
-  const updated=Date.parse(r.updated_at||r.created_at||"")||0;
-  const created=Date.parse(r.created_at||"")||0;
-  if(updated>created){
-   let seen=0;try{seen=Number(localStorage.getItem(supportReportReadKey(r.id))||0)}catch(_){}
-   if(updated>seen)unread++;
-  }
+  const updated=Date.parse(r.updated_at||r.created_at||"")||Date.parse(r.created_at||"")||0;
+  let seen=0;try{seen=Number(localStorage.getItem(supportReportReadKey(r.id))||0)}catch(_){}
+  // A newly submitted report is unread too; viewing it clears the badge.
+  if(updated>seen)unread++;
  });
  const badge=document.getElementById("supportReportsUnread");
  if(badge){badge.textContent=String(unread);badge.hidden=unread===0;}
