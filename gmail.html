@@ -800,10 +800,11 @@ async function loadGmails(){
     // alongside the manually managed Gmail inventory.
     let providerGmails = [];
     try {
-        const {data:mailData,error:mailError} = await supabaseClient.functions.invoke(
-            "xclusive-mail-api",
-            {body:{action:"catalog"}}
-        );
+        const providerResult = await Promise.race([
+            supabaseClient.functions.invoke("xclusive-mail-api", {body:{action:"catalog"}}),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("Gmail supplier catalogue timed out")), 12000))
+        ]);
+        const {data:mailData,error:mailError} = providerResult;
         if (!mailError && mailData?.ok && Array.isArray(mailData.products)) {
             providerGmails = mailData.products
                 .filter(item => item.enabled)
