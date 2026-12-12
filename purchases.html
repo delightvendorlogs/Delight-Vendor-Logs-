@@ -25,7 +25,11 @@ main{padding-bottom:125px!important}
 </style>
 
 <style id="dv-my-support-reports">
-.support-reports{margin:22px 0 24px}.support-reports-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.support-reports-head h2{margin:0;color:#f2d88d;font-size:19px}.support-report-card{background:#111216;border:1px solid #3a3325;border-radius:13px;padding:13px;margin:10px 0}.support-report-title{font-weight:800;color:#fff1d0;font-size:14px;line-height:1.45}.support-report-meta{font-size:11px;color:#aaa18c;margin-top:5px}.support-report-status{display:inline-block;margin-top:8px;padding:4px 8px;border:1px solid #65512b;border-radius:20px;color:#edcf7a;font-size:10px;font-weight:800;text-transform:uppercase}.support-report-open{margin-top:9px;border:1px solid #8b7136;border-radius:8px;padding:8px 11px;background:#211b0e;color:#f3d782;font-weight:800;font-size:12px}.support-thread{margin-top:12px;border-top:1px solid #302a1e;padding-top:10px}.support-thread-message{padding:9px 10px;border-radius:9px;background:#0a0b0e;margin:7px 0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.support-thread-message.admin{border-left:3px solid #d4af37;background:#17150f}.support-thread-message small{display:block;color:#c7ad6b;font-size:10px;margin-bottom:4px}.support-report-empty{padding:12px;color:#aaa;font-size:12px;background:#101114;border:1px dashed #3a352b;border-radius:10px}
+.support-reports-launch-row{display:flex;justify-content:flex-start;margin:12px 0 4px}
+.support-reports-launch{display:inline-flex;align-items:center;gap:9px;border:1px solid #80652c;border-radius:11px;padding:10px 14px;background:linear-gradient(120deg,#211b0e,#15161b);color:#f0d17b;font-size:13px;font-weight:800;cursor:pointer}
+.support-reports-unread{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#b53b32;color:#fff;font-size:10px;font-weight:900}
+.support-reports[hidden],.support-reports-unread[hidden]{display:none!important}
+.support-reports{margin:12px 0 24px}.support-reports-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.support-reports-head h2{margin:0;color:#f2d88d;font-size:19px}.support-report-card{background:#111216;border:1px solid #3a3325;border-radius:13px;padding:13px;margin:10px 0}.support-report-title{font-weight:800;color:#fff1d0;font-size:14px;line-height:1.45}.support-report-meta{font-size:11px;color:#aaa18c;margin-top:5px}.support-report-status{display:inline-block;margin-top:8px;padding:4px 8px;border:1px solid #65512b;border-radius:20px;color:#edcf7a;font-size:10px;font-weight:800;text-transform:uppercase}.support-report-open{margin-top:9px;border:1px solid #8b7136;border-radius:8px;padding:8px 11px;background:#211b0e;color:#f3d782;font-weight:800;font-size:12px}.support-thread{margin-top:12px;border-top:1px solid #302a1e;padding-top:10px}.support-thread-message{padding:9px 10px;border-radius:9px;background:#0a0b0e;margin:7px 0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.support-thread-message.admin{border-left:3px solid #d4af37;background:#17150f}.support-thread-message small{display:block;color:#c7ad6b;font-size:10px;margin-bottom:4px}.support-report-empty{padding:12px;color:#aaa;font-size:12px;background:#101114;border:1px dashed #3a352b;border-radius:10px}
 </style>
 </head>
 <!DOCTYPE html>
@@ -447,8 +451,11 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 
 <div id="purchaseStats" class="purchase-stats" aria-label="Purchase status filters"></div>
 
+<div class="support-reports-launch-row">
+ <button type="button" id="toggleSupportReports" class="support-reports-launch" aria-expanded="false" aria-controls="mySupportReportsPanel">Support Reports <span id="supportReportsUnread" class="support-reports-unread" hidden>0</span></button>
+</div>
 
-<section class="support-reports" aria-labelledby="myReportsHeading">
+<section class="support-reports" id="mySupportReportsPanel" aria-labelledby="myReportsHeading" hidden>
  <div class="support-reports-head"><h2 id="myReportsHeading">My Support Reports</h2><span class="dv-live-label">● SUPPORT</span></div>
  <div id="myReportsList"><div class="support-report-empty">Loading your reports…</div></div>
 </section>
@@ -1144,20 +1151,41 @@ function cleanCustomerFacingLabel(value){
 }
 
 function supportStatusLabel(status){const s=String(status||"open").toLowerCase();return s==="in_progress"?"In Progress":s==="resolved"?"Resolved":s==="closed"?"Closed":"Open";}
+function supportReportReadKey(id){return "dvl_support_report_seen_"+String(id);}
+function updateSupportReportsUnread(reports){
+ let unread=0;
+ (reports||[]).forEach(r=>{
+  const updated=Date.parse(r.updated_at||r.created_at||"")||0;
+  const created=Date.parse(r.created_at||"")||0;
+  if(updated>created){
+   let seen=0;try{seen=Number(localStorage.getItem(supportReportReadKey(r.id))||0)}catch(_){}
+   if(updated>seen)unread++;
+  }
+ });
+ const badge=document.getElementById("supportReportsUnread");
+ if(badge){badge.textContent=String(unread);badge.hidden=unread===0;}
+}
+let mySupportReportsCache=[];
 async function loadMyReports(){
  const host=document.getElementById("myReportsList");if(!host)return;
  try{
   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"myReports"}});
   if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load your support reports.");
-  const reports=result.data.reports||[];
+  const reports=result.data.reports||[];mySupportReportsCache=reports;updateSupportReportsUnread(reports);
   if(!reports.length){host.innerHTML='<div class="support-report-empty">You have not submitted any reports yet. If you report an order issue, your conversation and support updates will appear here.</div>';return;}
-  host.innerHTML=reports.map(r=>'<article class="support-report-card" data-support-report="'+esc(r.id)+'"><div class="support-report-title">'+esc(r.subject)+'</div><div class="support-report-meta">Order '+esc(r.order_ref)+' · '+esc(new Date(r.updated_at||r.created_at).toLocaleString())+'</div><span class="support-report-status">'+esc(supportStatusLabel(r.status))+'</span><div><button class="support-report-open" type="button" data-open-support-report="'+esc(r.id)+'">View conversation</button></div><div class="support-thread" id="support-thread-'+esc(r.id)+'" hidden></div></article>').join("");
+  host.innerHTML=reports.map(r=>'<article class="support-report-card" data-support-report="'+esc(r.id)+'" data-support-updated="'+esc(r.updated_at||r.created_at||"")+'"><div class="support-report-title">'+esc(r.subject)+'</div><div class="support-report-meta">Order '+esc(r.order_ref)+' · '+esc(new Date(r.updated_at||r.created_at).toLocaleString())+'</div><span class="support-report-status">'+esc(supportStatusLabel(r.status))+'</span><div><button class="support-report-open" type="button" data-open-support-report="'+esc(r.id)+'">View conversation</button></div><div class="support-thread" id="support-thread-'+esc(r.id)+'" hidden></div></article>').join("");
   host.querySelectorAll("[data-open-support-report]").forEach(button=>button.addEventListener("click",()=>openMySupportReport(button.dataset.openSupportReport)));
  }catch(error){host.innerHTML='<div class="support-report-empty">'+esc(error.message||"Could not load your support reports.")+'</div>';}
 }
 async function openMySupportReport(reportId){
  const box=document.getElementById("support-thread-"+reportId);if(!box)return;
- if(!box.hidden){box.hidden=true;return;}box.hidden=false;box.innerHTML='<div class="support-report-meta">Loading conversation…</div>';
+ if(!box.hidden){box.hidden=true;return;}
+ const reportCard=box.closest("[data-support-report]");
+ const reportData=mySupportReportsCache.find(r=>String(r.id)===String(reportId));
+ const updated=Date.parse(reportCard?.dataset.supportUpdated||reportData?.updated_at||reportData?.created_at||"")||Date.now();
+ try{localStorage.setItem(supportReportReadKey(reportId),String(updated));}catch(_){}
+ updateSupportReportsUnread(mySupportReportsCache);
+ box.hidden=false;box.innerHTML='<div class="support-report-meta">Loading conversation…</div>';
  try{
   const result=await supabaseClient.functions.invoke("order-support",{body:{action:"reportMessages",body:{report_id:reportId}}});
   if(result.error||!result.data)throw new Error(result.data?.error||result.error?.message||"Could not load this conversation.");
@@ -1821,6 +1849,14 @@ async function loadPurchases(){
 // =====================================================
 // START
 // =====================================================
+
+document.getElementById("toggleSupportReports")?.addEventListener("click",()=>{
+ const panel=document.getElementById("mySupportReportsPanel");
+ const button=document.getElementById("toggleSupportReports");
+ if(!panel||!button)return;
+ const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));
+ if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
 
 loadPurchases();
 loadMyReports();
