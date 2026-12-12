@@ -725,33 +725,24 @@ function resetToListView(){
    PAGE START
 ========================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    async function(){
-
-        resetToListView();
-
-        const {
-            data:{
-                session
-            }
-        } =
-        await supabaseClient
-            .auth
-            .getSession();
-
-        if(!session){
-
-            location.href =
-                "login.html";
-
-            return;
-        }
-
-        loadGmails();
-
+async function startGmailPage(){
+    resetToListView();
+    const loading=document.getElementById("loading");
+    try {
+        const result=await Promise.race([
+            supabaseClient.auth.getSession(),
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error("Secure sign-in check timed out. Please refresh.")),12000))
+        ]);
+        if(!result?.data?.session){location.href="login.html";return;}
+        await loadGmails();
+    } catch(error) {
+        console.error("Gmail page startup failed",error);
+        loading.style.display="none";
+        showMessage(error?.message||"Gmail could not be loaded. Please refresh and try again.","error");
     }
-);
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",startGmailPage,{once:true});
+else startGmailPage();
 
 
 /* =========================
@@ -771,34 +762,22 @@ async function loadGmails(){
     document.getElementById("gmailList").innerHTML = "";
 
 
-    const {
-        data,
-        error
-    } =
-    await supabaseClient
-        .from("gmail_inventory")
-        .select(
-            "id,gmail,price,status,created_at"
-        )
-        .eq(
-            "status",
-            "available"
-        )
-        .order(
-            "created_at",
-            {
-                ascending:false
-            }
-        );
-
-
+    let data,error;
+    try {
+        const result=await Promise.race([
+            supabaseClient.from("gmail_inventory").select("id,gmail,price,status,created_at").eq("status","available").order("created_at",{ascending:false}),
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error("Gmail inventory request timed out. Please refresh.")),15000))
+        ]);
+        data=result.data;error=result.error;
+    } catch(loadError) {
+        console.error("Gmail inventory request failed",loadError);
+        loading.style.display="none";
+        showMessage(loadError?.message||"Gmail inventory could not be loaded. Please try again.","error");
+        return;
+    }
     if(error){
-
-        showMessage(
-            error.message,
-            "error"
-        );
-
+        loading.style.display="none";
+        showMessage(error.message||"Gmail inventory could not be loaded. Please try again.","error");
         return;
     }
 
@@ -809,10 +788,11 @@ async function loadGmails(){
     // alongside the manually managed Gmail inventory.
     let providerGmails = [];
     try {
-        const {data:mailData,error:mailError} = await supabaseClient.functions.invoke(
-            "xclusive-mail-api",
-            {body:{action:"catalog"}}
-        );
+        const providerResult=await Promise.race([
+            supabaseClient.functions.invoke("xclusive-mail-api",{body:{action:"catalog"}}),
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error("Gmail supplier catalogue timed out")),12000))
+        ]);
+        const {data:mailData,error:mailError}=providerResult;
         if (!mailError && mailData?.ok && Array.isArray(mailData.products)) {
             providerGmails = mailData.products
                 .filter(item => item.enabled)
