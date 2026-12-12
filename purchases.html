@@ -1246,8 +1246,8 @@ function createNormalPurchaseCard(purchase){
             : '<span class="badge badge-waiting">'+esc(purchase.status||"Pending")+'</span>';
     const hasFiles=collectBase64Files(purchase.deliveryPayload).length>0;
     const hasDelivery=Boolean(content.trim()||hasFiles);
-    const urls=[...new Set((content.match(/https?:\\/\\/[^\\s<>"']+/gi)||[]).map(value=>value.replace(/[),.;]+$/,"")))].filter(value=>{try{return ["http:","https:"].includes(new URL(value).protocol)}catch{return false}});
-    const telegramUrls=urls.filter(value=>/\\b(t\\.me|telegram\\.me)\\//i.test(value));
+    const urls=[...new Set((content.match(/https?:\/\/[^\s<>"']+/gi)||[]).map(value=>value.replace(/[),.;]+$/,"")))].filter(value=>{try{return ["http:","https:"].includes(new URL(value).protocol)}catch{return false}});
+    const telegramUrls=urls.filter(value=>/\b(t\.me|telegram\.me)\//i.test(value));
     const otherUrls=urls.filter(value=>!telegramUrls.includes(value));
     const purchaseBox=document.createElement("article");
     purchaseBox.className="purchase purchase-collapsed";
