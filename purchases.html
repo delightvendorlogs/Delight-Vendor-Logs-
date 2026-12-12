@@ -447,6 +447,26 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
 .purchase-expanded .purchase-report-form{margin-bottom:4px}
 @media(max-width:420px){.purchase-summary{padding:14px 12px;gap:9px}.purchase-summary-title{font-size:15px}.purchase-summary-side .amount{font-size:13px}.purchase-expand-label{font-size:10px}.purchase-expanded{padding:0 12px 13px}}
 </style>
+
+<style id="dv-inline-order-details-css">
+#normalOrderDetailView{padding:0 0 28px}
+#normalOrderDetailView[hidden]{display:none!important}
+.dv-detail-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 15px;padding:10px 0;border:0;background:transparent;color:#e5bd52;font-weight:850;font-size:14px;cursor:pointer}
+.dv-detail-panel{background:#111216;border:1px solid #39301e;border-radius:17px;padding:17px;margin:0 0 13px;color:#f6f3ea}
+.dv-detail-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#c3a45b;font-weight:900}
+.dv-detail-title{font-size:clamp(21px,5vw,28px);margin:8px 0 12px;overflow-wrap:anywhere}
+.dv-detail-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#aaa394;font-size:12px}
+.dv-detail-amount{margin-left:auto;color:#f2d98f;font-weight:900;font-size:18px}
+.dv-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dv-detail-grid span{display:block;color:#aaa394;font-size:11px;margin-bottom:5px}
+.dv-detail-grid strong{font-size:13px;overflow-wrap:anywhere}
+.dv-detail-delivery{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;background:#090a0d;border:1px solid #28251d;border-radius:12px;padding:13px;max-height:520px;overflow:auto}
+.dv-detail-actions{display:grid;gap:9px;margin-top:13px}
+.dv-detail-action{display:flex;align-items:center;justify-content:center;min-height:47px;padding:11px 14px;border:1px solid #65512b;border-radius:11px;background:#1c180f;color:#f3d782;text-decoration:none;font-size:13px;font-weight:900;cursor:pointer}
+.dv-detail-action.primary{background:#e5bd52;color:#111;border-color:#e5bd52}
+.dv-detail-files{display:grid;gap:8px;margin-top:10px}
+@media(max-width:420px){.dv-detail-panel{padding:14px}.dv-detail-amount{font-size:16px}}
+</style>
 </head>
 
 <body>
@@ -491,6 +511,8 @@ main{max-width:1040px!important;padding:20px 18px 60px!important}
         </div>
 
     </div>
+
+<div id="normalOrderDetailView" hidden></div>
 
 </div>
 
@@ -1232,6 +1254,40 @@ function attachOrderActions(card,orderRef,itemTitle){
  if(target){target.appendChild(row);target.appendChild(form);}else{card.prepend(row);card.appendChild(form);}
 }
 
+function openNormalPurchaseDetails(purchase){
+    const main=document.querySelector("main");
+    const view=document.getElementById("normalOrderDetailView");
+    if(!main||!view)return;
+    const title=cleanCustomerFacingLabel(purchase.product_name||purchase.service_name||purchase.log_type||"Purchase")||"Purchase";
+    const content=String(purchase.content??"");
+    const deliveryParts=[content,purchase.deliveryText,purchase.delivery_data,purchase.provider_response,purchase.credentials,purchase.result_url,purchase.error_message].filter(Boolean).map(value=>typeof value==="string"?value:JSON.stringify(value,null,2));
+    const delivery=[...new Set(deliveryParts)].join("\n\n");
+    const visibleDelivery=delivery.replace(/https?:\/\/[^\s<>"']+/gi,"[Link available — use the action below]");
+    const urls=[...new Set((delivery.match(/https?:\/\/[^\s<>"']+/gi)||[]).map(value=>value.replace(/[),.;]+$/,"")))].filter(value=>{try{return ["http:","https:"].includes(new URL(value).protocol)}catch{return false}});
+    const hostName=url=>{const host=new URL(url).hostname.toLowerCase().replace(/^www\./,"");if(/wa\.me|whatsapp/.test(host))return "WhatsApp";if(/tiktok/.test(host))return "TikTok";if(/t\.me|telegram/.test(host))return "Telegram";if(/mega\.nz|mega\.io/.test(host))return "Mega";if(/instagram/.test(host))return "Instagram";if(/facebook|fb\.com/.test(host))return "Facebook";if(/drive\.google|docs\.google/.test(host))return "Google Drive";if(/dropbox/.test(host))return "Dropbox";if(/youtube|youtu\.be/.test(host))return "YouTube";return host};
+    const orderRef=purchase.order_ref||purchase.reference||purchase.id||"—";
+    const status=String(purchase.status||"Pending");
+    const amount=purchase.amount??purchase.customer_total??purchase.customer_price??purchase.customer_price_ngn??purchase.customer_charge??0;
+    const exportLines=["LOGS EXPORT","Generated on: "+new Date().toISOString(),"Total Orders: 1","=".repeat(84),"ORDER #1","=".repeat(84),"Order ID: "+orderRef,"Log Type: "+(purchase.log_type||purchase.category_name||purchase.service_name||title),"Description: "+(purchase.description||purchase.product_description||title),"Quantity: "+(purchase.quantity||1),"Unit Price: NGN "+formatMoney(Number(amount)/Math.max(1,Number(purchase.quantity||1))),"Total Price: NGN "+formatMoney(amount),"Order Date: "+(purchase.created_at||"—"),"Completed Date: "+(purchase.completed_at||purchase.delivered_at||"—"),"-".repeat(43),"DELIVERY INFORMATION",delivery||"No delivery information attached."];
+    const exportText=exportLines.join("\n");
+    const previous=[...main.children].filter(node=>node!==view).map(node=>({node,hidden:node.hidden}));
+    view.hidden=false;
+    previous.forEach(item=>item.node.hidden=true);
+    view.innerHTML='<button type="button" class="dv-detail-back">← Back to Purchase History</button>'+
+      '<section class="dv-detail-panel"><div class="dv-detail-eyebrow">Order details</div><h2 class="dv-detail-title">'+esc(title)+'</h2><div class="dv-detail-meta"><strong>'+esc(status)+'</strong><span>'+esc(formatDate(purchase.created_at))+'</span><strong class="dv-detail-amount">₦'+formatMoney(amount)+'</strong></div><div class="dv-detail-meta" style="margin-top:16px"><span>● Order placed</span><span>→</span><span>'+( /complete|success|deliver|approved/i.test(status)?"● Delivered":"Processing")+'</span></div></section>'+
+      '<section class="dv-detail-panel"><h3 class="section-title">Order summary</h3><div class="dv-detail-grid"><div><span>Order</span><strong>'+esc(orderRef)+'</strong></div><div><span>Paid with</span><strong>Wallet</strong></div><div><span>Quantity</span><strong>'+esc(purchase.quantity||1)+'</strong></div><div><span>Total</span><strong>₦'+formatMoney(amount)+'</strong></div></div></section>'+
+      '<section class="dv-detail-panel"><h3 class="section-title">Your delivery</h3><div class="dv-detail-delivery">'+(visibleDelivery?esc(visibleDelivery):"No delivery information is attached to this order yet.")+'</div><div class="dv-detail-actions" id="dvDetailLinkActions"></div><div class="dv-detail-files" id="dvDetailFiles"></div></section>';
+    view.querySelector(".dv-detail-back").addEventListener("click",()=>{view.hidden=true;previous.forEach(item=>item.node.hidden=item.hidden);view.innerHTML="";window.scrollTo({top:0,behavior:"instant"})});
+    const actions=view.querySelector("#dvDetailLinkActions");
+    urls.forEach(url=>{const name=hostName(url);const open=document.createElement("a");open.className="dv-detail-action primary";open.href=url;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Open in "+name;actions.appendChild(open);const copy=document.createElement("button");copy.className="dv-detail-action";copy.type="button";copy.textContent="Copy "+name+" link";copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);copy.textContent="Copied"}catch{copy.textContent="Copy unavailable"}};actions.appendChild(copy)});
+    const copyAll=document.createElement("button");copyAll.className="dv-detail-action";copyAll.type="button";copyAll.textContent="Copy order details";copyAll.onclick=async()=>{try{await navigator.clipboard.writeText(exportText);copyAll.textContent="Copied"}catch{copyAll.textContent="Copy unavailable"}};actions.appendChild(copyAll);
+    const download=document.createElement("button");download.className="dv-detail-action";download.type="button";download.textContent="Download inventory (.txt)";download.onclick=()=>{const blob=new Blob([exportText],{type:"text/plain;charset=utf-8"});const href=URL.createObjectURL(blob);const a=document.createElement("a");a.href=href;a.download="LOGS-EXPORT-"+String(orderRef).replace(/[^a-z0-9_-]/gi,"-")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(href),30000)};actions.appendChild(download);
+    const files=collectBase64Files(purchase.deliveryPayload);
+    const fileHost=view.querySelector("#dvDetailFiles");
+    files.forEach((file,index)=>{const b=document.createElement("button");b.className="dv-detail-action";b.type="button";b.textContent="Download "+(files.length>1?"file "+(index+1):"delivered file");b.onclick=()=>downloadBase64File(file);fileHost.appendChild(b)});
+    window.scrollTo({top:0,behavior:"instant"});
+}
+
 function createNormalPurchaseCard(purchase){
     const status=String(purchase.status||"pending").toLowerCase().trim();
     const content=String(purchase.content??"");
@@ -1270,20 +1326,7 @@ function createNormalPurchaseCard(purchase){
         '</div>';
     const summary=purchaseBox.querySelector(".purchase-summary");
     const expanded=purchaseBox.querySelector(".purchase-expanded");
-    summary.addEventListener("click",()=>{
-        if(purchase.detail_source&&purchase.detail_id){
-            const params=new URLSearchParams({source:String(purchase.detail_source),id:String(purchase.detail_id)});
-            if(purchase.extra_source&&purchase.extra_id){params.set("extra_source",String(purchase.extra_source));params.set("extra_id",String(purchase.extra_id));}
-            location.href="order-details.html?"+params.toString();
-            return;
-        }
-        const opening=expanded.hidden;
-        expanded.hidden=!opening;
-        purchaseBox.classList.toggle("purchase-expanded-open",opening);
-        summary.setAttribute("aria-expanded",String(opening));
-        const label=summary.querySelector(".purchase-expand-label");
-        if(label)label.innerHTML=opening?'Hide details <span aria-hidden="true">⌃</span>':'View details <span aria-hidden="true">⌄</span>';
-    });
+    summary.addEventListener("click",()=>openNormalPurchaseDetails(purchase));
     const copy=purchaseBox.querySelector("[data-copy-delivery]");
     if(copy)copy.addEventListener("click",()=>copyContent(copy,content));
     const linkActions=purchaseBox.querySelector(".purchase-link-actions");
