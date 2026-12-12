@@ -169,6 +169,19 @@
 .customer-bottom-nav { display:none !important; }
 html body { padding-bottom:0 !important; }
 </style>
+<style id="public-page-bottom-tabs-off">
+/* The shared navigation script injects the five customer tabs with !important styles.
+   This more-specific public-page rule keeps those tabs hidden after injection. */
+html body nav.dv-bottom-nav,
+html body .dv-bottom-nav,
+html body .dv-bottom-nav-item {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body { padding-bottom: 0 !important; }
+</style>
+
 </head>
 
 <body>
