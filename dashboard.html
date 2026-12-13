@@ -80,7 +80,16 @@
 #menu.dv-approved-menu .dv-menu-pending{opacity:.78!important}
 #menu.dv-approved-menu .menu-logout{display:flex!important;width:calc(100% - 24px)!important;margin:14px 12px 0!important;padding:13px!important;border:1px solid #5a3a2a!important;border-radius:12px!important;background:#261714!important;color:#efb2a5!important;text-align:left!important;font:inherit!important;font-size:13px!important;cursor:pointer!important}
 #menu.dv-approved-menu .menu-logout .menu-item-icon{margin-right:9px!important}
-</style></head><!DOCTYPE html>
+</style>
+<style id="dashboard-admin-menu-alignment">
+/* Keep the dashboard header order: brand, notifications, then hamburger at the far end. */
+header{display:flex!important;align-items:center!important;}
+header .brand{order:0!important;flex:1 1 auto!important;min-width:0!important;}
+header .notification-btn{order:2!important;flex:0 0 42px!important;}
+header .menu-btn{order:3!important;flex:0 0 44px!important;margin-left:0!important;}
+@media(max-width:420px){header .notification-btn{flex-basis:38px!important;width:38px!important;}header .menu-btn{flex-basis:39px!important;width:39px!important;}}
+</style>
+</head><!DOCTYPE html>
 <html lang="en">
 
 <head>
