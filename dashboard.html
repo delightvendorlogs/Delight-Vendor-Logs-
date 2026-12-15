@@ -6260,13 +6260,16 @@ main{max-width:1160px!important;margin:0 auto!important;padding:20px clamp(14px,
   if(!overlay)return;
   const dismissedKey="dvlCommunityPopupDismissed";
   const remindKey="dvlCommunityPopupRemindUntil";
+  const sessionShownKey="dvlCommunityPopupShownThisSession";
   const close=()=>{overlay.hidden=true;document.body.style.overflow="";};
   const show=()=>{
     try{
+      if(sessionStorage.getItem(sessionShownKey)==="1")return;
       if(localStorage.getItem(dismissedKey)==="1")return;
       const remindUntil=Number(localStorage.getItem(remindKey)||0);
       if(remindUntil>Date.now())return;
       if(remindUntil)localStorage.removeItem(remindKey);
+      sessionStorage.setItem(sessionShownKey,"1");
     }catch(e){}
     overlay.hidden=false;
     document.body.style.overflow="hidden";
