@@ -6256,34 +6256,30 @@ main{max-width:1160px!important;margin:0 auto!important;padding:20px clamp(14px,
   if(!overlay)return;
   const dismissedKey="dvlCommunityPopupDismissed";
   const remindKey="dvlCommunityPopupRemindUntil";
-  const sessionKey="dvlCommunityPopupClosedThisSession";
   const close=()=>{overlay.hidden=true;document.body.style.overflow="";};
   const show=()=>{
     try{
       if(localStorage.getItem(dismissedKey)==="1")return;
-      if(sessionStorage.getItem(sessionKey)==="1")return;
       const remindUntil=Number(localStorage.getItem(remindKey)||0);
       if(remindUntil>Date.now())return;
+      if(remindUntil) localStorage.removeItem(remindKey);
     }catch(e){}
     overlay.hidden=false;
     document.body.style.overflow="hidden";
     const closeButton=document.getElementById("dv-community-close");
     if(closeButton)closeButton.focus({preventScroll:true});
   };
-  document.getElementById("dv-community-close").addEventListener("click",()=>{
-    try{sessionStorage.setItem(sessionKey,"1")}catch(e){}
-    close();
-  });
-  overlay.addEventListener("click",e=>{if(e.target===overlay){try{sessionStorage.setItem(sessionKey,"1")}catch(err){}close()}});
+  document.getElementById("dv-community-close").addEventListener("click",close);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.getElementById("dv-community-remind").addEventListener("click",()=>{
-    try{localStorage.setItem(remindKey,String(Date.now()+3*24*60*60*1000));sessionStorage.removeItem(sessionKey)}catch(e){}
+    try{localStorage.setItem(remindKey,String(Date.now()+3*24*60*60*1000))}catch(e){}
     close();
   });
   document.getElementById("dv-community-never").addEventListener("click",()=>{
     try{localStorage.setItem(dismissedKey,"1");localStorage.removeItem(remindKey)}catch(e){}
     close();
   });
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden){try{sessionStorage.setItem(sessionKey,"1")}catch(err){}close()}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden)close()});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(show,450),{once:true});
   else setTimeout(show,450);
 })();
