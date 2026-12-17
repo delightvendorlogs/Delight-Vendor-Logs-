@@ -99,7 +99,7 @@ $("searchBtn").onclick=()=>{
  const a=Number($("adults").value),c=Number($("children").value),i=Number($("infants").value);
  if(!/^[A-Z]{3}$/.test(o)||!/^[A-Z]{3}$/.test(d)||o===d){message("globalMsg","Enter two different three-letter airport codes, such as LOS and LHR.","error");return}
  if(!dep||( $("journey").value==="round_trip"&&(!ret||ret<=dep))){message("globalMsg","Check your departure and return dates.","error");return}
- if(a<1||a>9||c<0||c>8||i<0||i>4||a+c+i>13){message("globalMsg","Passenger count is invalid (maximum 13 total).","error");return}
+ if(a<1||a>9||c<0||c>8||i<0||i>a||i>4||a+c+i>13){message("globalMsg","Passenger count is invalid. Infants cannot exceed adults and the maximum is 13 travellers.","error");return}
  const ccy=$("currency").value,base=bases[ccy]||500;
  const route=o+"-"+d;
  options=airlines.slice(0,5).map((air,n)=>({id:"OPT-"+(n+1),airline_name:air[0],flight_number:air[1]+String(100+n*37),origin_code:o,destination_code:d,departure_date:dep,return_date:$("journey").value==="round_trip"?ret:null,departure_time:["07:25","10:40","13:15","17:30","21:05"][n],arrival_time:["14:20","17:35","20:10","00:25","04:00"][n],stops:[0,1,0,1,0][n],duration:["6h 55m","8h 10m","7h 05m","9h 20m","7h 30m"][n],currency:ccy,price:Math.round(base*(.88+n*.075)*(1+(a+c*.75+i*.1)*.16)*($("journey").value==="round_trip"?1.75:1)),market:$("market").value}));
