@@ -74,13 +74,15 @@ const bases={NGN:850000,USD:620,GBP:490,EUR:570,AED:2280,CAD:850,GHS:8200};
 const fmt=(v,c)=>new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(v)||0);
 function message(id,text,type){const el=$(id);el.textContent=text;el.className="msg show "+(type||"");}
 function hideMessage(id){$(id).className="msg";}
-function adminAllowed(u){const m=u&&u.app_metadata||{},r=[m.role,...(Array.isArray(m.roles)?m.roles:[])].filter(Boolean).join(" ").toLowerCase();return m.is_admin===true||m.admin===true||/(^|\W)admin(\W|$)/.test(r);}
 async function init(){
  if(!window.supabase||!window.supabase.createClient){message("globalMsg","Could not load the sign-in service. Refresh and try again.","error");return}
  dvl=window.supabase.createClient(DVL_URL,DVL_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const result=await dvl.auth.getSession();session=result.data.session;
  if(!session){location.replace("login.html?redirect=admin-flight-ticket-generator.html");return}
- const userResult=await dvl.auth.getUser();if(userResult.error||!adminAllowed(userResult.data.user)){document.querySelector(".wrap").innerHTML="<h1>Administrator access required</h1><p class='intro'>This page is restricted to authorised Delight Vendor Logs administrators.</p><a href='dashboard.html' style='color:#e4c56e'>Return to dashboard</a>";return}
+ const userResult=await dvl.auth.getUser();
+ if(userResult.error||!userResult.data.user){location.replace("login.html?redirect=admin-flight-ticket-generator.html");return}
+ const adminCheck=await dvl.from("admin_users").select("user_id").eq("user_id",userResult.data.user.id).maybeSingle();
+ if(adminCheck.error||!adminCheck.data){document.querySelector(".wrap").innerHTML="<h1>Administrator access required</h1><p class='intro'>This page is restricted to authorised Delight Vendor Logs administrators.</p><a href='dashboard.html' style='color:#e4c56e'>Return to dashboard</a>";return}
  await loadBookings();
 }
 async function api(action,data={}){
