@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Flight Ticket Generator | Delight Vendor Logs</title>
+<link rel="icon" href="assets/dv-logo.png">
+<style>
+:root{--bg:#080808;--panel:#111;--panel2:#171717;--line:#2a2a2a;--gold:#d8b454;--gold2:#f3d98c;--muted:#a6a6a6;--green:#39b979;--red:#ed6565;--blue:#70a9ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b170c 0,#080808 46%);color:#f6f3eb;font:14px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px}.brand img{width:40px;height:40px;object-fit:contain}.brand strong{display:block;font-size:15px;letter-spacing:.3px}.brand small{color:var(--gold);font-size:10px;letter-spacing:2px;font-weight:800}.pill{border:1px solid #715d2c;background:#211b0e;color:var(--gold2);border-radius:30px;padding:7px 11px;font-size:11px;font-weight:800}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.12;margin:0 0 7px;letter-spacing:-.8px}.intro{color:var(--muted);margin:0 0 22px;max-width:700px}.panel{background:linear-gradient(150deg,#141414,#0e0e0e);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}.panel h2{font-size:16px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;color:#d6d0c2;font-size:11px;font-weight:750;margin:0 0 6px}.field input,.field select{width:100%;height:43px;border:1px solid #343434;border-radius:9px;background:#0b0b0b;color:#fff;padding:0 11px;font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d8b45420}.wide{grid-column:span 2}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}.btn{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(130deg,var(--gold),var(--gold2));color:#161208;font-weight:850;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#202020;color:#eee;border:1px solid #393939}.btn.danger{background:#3b1717;color:#ffb5b5;border:1px solid #743232}.notice{font-size:11px;color:#b9a66e;margin-top:12px}.msg{display:none;padding:10px 12px;border-radius:9px;margin:12px 0;font-size:12px}.msg.show{display:block}.msg.error{background:#361818;color:#ffb8b8;border:1px solid #713333}.msg.ok{background:#10271c;color:#a6f1c5;border:1px solid #285e42}.results{display:grid;gap:10px}.flight{border:1px solid #333;border-radius:13px;padding:14px;background:#0c0c0c}.flight.selected{border-color:var(--gold);box-shadow:0 0 0 1px #d8b45444}.flight-head{display:flex;justify-content:space-between;gap:12px}.flight-head strong{font-size:14px}.fare{font-weight:900;color:var(--gold2);font-size:18px;text-align:right}.muted{color:var(--muted);font-size:11px}.route{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}.airport{font-size:20px;font-weight:900}.route-line{flex:1;border-top:1px dashed #69582d;text-align:center;color:var(--gold);font-size:10px;padding-top:5px}.tag{display:inline-block;padding:4px 7px;border-radius:6px;background:#1c1c1c;color:#cfcfcf;font-size:10px;margin:3px 5px 0 0}.passengers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.passenger{border:1px solid #303030;border-radius:10px;padding:12px}.passenger h3{margin:0 0 9px;font-size:12px;color:var(--gold2)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hidden{display:none!important}.status{font-weight:850;text-transform:capitalize}.status.pending{color:#efc65e}.status.confirmed{color:#61d69a}.status.cancelled{color:#ff8585}.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}.step{background:#1a1a1a;border:1px solid #303030;border-radius:9px;padding:9px 7px;text-align:center;font-size:10px;color:#888}.step.done{border-color:#286744;background:#102319;color:#9be8ba}.step.wait{border-color:#715d2c;background:#241e10;color:#e9cc79}.step.cancel{border-color:#783333;background:#2a1414;color:#ffaaaa}.bookrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #292929}.bookrow:last-child{border:0}.bookrow strong{font-size:13px}.bookrow select{background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:7px;padding:7px}.footnote{font-size:10px;color:#858585;margin-top:24px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.passengers{grid-template-columns:1fr}.panel{padding:14px}.wide{grid-column:span 2}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.top{align-items:flex-start}.route{gap:5px}.airport{font-size:17px}.progress{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-guard.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="assets/dv-logo.png" alt=""><div><strong>Delight Vendor Logs</strong><small>FLIGHT GENERATOR</small></div></div><span class="pill">ADMIN WORKSPACE</span></header>
+<h1>Flight ticket generator</h1>
+<p class="intro">Create a simulated flight itinerary, manage its booking status and generate a polished PDF document. This tool does not search live airline inventory or issue genuine airline tickets.</p>
+<div id="globalMsg" class="msg"></div>
+<section class="panel">
+<h2>01 · Journey details</h2>
+<div class="grid">
+<div class="field"><label for="journey">Journey type</label><select id="journey"><option value="one_way">One way</option><option value="round_trip">Round trip</option></select></div>
+<div class="field"><label for="market">Country / market</label><select id="market"><option>Nigeria</option><option>United Kingdom</option><option>United States</option><option>United Arab Emirates</option><option>Canada</option><option>South Africa</option><option>Ghana</option><option>India</option><option>France</option><option>Germany</option><option>Other</option></select></div>
+<div class="field"><label for="origin">Origin airport (IATA)</label><input id="origin" maxlength="3" placeholder="LOS" value="LOS" autocapitalize="characters"></div>
+<div class="field"><label for="destination">Destination airport (IATA)</label><input id="destination" maxlength="3" placeholder="LHR" value="LHR" autocapitalize="characters"></div>
+<div class="field"><label for="depart">Departure date</label><input id="depart" type="date"></div>
+<div class="field hidden" id="returnWrap"><label for="returnDate">Return date</label><input id="returnDate" type="date"></div>
+<div class="field"><label for="adults">Adults</label><input id="adults" type="number" min="1" max="9" value="1"></div>
+<div class="field"><label for="children">Children</label><input id="children" type="number" min="0" max="8" value="0"></div>
+<div class="field"><label for="infants">Infants</label><input id="infants" type="number" min="0" max="4" value="0"></div>
+</div>
+<div class="actions"><button class="btn" id="searchBtn">Generate simulated flights</button></div>
+<p class="notice">Options are generated for itinerary-document preparation only. Airline names and flight references are illustrative, not confirmed airline schedules.</p>
+</section>
+<section class="panel hidden" id="resultsPanel"><h2>02 · Select a flight option</h2><div id="results" class="results"></div></section>
+<section class="panel hidden" id="bookingPanel">
+<h2>03 · Passenger and ticket details</h2>
+<div class="grid">
+<div class="field"><label for="cabin">Cabin class</label><select id="cabin"><option value="economy">Economy</option><option value="premium_economy">Premium Economy</option><option value="business">Business</option><option value="first">First Class</option></select></div>
+<div class="field"><label for="currency">Currency</label><select id="currency"><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollar</option><option value="GBP">GBP — Pound sterling</option><option value="EUR">EUR — Euro</option><option value="AED">AED — UAE dirham</option><option value="CAD">CAD — Canadian dollar</option><option value="GHS">GHS — Ghanaian cedi</option></select></div>
+<div class="field"><label for="basePrice">Search price (per booking)</label><input id="basePrice" type="number" min="0" step="0.01" readonly></div>
+<div class="field"><label for="customPrice">Custom price (optional)</label><input id="customPrice" type="number" min="0" step="0.01" placeholder="Leave blank to use search price"></div>
+<div class="field wide"><label for="contactEmail">Contact email</label><input id="contactEmail" type="email" placeholder="passenger@example.com"></div>
+</div>
+<h2 style="margin-top:20px">Passenger information</h2>
+<div id="passengerFields" class="passengers"></div>
+<div class="field" style="margin-top:14px"><label for="status">Initial booking status</label><select id="status"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div>
+<div class="actions"><button class="btn" id="saveBtn">Save booking & generate PDF</button><button class="btn secondary" id="clearBtn">Clear selection</button></div>
+<p class="notice">Confirmed marks all four workflow stages as complete in this simulated document. It does not confirm a real airline reservation or payment.</p>
+</section>
+<section class="panel">
+<div class="flight-head"><h2>04 · Saved generated bookings</h2><button class="btn secondary" id="refreshBtn">Refresh</button></div>
+<div id="bookingList"><p class="muted">Sign in with an authorised administrator account to load records.</p></div>
+</section>
+<p class="footnote">Delight Vendor Logs · Internal simulated itinerary tool · Not connected to airline reservation systems.</p>
+</div>
+<script>
+(function(){
+"use strict";
+const DVL_URL="https://hkfhehbhmucymusaytoe.supabase.co";
+const DVL_KEY="sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_";
+const FLIGHT_URL="https://riltbhhcgpjbeuunsdhr.supabase.co";
+const FLIGHT_KEY="sb_publishable_2TIVhHqai1uotuU9zA7W6Q_tsrnSwMH";
+const $=id=>document.getElementById(id);
+let dvl=null,session=null,selected=null,options=[];
+const airlines=[["Qatar Airways","QR"],["Emirates","EK"],["British Airways","BA"],["Lufthansa","LH"],["Air France","AF"],["Turkish Airlines","TK"],["Ethiopian Airlines","ET"],["KLM","KL"]];
+const bases={NGN:850000,USD:620,GBP:490,EUR:570,AED:2280,CAD:850,GHS:8200};
+const fmt=(v,c)=>new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(v)||0);
+function message(id,text,type){const el=$(id);el.textContent=text;el.className="msg show "+(type||"");}
+function hideMessage(id){$(id).className="msg";}
+function adminAllowed(u){const m=u&&u.app_metadata||{},r=[m.role,...(Array.isArray(m.roles)?m.roles:[])].filter(Boolean).join(" ").toLowerCase();return m.is_admin===true||m.admin===true||/(^|\W)admin(\W|$)/.test(r);}
+async function init(){
+ if(!window.supabase||!window.supabase.createClient){message("globalMsg","Could not load the sign-in service. Refresh and try again.","error");return}
+ dvl=window.supabase.createClient(DVL_URL,DVL_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const result=await dvl.auth.getSession();session=result.data.session;
+ if(!session){location.replace("login.html?redirect=admin-flight-ticket-generator.html");return}
+ const userResult=await dvl.auth.getUser();if(userResult.error||!adminAllowed(userResult.data.user)){document.querySelector(".wrap").innerHTML="<h1>Administrator access required</h1><p class='intro'>This page is restricted to authorised Delight Vendor Logs administrators.</p><a href='dashboard.html' style='color:#e4c56e'>Return to dashboard</a>";return}
+ await loadBookings();
+}
+async function api(action,data={}){
+ const current=await dvl.auth.getSession();const token=current.data.session?.access_token;if(!token)throw new Error("Your session expired. Please sign in again.");
+ const res=await fetch(FLIGHT_URL+"/functions/v1/dvl-flight-generator",{method:"POST",headers:{"Content-Type":"application/json","apikey":FLIGHT_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action,...data})});
+ const out=await res.json().catch(()=>({}));if(!res.ok||out.error)throw new Error(out.error||"Flight service request failed.");return out;
+}
+function dates(){const d=new Date();d.setDate(d.getDate()+1);$("depart").min=d.toISOString().slice(0,10);$("depart").value=$("depart").min}
+$("journey").addEventListener("change",()=>{$("returnWrap").classList.toggle("hidden",$("journey").value!=="round_trip");});
+$("searchBtn").onclick=()=>{
+ hideMessage("globalMsg");
+ const o=$("origin").value.trim().toUpperCase(),d=$("destination").value.trim().toUpperCase(),dep=$("depart").value,ret=$("returnDate").value;
+ const a=Number($("adults").value),c=Number($("children").value),i=Number($("infants").value);
+ if(!/^[A-Z]{3}$/.test(o)||!/^[A-Z]{3}$/.test(d)||o===d){message("globalMsg","Enter two different three-letter airport codes, such as LOS and LHR.","error");return}
+ if(!dep||( $("journey").value==="round_trip"&&(!ret||ret<=dep))){message("globalMsg","Check your departure and return dates.","error");return}
+ if(a<1||a>9||c<0||c>8||i<0||i>4||a+c+i>13){message("globalMsg","Passenger count is invalid (maximum 13 total).","error");return}
+ const ccy=$("currency").value,base=bases[ccy]||500;
+ const route=o+"-"+d;
+ options=airlines.slice(0,5).map((air,n)=>({id:"OPT-"+(n+1),airline_name:air[0],flight_number:air[1]+String(100+n*37),origin_code:o,destination_code:d,departure_date:dep,return_date:$("journey").value==="round_trip"?ret:null,departure_time:["07:25","10:40","13:15","17:30","21:05"][n],arrival_time:["14:20","17:35","20:10","00:25","04:00"][n],stops:[0,1,0,1,0][n],duration:["6h 55m","8h 10m","7h 05m","9h 20m","7h 30m"][n],currency:ccy,price:Math.round(base*(.88+n*.075)*(1+(a+c*.75+i*.1)*.16)),market:$("market").value}));
+ selected=null;$("bookingPanel").classList.add("hidden");$("resultsPanel").classList.remove("hidden");$("results").replaceChildren();
+ options.forEach((f,index)=>{const card=document.createElement("article");card.className="flight";const top=document.createElement("div");top.className="flight-head";const left=document.createElement("div");const title=document.createElement("strong");title.textContent=f.airline_name+" · "+f.flight_number;const meta=document.createElement("div");meta.className="muted";meta.textContent=f.stops===0?"Non-stop":"1 stop";left.append(title,meta);const fare=document.createElement("div");fare.className="fare";fare.textContent=fmt(f.price,ccy);top.append(left,fare);const routeEl=document.createElement("div");routeEl.className="route";routeEl.innerHTML="<div><div class='airport'></div><div class='muted'></div></div><div class='route-line'></div><div style='text-align:right'><div class='airport'></div><div class='muted'></div></div>";routeEl.children[0].children[0].textContent=o;routeEl.children[0].children[1].textContent=dep+" · "+f.departure_time;routeEl.children[1].textContent=f.duration;routeEl.children[2].children[0].textContent=d;routeEl.children[2].children[1].textContent=dep+" · "+f.arrival_time;const tags=document.createElement("div");tags.innerHTML="<span class='tag'>"+f.stops+" stop(s)</span><span class='tag'>"+$("market").value+"</span><span class='tag'>Simulated option</span>";const choose=document.createElement("button");choose.className="btn secondary";choose.textContent="Select this option";choose.onclick=()=>selectFlight(f,card);card.append(top,routeEl,tags,choose);$("results").append(card)});
+};
+function selectFlight(f,card){selected=f;document.querySelectorAll(".flight").forEach(x=>x.classList.remove("selected"));card.classList.add("selected");$("bookingPanel").classList.remove("hidden");$("basePrice").value=f.price;$("customPrice").value="";buildPassengers();$("bookingPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+function buildPassengers(){
+ const groups=[["Adult",Number($("adults").value)],["Child",Number($("children").value)],["Infant",Number($("infants").value)]],box=$("passengerFields");box.replaceChildren();let index=0;
+ groups.forEach(([type,count])=>{for(let n=0;n<count;n++){index++;const card=document.createElement("div");card.className="passenger";const h=document.createElement("h3");h.textContent="Passenger "+index+" · "+type;const fields=document.createElement("div");fields.className="two";["First name","Last name"].forEach((label,k)=>{const wrap=document.createElement("div");wrap.className="field";const l=document.createElement("label");l.textContent=label;const input=document.createElement("input");input.required=true;input.dataset.field=k===0?"first_name":"last_name";input.dataset.type=type.toLowerCase();input.placeholder=label;wrap.append(l,input);fields.append(wrap)});card.append(h,fields);box.append(card)}});
+}
+$("saveBtn").onclick=async()=>{
+ if(!selected)return;
+ const passengers=[...$("passengerFields").querySelectorAll(".passenger")].map(card=>({passenger_type:card.querySelector("input").dataset.type,first_name:card.querySelectorAll("input")[0].value.trim(),last_name:card.querySelectorAll("input")[1].value.trim(),email:$("contactEmail").value.trim()}));
+ if(passengers.some(p=>!p.first_name||!p.last_name)){message("globalMsg","Enter first and last names for every passenger.","error");return}
+ const base=Number($("basePrice").value),custom=$("customPrice").value===""?null:Number($("customPrice").value);if(custom!==null&&(!Number.isFinite(custom)||custom<0)){message("globalMsg","Enter a valid custom price or leave it blank.","error");return}
+ const booking={journey_type:$("journey").value,origin_code:selected.origin_code,destination_code:selected.destination_code,departure_date:selected.departure_date,return_date:selected.return_date,adults:Number($("adults").value),children:Number($("children").value),infants:Number($("infants").value),airline_name:selected.airline_name,flight_number:selected.flight_number,cabin_class:$("cabin").value,currency_code:$("currency").value,base_price:base,custom_price:custom,status:$("status").value,contact_email:$("contactEmail").value.trim(),flight_snapshot:{...selected,market:$("market").value,cabin_class:$("cabin").value}};
+ $("saveBtn").disabled=true;$("saveBtn").textContent="Saving…";
+ try{const result=await api("create",{booking,passengers});await loadBookings();downloadPdf(result.booking,passengers);message("globalMsg","Booking "+result.booking.booking_reference+" saved. The simulated itinerary PDF has been generated.","ok");$("bookingPanel").classList.add("hidden");$("resultsPanel").classList.add("hidden");}
+ catch(e){message("globalMsg",e.message,"error")}
+ finally{$("saveBtn").disabled=false;$("saveBtn").textContent="Save booking & generate PDF"}
+};
+$("clearBtn").onclick=()=>{$("bookingPanel").classList.add("hidden");selected=null};
+async function loadBookings(){
+ $("bookingList").textContent="Loading bookings…";
+ try{const data=await api("list");const passengerMap={};(data.passengers||[]).forEach(p=>(passengerMap[p.booking_id]??=[]).push(p));$("bookingList").replaceChildren();
+ if(!(data.bookings||[]).length){$("bookingList").textContent="No generated bookings yet.";return}
+ data.bookings.forEach(b=>{const row=document.createElement("div");row.className="bookrow";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=b.booking_reference+" · "+b.origin_code+" → "+b.destination_code;const sub=document.createElement("div");sub.className="muted";sub.textContent=b.airline_name+" "+b.flight_number+" · "+b.departure_date+" · "+fmt(b.display_price,b.currency_code);const st=document.createElement("span");st.className="status "+b.status;st.textContent=b.status;info.append(title,document.createElement("br"),sub,st);const controls=document.createElement("div");const sel=document.createElement("select");["pending","confirmed","cancelled"].forEach(v=>{const op=document.createElement("option");op.value=v;op.textContent=v[0].toUpperCase()+v.slice(1);sel.append(op)});sel.value=b.status;sel.onchange=async()=>{try{await api("update_status",{id:b.id,status:sel.value});await loadBookings()}catch(e){message("globalMsg",e.message,"error")}};const pdf=document.createElement("button");pdf.className="btn secondary";pdf.textContent="PDF";pdf.onclick=()=>downloadPdf(b,passengerMap[b.id]||[]);controls.append(sel,pdf);row.append(info,controls);$("bookingList").append(row)});
+ }catch(e){$("bookingList").textContent=e.message}
+}
+$("refreshBtn").onclick=loadBookings;
+function downloadPdf(b,passengers){
+ if(!window.jspdf){const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>downloadPdf(b,passengers);s.onerror=()=>message("globalMsg","PDF library could not load. Check your internet and try again.","error");document.head.append(s);return}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),gold=[184,145,55],dark=[22,22,22],muted=[105,105,105],status=b.status||"pending",snap=b.flight_snapshot||{},prog=b.progress_snapshot||{};
+ doc.setFillColor(...dark);doc.rect(0,0,210,297,"F");doc.setFillColor(...gold);doc.rect(0,0,210,3,"F");
+ doc.setTextColor(246,241,225);doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("DELIGHT VENDOR LOGS",16,19);
+ doc.setFontSize(9);doc.setTextColor(...gold);doc.text("FLIGHT ITINERARY & BOOKING SUMMARY",16,26);
+ doc.setDrawColor(76,65,41);doc.line(16,32,194,32);
+ doc.setFontSize(9);doc.setTextColor(190,190,190);doc.text("BOOKING REFERENCE",16,42);doc.text("BOOKING STATUS",130,42);
+ doc.setFontSize(14);doc.setTextColor(255,255,255);doc.text(String(b.booking_reference||""),16,50);
+ doc.setTextColor(status==="confirmed"?[100,220,150]:status==="cancelled"?[255,120,120]:[240,199,95]);doc.text(status.toUpperCase(),130,50);
+ doc.setDrawColor(65,65,65);doc.line(16,57,194,57);
+ doc.setFontSize(10);doc.setTextColor(...gold);doc.text("JOURNEY DETAILS",16,67);
+ doc.setFontSize(11);doc.setTextColor(255,255,255);doc.text(String(b.origin_code||"")+"  →  "+String(b.destination_code||""),16,77);
+ doc.setFontSize(9);doc.setTextColor(205,205,205);doc.text("Departure: "+String(b.departure_date||""),16,85);
+ doc.text("Return: "+(b.return_date||"One way"),16,92);
+ doc.text("Airline: "+String(b.airline_name||""),110,77);doc.text("Flight: "+String(b.flight_number||""),110,85);
+ doc.text("Cabin: "+String((b.cabin_class||"economy").replaceAll("_"," ")),110,92);
+ doc.text("Schedule: "+String(snap.departure_time||"Illustrative schedule")+" – "+String(snap.arrival_time||""),110,99);
+ doc.setDrawColor(65,65,65);doc.line(16,106,194,106);
+ doc.setFontSize(10);doc.setTextColor(...gold);doc.text("PASSENGER DETAILS",16,116);
+ let y=125;doc.setFontSize(9);doc.setTextColor(240,240,240);
+ passengers.forEach((p,i)=>{doc.text((i+1)+". "+String(p.first_name||"")+" "+String(p.last_name||"")+"  ("+String(p.passenger_type||"adult")+")",18,y);y+=7});
+ y+=5;doc.setDrawColor(65,65,65);doc.line(16,y,194,y);y+=10;
+ doc.setFontSize(10);doc.setTextColor(...gold);doc.text("FARE SUMMARY",16,y);y+=9;
+ doc.setFontSize(9);doc.setTextColor(210,210,210);doc.text("Base search price",16,y);doc.text(fmt(b.base_price,b.currency_code),194,y,{align:"right"});y+=7;
+ if(b.custom_price!==null&&b.custom_price!==undefined){doc.text("Custom price applied",16,y);doc.text(fmt(b.custom_price,b.currency_code),194,y,{align:"right"});y+=7}
+ doc.setDrawColor(65,65,65);doc.line(16,y,194,y);y+=9;doc.setFontSize(12);doc.setTextColor(255,255,255);doc.text("TOTAL",16,y);doc.setTextColor(...gold);doc.text(fmt(b.display_price,b.currency_code),194,y,{align:"right"});y+=15;
+ doc.setFontSize(10);doc.setTextColor(...gold);doc.text("BOOKING PROGRESS",16,y);y+=9;
+ const stages=[["Booking received",prog.booking_received],["Payment verification",prog.payment_verification],["Payment successful",prog.payment_successful],["e-Ticket document",prog.eticket_complete]];
+ stages.forEach((s,i)=>{const done=status==="confirmed"||!!s[1],cancel=status==="cancelled";doc.setFontSize(8);doc.setTextColor(cancel?[245,135,135]:done?[110,220,150]:[225,190,100]);doc.text((done?"✓ ":cancel?"× ":"◷ ")+s[0],18+(i%2)*88,y+Math.floor(i/2)*9)});
+ y+=25;doc.setDrawColor(65,65,65);doc.line(16,y,194,y);y+=8;
+ doc.setFontSize(7);doc.setTextColor(155,155,155);doc.text("Prepared by Delight Vendor Logs. This is a simulated itinerary document, not an airline-issued ticket or proof of a real reservation or payment.",16,y,{maxWidth:178});
+ doc.text("Generated: "+new Date().toLocaleString(),16,285);
+ doc.save((b.booking_reference||"DVL-flight")+".pdf");
+}
+dates();init();
+})();
+</script>
+</body></html>
