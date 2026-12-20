@@ -1168,36 +1168,7 @@ summary{
 
 <!-- Admin status and refresh controls are in the header and main overview. -->
 
-<!-- Store overview metrics are now integrated into the main dashboard above. -->
-
-        <div class="stat">
-            Available Inventory
-            <strong id="statInventory">0</strong>
-        </div>
-
-        <div class="stat">
-            Pending Orders
-            <strong id="statPending">0</strong>
-        </div>
-
-        <div class="stat">
-            Completed Orders
-            <strong id="statCompleted">0</strong>
-        </div>
-
-        <div class="stat">
-            Users
-            <strong id="statUsers">0</strong>
-        </div>
-
-        <div class="stat">
-            Never Sell Out
-            <strong id="statNeverSell">0</strong>
-        </div>
-
-    </div>
-
-</div>
+<!-- Old Store Overview cards removed; their useful metrics are now part of the unified dashboard. -->
 
 <!-- =========================
      WATERMARK
@@ -5217,9 +5188,9 @@ async function loadBusinessOverview(){
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
     set("dvDepositValue",dvMoney(depositTotal));
     set("dvDepositCount",deposits.length.toLocaleString("en-NG")+" successful deposits");
-    const completedPurchases=dvTransactions.filter(r=>/purchase|order|service/i.test(String(r.type||""))&&dvStatus(r.status)==="completed");
-    set("dvAllTimeSales",dvMoney(completedPurchases.reduce((n,r)=>n+Number(r.amount||0),0)));
-    set("dvAllTimeSalesCount",completedPurchases.length.toLocaleString("en-NG")+" completed transactions");
+    const completedOtpOrders=dvVirtualOrders.filter(r=>["received","completed","success","successful"].includes(dvStatus(r.status)));
+    set("dvAllTimeSales",dvMoney(completedOtpOrders.reduce((n,r)=>n+Number(r.customer_price_ngn||r.customer_price||r.amount||0),0)));
+    set("dvAllTimeSalesCount",completedOtpOrders.length.toLocaleString("en-NG")+" completed orders");
     const verified=users.map(dvIsVerified).filter(v=>v!==null);
     set("dvTotalCustomers",users.length.toLocaleString("en-NG"));
     if(verified.length===users.length){
