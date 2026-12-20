@@ -123,6 +123,10 @@ main>section.panel:last-of-type p{margin:0!important;color:#b6ad98!important;lin
 @media(max-width:520px){main{padding:10px!important}.stats,.dv-customer-cards,.dv-core-cards,.dv-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.stat-card,.dv-metric{padding:12px!important;min-height:92px!important}.stat-value,.dv-metric strong{font-size:21px!important}.panel-body,#salesOverviewPanel .panel-body{padding:12px!important}#salesOverviewPanel .panel-header,main>section.panel .panel-header{padding:14px!important;align-items:flex-start!important;flex-wrap:wrap!important}}
 @media(max-width:360px){.stats,.dv-customer-cards,.dv-core-cards,.dv-metric-grid{grid-template-columns:1fr 1fr!important}.stat-card{padding:10px!important}}
 </style>
+<style id="dv-overview-filter-visibility-fix">
+#dvStartWrap.hidden,#dvEndWrap.hidden{display:none!important}
+#dvStartWrap:not(.hidden),#dvEndWrap:not(.hidden){display:block!important}
+</style>
 </head><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -876,7 +880,7 @@ summary{
       <div class="stat-card"><div class="stat-label">Sales value</div><div class="stat-value" id="dvSalesValue">₦0</div></div>
       <div class="stat-card"><div class="stat-label" id="dvSalesCountLabel">Completed orders</div><div class="stat-value" id="dvCompletedOrders">0</div></div>
       <div class="stat-card"><div class="stat-label">Average order value</div><div class="stat-value" id="dvAverageOrder">₦0</div></div>
-      <div class="stat-card"><div class="stat-label">Total profit</div><div class="stat-value" id="dvTotalProfit">—</div></div>
+      
     </div>
     <div id="dvOverviewNote" class="muted" style="font-size:12px;margin-top:10px">Loading today's completed sales…</div>
   </div>
@@ -5148,6 +5152,7 @@ async function updateStats(){
 ========================= */
 let dvTransactions=[];
 let dvVirtualOrders=[];
+let dvPurchaseRows=[];
 let dvOverviewRequest=0;
 function dvMoney(v){return "₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});}
 function dvStatus(v){return String(v||"").trim().toLowerCase();}
@@ -5160,8 +5165,15 @@ function dvIsVerified(user){
 }
 function handleBusinessPeriodChange(){
   const custom=document.getElementById("dvOverviewPeriod")?.value==="custom";
-  document.getElementById("dvStartWrap")?.classList.toggle("hidden",!custom);
-  document.getElementById("dvEndWrap")?.classList.toggle("hidden",!custom);
+  const from=document.getElementById("dvStartWrap"),to=document.getElementById("dvEndWrap");
+  if(from)from.classList.toggle("hidden",!custom);
+  if(to)to.classList.toggle("hidden",!custom);
+  if(custom){
+    const today=new Date().toISOString().slice(0,10);
+    const a=document.getElementById("dvStartDate"),b=document.getElementById("dvEndDate");
+    if(a&&!a.value)a.value=today;
+    if(b&&!b.value)b.value=today;
+  }
   renderBusinessOverview();
 }
 function dvDateRange(){
@@ -5179,40 +5191,60 @@ function dvDateRange(){
   if(mode!=="custom")end=new Date(now);
   return {start,end,mode};
 }
-function dvServiceText(row){
-  return [row.description,row.product_name,row.service_name,row.service,row.category,row.type].filter(Boolean).join(" ").toLowerCase();
+function dvNormCategory(v){return String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function dvPurchaseCategory(row){
+  if(row.category)return String(row.category).trim();
+  const name=String(row.product_name||row.product||row.name||"").trim();
+  const p=(products||[]).find(x=>String(x.name||"").trim().toLowerCase()===name.toLowerCase());
+  return String(p?.category||"").trim();
+}
+function dvInRange(row,range){
+  const raw=row.created_at||row.purchased_at||row.order_date;
+  if(!raw)return false;
+  const dt=new Date(raw);
+  return !Number.isNaN(dt.getTime())&&dt>=range.start&&dt<=range.end;
 }
 function renderBusinessOverview(){
-  const range=dvDateRange();if(!range)return;
+  const range=dvDateRange();
+  const note=document.getElementById("dvOverviewNote");
+  if(!range){if(note)note.textContent="Choose both From and To dates to calculate this period.";return;}
   const status=document.getElementById("dvOverviewStatus")?.value||"completed";
-  const service=document.getElementById("dvOverviewService")?.value||"all";
-  const selectedService=service==="all"?"":service.toLowerCase();
-  const rows=dvTransactions.filter(r=>{
-    const dt=new Date(r.created_at||0);
-    if(!r.created_at||dt<range.start||dt>range.end)return false;
+  const selected=document.getElementById("dvOverviewService")?.value||"all";
+  const productRows=dvPurchaseRows.filter(r=>{
+    if(!dvInRange(r,range))return false;
     if(status!=="all"&&dvStatus(r.status)!==status)return false;
-    if(!["purchase","order","service_purchase","virtual_number","service"].some(t=>dvStatus(r.type).includes(t)))return false;
-    if(selectedService&&!dvServiceText(r).includes(selectedService))return false;
+    if(selected!=="all"&&dvNormCategory(dvPurchaseCategory(r))!==dvNormCategory(selected))return false;
     return true;
   });
-  const completed=rows.filter(r=>dvStatus(r.status)==="completed");
-  const total=rows.reduce((n,r)=>n+Number(r.amount||0),0);
+  const virtualCategory=(categories||[]).find(c=>/virtual\s*number/i.test(String(c.name||"")));
+  const virtualRows=dvVirtualOrders.filter(r=>{
+    if(!dvInRange(r,range))return false;
+    const st=dvStatus(r.status);
+    const normalized=st==="received"?"completed":st;
+    if(status!=="all"&&normalized!==status)return false;
+    if(selected!=="all"&&dvNormCategory(selected)!==dvNormCategory(virtualCategory?.name||"virtual numbers"))return false;
+    return true;
+  });
+  const rows=[...productRows,...virtualRows];
+  const total=rows.reduce((n,r)=>n+Number(r.customer_price_ngn??r.customer_price??r.amount??0),0);
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set("dvSalesValue",dvMoney(total));
   set("dvCompletedOrders",rows.length.toLocaleString("en-NG"));
   set("dvSalesCountLabel",({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders",pending:"Pending orders",all:"Orders"})[status]||"Orders");
   set("dvAverageOrder",dvMoney(rows.length?total/rows.length:0));
-  set("dvTotalProfit","Unavailable");
-  const note=document.getElementById("dvOverviewNote");
-  if(note)note.textContent="Sales are calculated from recorded service-purchase transactions in the selected period. Profit is unavailable until reliable provider-cost data is available for all included services.";
+  if(note){
+    const categoryName=selected==="all"?"all service categories":selected;
+    note.textContent=rows.length+" matching order(s) across "+categoryName+". Virtual-number orders are counted from the dedicated virtual-number order records; other categories are counted from product purchases.";
+  }
 }
 async function loadBusinessOverview(){
   const note=document.getElementById("dvOverviewNote");
   if(note)note.textContent="Loading all-time business, customer and OTP metrics…";
   try{
-    const [allTransactions,virtualResult,purchaseCount,pendingCount,transactionCount]=await Promise.all([
+    const [allTransactions,virtualResult,purchasesResult,purchaseCount,pendingCount,transactionCount]=await Promise.all([
       dvFetchAllRows(supabaseClient.from("transactions").select("id,user_id,type,amount,status,description,created_at").order("created_at",{ascending:false}),1000),
       supabaseClient.rpc("admin_list_virtual_number_orders"),
+      dvFetchAllRows(supabaseClient.from("purchases").select("*").order("created_at",{ascending:false}),1000),
       supabaseClient.from("purchases").select("id",{count:"exact",head:true}),
       supabaseClient.from("pending_orders").select("id",{count:"exact",head:true}),
       supabaseClient.from("transactions").select("id",{count:"exact",head:true})
@@ -5220,12 +5252,13 @@ async function loadBusinessOverview(){
     dvTransactions=allTransactions;
     if(virtualResult.error)throw virtualResult.error;
     dvVirtualOrders=virtualResult.data||[];
+    dvPurchaseRows=purchasesResult||[];
     const select=document.getElementById("dvOverviewService");
     if(select){
       const previous=select.value||"all";
-      const options=[...new Set([...(categories||[]).map(x=>String(x.name||"").trim()),...(products||[]).map(x=>String(x.name||"").trim())].filter(Boolean))];
-      select.innerHTML='<option value="all">All services</option>'+options.map(x=>'<option value="'+escapeHTML(x).replace(/"/g,"&quot;")+'">'+escapeHTML(x)+'</option>').join("");
-      select.value=options.includes(previous)?previous:"all";
+      const names=[...new Set((categories||[]).filter(c=>String(c.name||"").trim().toLowerCase()!=="home").map(c=>String(c.name||"").trim()).filter(Boolean))];
+      select.innerHTML='<option value="all">All services</option>'+names.map(x=>'<option value="'+escapeHTML(x).replace(/"/g,"&quot;")+'">'+escapeHTML(x)+'</option>').join("");
+      select.value=names.includes(previous)?previous:"all";
     }
     renderBusinessOverview();
     const successful=["completed","success","successful","posted","approved"];
@@ -5248,18 +5281,17 @@ async function loadBusinessOverview(){
       set("dvVerifiedUsers","—");set("dvUnverifiedUsers","—");
     }
     const depositedIds=new Set(deposits.map(r=>String(r.user_id||"")).filter(Boolean));
-    set("dvCustomersWithDeposits",users.filter(u=>depositedIds.has(String(u.id))).length.toLocaleString("en-NG"));
-    set("dvCustomersWithoutDeposits",Math.max(0,users.length-users.filter(u=>depositedIds.has(String(u.id))).length).toLocaleString("en-NG"));
+    const withDeposits=users.filter(u=>depositedIds.has(String(u.id))).length;
+    set("dvCustomersWithDeposits",withDeposits.toLocaleString("en-NG"));
+    set("dvCustomersWithoutDeposits",Math.max(0,users.length-withDeposits).toLocaleString("en-NG"));
     set("dvTotalWalletBalance",dvMoney(users.reduce((n,u)=>n+Number(u.wallet_balance||0),0)));
     set("dvTotalProducts",products.filter(p=>p.is_active!==false).length.toLocaleString("en-NG"));
     set("dvAvailableInventory",inventory.filter(i=>dvStatus(i.status)==="available").length.toLocaleString("en-NG"));
     set("dvPendingOrders",orders.length.toLocaleString("en-NG"));
     const virtualCount=dvVirtualOrders.length;
-    set("dvTotalOrders",purchaseCount.error||pendingCount.error? "—":(Number(purchaseCount.count||0)+Number(pendingCount.count||0)+virtualCount).toLocaleString("en-NG"));
+    set("dvTotalOrders",purchaseCount.error||pendingCount.error?"—":(Number(purchaseCount.count||0)+Number(pendingCount.count||0)+virtualCount).toLocaleString("en-NG"));
     set("dvTotalTransactions",transactionCount.error?"—":Number(transactionCount.count||0).toLocaleString("en-NG"));
-    if(note)note.textContent=verified.length===users.length
-      ?"All-time deposits and OTP sales include the available recorded records. Customer verification is read from the profile verification fields."
-      :"All-time deposits and OTP sales include the available recorded records. Verification totals are unavailable because the current profile records do not expose a verification field.";
+    if(note&&verified.length!==users.length)note.textContent+=" Verification totals are unavailable because profile records do not expose a reliable verification field.";
   }catch(error){
     console.error("Business overview load error:",error);
     if(note)note.textContent="Some overview figures could not be loaded: "+(error.message||"Please refresh.");
