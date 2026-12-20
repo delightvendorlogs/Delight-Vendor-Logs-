@@ -860,6 +860,7 @@ summary{
   <div class="stat-card"><div class="stat-label">Customers without deposits</div><div class="stat-value" id="dvCustomersWithoutDeposits">—</div></div>
 </section>
 <section class="stats dv-core-cards" style="margin:0 0 18px">
+  <div class="stat-card"><div class="stat-label">Total users</div><div class="stat-value" id="dvTotalUsers">—</div></div>
   <div class="stat-card"><div class="stat-label">Total wallet balance</div><div class="stat-value" id="dvTotalWalletBalance">—</div></div>
   <div class="stat-card"><div class="stat-label">Total orders</div><div class="stat-value" id="dvTotalOrders">0</div></div>
   <div class="stat-card"><div class="stat-label">Total transactions</div><div class="stat-value" id="dvTotalTransactions">0</div></div>
@@ -5199,6 +5200,7 @@ async function loadBusinessOverview(){
     set("dvAllTimeSalesCount",completedOtpOrders.length.toLocaleString("en-NG")+" completed orders");
     const verified=users.map(dvIsVerified).filter(v=>v!==null);
     set("dvTotalCustomers",users.length.toLocaleString("en-NG"));
+    set("dvTotalUsers",users.length.toLocaleString("en-NG"));
     if(verified.length===users.length){
       const v=verified.filter(Boolean).length;
       set("dvVerifiedUsers",v.toLocaleString("en-NG"));
