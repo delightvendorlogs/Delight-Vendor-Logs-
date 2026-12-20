@@ -42,6 +42,37 @@ label{color:#d8cda9!important}
 .bulk-preview-row{color:#eee7d5!important;border-color:#302a20!important}
 
 </style>
+<style id="dv-admin-overview-style">
+.admin-welcome,.admin-tools{display:none!important}
+.dv-main-overview{margin:22px auto 26px;max-width:1500px;padding:22px;background:linear-gradient(145deg,#15120b,#0b0b0b 62%);border:1px solid #55421d;border-radius:20px;box-shadow:0 18px 45px #0005}
+.dv-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dv-overview-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#d6b75f}
+.dv-overview-head h2{font-size:clamp(23px,3vw,32px);margin:7px 0;color:#f3d36b}
+.dv-overview-head p{margin:0;color:#b9b09a;font-size:13px}
+.dv-refresh{border:1px solid #85692d;background:#e4bd58;color:#171208;border-radius:10px;padding:11px 15px;font-weight:850;cursor:pointer}
+.dv-overview-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 16px}
+.dv-overview-filters label{display:grid;gap:6px;color:#cfc4a9;font-size:12px;font-weight:750}
+.dv-overview-filters select{width:100%;min-height:44px;border:1px solid #574725;border-radius:10px;background:#090909;color:#f7f0df;padding:9px 11px;font:inherit}
+.dv-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dv-metric{min-width:0;padding:17px;border:1px solid #3c3322;border-radius:14px;background:linear-gradient(145deg,#17140e,#101010)}
+.dv-metric span{display:block;color:#bdb39a;font-size:12px;font-weight:700}
+.dv-metric strong{display:block;margin:9px 0 4px;color:#f4d477;font-size:clamp(19px,2.4vw,27px);overflow-wrap:anywhere}
+.dv-metric small{color:#8e8778;font-size:10px;line-height:1.4}
+.dv-metric-feature{background:linear-gradient(135deg,#35270d,#17130a 70%);border-color:#80652b}
+.dv-metric-feature strong{font-size:clamp(25px,3.2vw,36px)}
+.dv-overview-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}
+.dv-overview-subhead h3{margin:0;color:#f1d278;font-size:16px}
+.dv-overview-subhead span{font-size:11px;color:#8e8778}
+.dv-metric-grid-small{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dv-metric-grid-small .dv-metric{padding:13px 15px}
+.dv-metric-grid-small .dv-metric strong{font-size:22px}
+.dv-overview-note{margin-top:15px;padding:11px 13px;border-left:3px solid #b99039;background:#ffffff08;color:#a99f89;font-size:11px;line-height:1.5;border-radius:7px}
+.admin-menu{background:#11100c!important;border-color:#685326!important;min-width:270px!important}
+.admin-menu .menu-label{color:#d7b65a!important}
+.admin-menu a{color:#eee7d5!important}
+.admin-menu a:hover{background:#2a2110!important;color:#f5d978!important}
+@media(max-width:760px){.dv-main-overview{padding:16px;margin:14px 10px 22px}.dv-overview-filters{grid-template-columns:1fr}.dv-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-metric-grid-small{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-overview-subhead{align-items:flex-start;flex-direction:column}.dv-overview-head{align-items:stretch}.dv-refresh{width:100%}}
+</style>
 </head><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -733,29 +764,42 @@ summary{
     >🔄</button>
     <button type="button" id="adminMenuButton" class="admin-menu-button" aria-label="Open admin pages menu" aria-expanded="false">☰</button>
     <nav id="adminMenu" class="admin-menu" aria-label="Admin pages">
-      <div class="menu-label">ADMIN PAGES</div>
+      <div class="menu-label">DASHBOARD &amp; REPORTS</div>
       <a href="admin.html">Main Admin Dashboard</a>
+      <a href="#storeOverview">Business Overview</a>
+      <a href="#productSection">Products &amp; Product Inventory</a>
+      <a href="#ordersSection">Pending Orders</a>
+      <a href="#usersSection">Customers &amp; Users</a>
       <a href="admin-orders.html">All Orders &amp; Customer Reports</a>
-      <a href="admin-gifts.html">Gift Pricing Management</a>
-      <a href="banner-admin.html">Banner Management</a>
-      <a href="delete-users.html">Delete Users</a>
-      <a href="view-user.html">View Users</a>
-      <a href="override-price.html">Virtual Numbers Markup</a>
-<a href="smsbower-admin.html">SMSBower Server Management</a>
-      <a href="sociallogs-admin.html">Service Category Markup & Prices</a>
-      <a href="provider-services-admin.html">Flight, Tracking & New Services Pricing</a>
-      <a href="sociallogs-admin.html">LogsPlug Provider & Orders</a>
+      <div class="menu-label">PRODUCTS &amp; SERVICE MANAGEMENT</div>
       <a href="sociallogs.html">Services Marketplace</a>
+      <a href="sociallogs-admin.html">Service Category Markup &amp; Prices</a>
+      <a href="provider-services-admin.html">Flight, Tracking &amp; New Services Pricing</a>
+      <a href="override-price.html">Virtual Numbers Markup</a>
+      <a href="smsbower-admin.html">SMSBower Server Management</a>
       <a href="boosting-admin.html">Boosting Markup</a>
-      <a href="gmail-admin.html">Gmail Admin</a>
-      <a href="admin-refer.html">Referral Management</a>
-      <a href="admin_wallet.html">Wallet Management</a>
-      <a href="admin-notification.html">Notifications</a>
-      <a href="email-centre.html">Email Centre</a>
-        <a href="admin-live-chat.html">Live Chat Inbox</a>
-      <a href="admin_wallet.html">Add / Deduct Balance</a>
+      <a href="admin-gifts.html">Gift Pricing Management</a>
+      <a href="gmail-admin.html">Gmail &amp; Account Logs Admin</a>
+      <a href="admin-flight-ticket-generator.html">Flight Ticket Generator Admin</a>
+      <div class="menu-label">CUSTOMER &amp; ORDER OPERATIONS</div>
+      <a href="view-user.html">View Customers</a>
+      <a href="delete-users.html">Delete Users</a>
+      <a href="admin_wallet.html">Wallet Management &amp; Add / Deduct Balance</a>
       <a href="transactions.html">Transactions</a>
-      <a href="wallet.html">Customer Wallet</a>
+      <a href="admin-refer.html">Referral Management</a>
+      <a href="admin-live-chat.html">Live Chat Inbox</a>
+      <a href="admin-notification.html">Customer Notifications</a>
+      <a href="email-centre.html">Email Centre</a>
+      <div class="menu-label">SITE &amp; PLATFORM SETTINGS</div>
+      <a href="banner-admin.html">Banner Management</a>
+      <a href="admin-site-announcement.html">Scrolling Site Announcement</a>
+      <a href="thegiftunc-token-admin.html">TheGiftUNC Provider Token</a>
+      <a href="tracking-number.html">Tracking Number Services</a>
+      <a href="boosting.html">Boosting Services</a>
+      <a href="working-profile.html">Working Profiles</a>
+      <a href="flight-ticket.html">Flight Tickets</a>
+      <a href="gift.html">Gifts</a>
+      <a href="ai-studio.html">AI Studio</a>
       <a href="dashboard.html">Customer Dashboard</a>
       <a href="login.html">Sign out / Login</a>
     </nav>
@@ -764,6 +808,34 @@ summary{
 </header>
 
 <main>
+<section class="dv-main-overview" id="businessOverview">
+  <div class="dv-overview-head">
+    <div><div class="dv-overview-kicker">DELIGHT VENDOR LOGS · BUSINESS CONTROL</div><h2>Main Admin Overview</h2><p>Monitor sales, customers, services and product inventory from one place.</p></div>
+    <button type="button" class="dv-refresh" onclick="refreshEverything()">↻ Refresh overview</button>
+  </div>
+  <div class="dv-overview-filters">
+    <label>Period<select id="dvOverviewPeriod" onchange="renderBusinessOverview()"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select></label>
+    <label>Status<select id="dvOverviewStatus" onchange="renderBusinessOverview()"><option value="all">All statuses</option><option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label>
+    <label>Service<select id="dvOverviewService" onchange="renderBusinessOverview()"><option value="all">All services</option><option value="numbers">Virtual Numbers</option><option value="flight">Flight Tickets</option><option value="working-picture">Working Pictures</option><option value="gifts">Gifts</option><option value="tracking">Tracking Numbers</option><option value="ai">AI Studio</option><option value="account-logs">Account Logs</option><option value="boosting">Boosting</option><option value="working-tools">Working Tools</option><option value="other">Other Services</option></select></label>
+  </div>
+  <div class="dv-metric-grid">
+    <article class="dv-metric dv-metric-feature"><span>Total sales</span><strong id="dvSalesValue">₦0</strong><small id="dvSalesCaption">Recorded completed sales · selected period</small></article>
+    <article class="dv-metric"><span>Completed orders</span><strong id="dvCompletedOrders">0</strong><small>Within selected filters</small></article>
+    <article class="dv-metric"><span>Average order value</span><strong id="dvAverageOrder">₦0</strong><small>Sales ÷ completed orders</small></article>
+    <article class="dv-metric"><span>Total deposits</span><strong id="dvDepositValue">₦0</strong><small>Recorded successful deposits · all time</small></article>
+  </div>
+  <div class="dv-overview-subhead"><h3>Business at a glance</h3><span>Live counts from existing records</span></div>
+  <div class="dv-metric-grid dv-metric-grid-small">
+    <article class="dv-metric"><span>Total users</span><strong id="dvTotalUsers">—</strong></article>
+    <article class="dv-metric"><span>Active products / services</span><strong id="dvTotalProducts">—</strong></article>
+    <article class="dv-metric"><span>Available inventory</span><strong id="dvAvailableInventory">—</strong></article>
+    <article class="dv-metric"><span>Pending orders</span><strong id="dvPendingOrders">—</strong></article>
+    <article class="dv-metric"><span>All-time completed orders</span><strong id="dvAllCompleted">—</strong></article>
+    <article class="dv-metric"><span>Never-sell-out services</span><strong id="dvNeverSellOut">—</strong></article>
+  </div>
+  <div class="dv-overview-note" id="dvOverviewNote">Sales totals use recorded completed purchase transactions. Inventory and product management remain available below.</div>
+</section>
+
 
 <!-- =========================
      NEW ADMIN LANDING DASHBOARD
@@ -1572,6 +1644,7 @@ let inventory = [];
 let orders = [];
 let users = [];
 let categories = [];
+let dashboardTransactions = [];
 let selectedProductIds = new Set();
 let bulkPricePreviewRows = [];
 
@@ -5076,6 +5149,81 @@ async function updateStats(){
 }
 
 /* =========================
+   MAIN BUSINESS OVERVIEW
+========================= */
+function moneyNaira(value){
+  return "₦"+Number(value||0).toLocaleString("en-NG",{maximumFractionDigits:2});
+}
+function serviceMatchesOverview(row,service){
+  if(service==="all") return true;
+  const s=((row.description||"")+" "+(row.product_name||"")+" "+(row.service_name||"")+" "+(row.type||"")).toLowerCase();
+  const terms={
+    numbers:["number","otp","virtual"],
+    flight:["flight","ticket"],
+    "working-picture":["working picture","picture","photo"],
+    gifts:["gift"],
+    tracking:["tracking"],
+    ai:["ai studio","ai image","ai video","artificial intelligence"],
+    "account-logs":["account log","gmail","social log","account"],
+    boosting:["boost"],
+    "working-tools":["working tool","tool","profile","link"],
+    other:[]
+  };
+  if(service==="other") return !Object.keys(terms).filter(k=>k!=="other").some(k=>terms[k].some(t=>s.includes(t)));
+  return (terms[service]||[]).some(t=>s.includes(t));
+}
+function renderBusinessOverview(){
+  const period=document.getElementById("dvOverviewPeriod")?.value||"today";
+  const status=document.getElementById("dvOverviewStatus")?.value||"all";
+  const service=document.getElementById("dvOverviewService")?.value||"all";
+  const now=new Date();
+  let start=null;
+  if(period==="today") start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  else if(period!=="all"){start=new Date();start.setDate(start.getDate()-Number(period));}
+  const rows=dashboardTransactions.filter(row=>{
+    const type=String(row.type||"").toLowerCase();
+    const rowStatus=String(row.status||"").toLowerCase();
+    const isSale=["purchase","order","service_purchase","virtual_number"].some(t=>type.includes(t));
+    if(!isSale) return false;
+    if(status!=="all"&&rowStatus!==status) return false;
+    if(start&&(!row.created_at||new Date(row.created_at)<start)) return false;
+    return serviceMatchesOverview(row,service);
+  });
+  const completed=rows.filter(r=>String(r.status||"").toLowerCase()==="completed");
+  const sales=completed.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  const el=id=>document.getElementById(id);
+  if(el("dvSalesValue"))el("dvSalesValue").textContent=moneyNaira(sales);
+  if(el("dvCompletedOrders"))el("dvCompletedOrders").textContent=completed.length.toLocaleString();
+  if(el("dvAverageOrder"))el("dvAverageOrder").textContent=moneyNaira(completed.length?sales/completed.length:0);
+  if(el("dvSalesCaption"))el("dvSalesCaption").textContent=period==="all"?"Recorded completed sales · all time":"Recorded completed sales · selected period";
+  const deposits=dashboardTransactions.filter(r=>{
+    const type=String(r.type||"").toLowerCase(),st=String(r.status||"").toLowerCase();
+    return ["deposit","topup","top_up","wallet_funding","funding"].some(t=>type.includes(t))&&["completed","success","successful","approved"].includes(st);
+  }).reduce((sum,r)=>sum+Number(r.amount||0),0);
+  if(el("dvDepositValue"))el("dvDepositValue").textContent=moneyNaira(deposits);
+  const set=(id,v)=>{if(el(id))el(id).textContent=Number(v||0).toLocaleString();};
+  set("dvTotalUsers",users.length);
+  set("dvTotalProducts",products.filter(p=>p.is_active!==false).length);
+  set("dvAvailableInventory",inventory.filter(i=>String(i.status||"").toLowerCase()==="available").length);
+  set("dvPendingOrders",orders.length);
+  set("dvAllCompleted",dashboardTransactions.filter(r=>String(r.status||"").toLowerCase()==="completed"&&["purchase","order","service_purchase","virtual_number"].some(t=>String(r.type||"").toLowerCase().includes(t))).length);
+  set("dvNeverSellOut",products.filter(p=>p.is_active!==false&&p.track_stock===false).length);
+}
+async function loadBusinessOverview(){
+  try{
+    const {data,error}=await supabaseClient.from("transactions").select("id,type,amount,status,description,created_at").order("created_at",{ascending:false}).limit(1000);
+    if(error)throw error;
+    dashboardTransactions=data||[];
+    renderBusinessOverview();
+  }catch(error){
+    console.warn("Business overview transactions unavailable:",error);
+    const note=document.getElementById("dvOverviewNote");
+    if(note)note.textContent="Some sales/deposit totals could not be loaded from transaction records. Other dashboard counts remain available.";
+    renderBusinessOverview();
+  }
+}
+
+/* =========================
    WATERMARK
 ========================= */
 
@@ -5287,7 +5435,8 @@ async function refreshEverything(){
             loadOrders(),
             loadUsers(),
             loadWatermark(),
-            updateStats()
+            updateStats(),
+            loadBusinessOverview()
         ]);
 
         if(message){
@@ -5344,7 +5493,8 @@ async function startAdmin(){
             loadOrders(),
             loadUsers(),
             loadWatermark(),
-            updateStats()
+            updateStats(),
+            loadBusinessOverview()
         ]);
 
         const message =
