@@ -43,7 +43,7 @@ label{color:#d8cda9!important}
 
 </style>
 <style id="dv-admin-overview-style">
-.admin-welcome,.admin-tools{display:none!important}
+.admin-welcome,.admin-tools,.cms-nav{display:none!important}
 .dv-main-overview{margin:22px auto 26px;max-width:1500px;padding:22px;background:linear-gradient(145deg,#15120b,#0b0b0b 62%);border:1px solid #55421d;border-radius:20px;box-shadow:0 18px 45px #0005}
 .dv-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .dv-overview-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#d6b75f}
@@ -72,6 +72,17 @@ label{color:#d8cda9!important}
 .admin-menu a{color:#eee7d5!important}
 .admin-menu a:hover{background:#2a2110!important;color:#f5d978!important}
 @media(max-width:760px){.dv-main-overview{padding:16px;margin:14px 10px 22px}.dv-overview-filters{grid-template-columns:1fr}.dv-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-metric-grid-small{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-overview-subhead{align-items:flex-start;flex-direction:column}.dv-overview-head{align-items:stretch}.dv-refresh{width:100%}}
+</style>
+<style id="dv-gusto-dashboard-layout">
+.dv-sales-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
+.dv-sales-filters .form-group{margin:0}
+.dv-sales-filters label{display:block;margin-bottom:6px;font-size:12px;font-weight:700}
+.dv-sales-filters select,.dv-sales-filters input{width:100%;min-height:42px}
+.dv-sales-cards{margin-top:14px}
+.dv-section-label{color:#c69a3c;font-size:14px;font-weight:800;letter-spacing:.06em;margin:18px 0 10px}
+.dv-customer-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.dv-core-cards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+@media(max-width:650px){.dv-sales-cards,.dv-customer-cards,.dv-core-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><!DOCTYPE html>
 <html lang="en">
@@ -808,32 +819,55 @@ summary{
 </header>
 
 <main>
-<section class="dv-main-overview" id="businessOverview">
-  <div class="dv-overview-head">
-    <div><div class="dv-overview-kicker">DELIGHT VENDOR LOGS · BUSINESS CONTROL</div><h2>Main Admin Overview</h2><p>Monitor sales, customers, services and product inventory from one place.</p></div>
-    <button type="button" class="dv-refresh" onclick="refreshEverything()">↻ Refresh overview</button>
+<!-- GUSTODIGITS-STYLE MAIN DASHBOARD -->
+<section class="panel" id="salesOverviewPanel" style="margin:0 0 16px">
+  <div class="panel-header" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div><div class="panel-title">Total sales</div><div class="muted" style="font-size:12px;margin-top:4px">Filter sales by date, status and service.</div></div>
+    <button type="button" onclick="loadBusinessOverview()">Refresh</button>
   </div>
-  <div class="dv-overview-filters">
-    <label>Period<select id="dvOverviewPeriod" onchange="renderBusinessOverview()"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select></label>
-    <label>Status<select id="dvOverviewStatus" onchange="renderBusinessOverview()"><option value="all">All statuses</option><option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label>
-    <label>Service<select id="dvOverviewService" onchange="renderBusinessOverview()"><option value="all">All services</option><option value="numbers">Virtual Numbers</option><option value="flight">Flight Tickets</option><option value="working-picture">Working Pictures</option><option value="gifts">Gifts</option><option value="tracking">Tracking Numbers</option><option value="ai">AI Studio</option><option value="account-logs">Account Logs</option><option value="boosting">Boosting</option><option value="working-tools">Working Tools</option><option value="html">HTML Services</option><option value="other">Other Services</option></select></label>
+  <div class="panel-body">
+    <div class="dv-sales-filters">
+      <div class="form-group"><label for="dvOverviewPeriod">Period</label><select id="dvOverviewPeriod" onchange="handleBusinessPeriodChange()"><option value="today" selected>Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="year">This year</option><option value="custom">Custom dates</option></select></div>
+      <div class="form-group hidden" id="dvStartWrap"><label for="dvStartDate">From</label><input id="dvStartDate" type="date" onchange="renderBusinessOverview()"></div>
+      <div class="form-group hidden" id="dvEndWrap"><label for="dvEndDate">To</label><input id="dvEndDate" type="date" onchange="renderBusinessOverview()"></div>
+      <div class="form-group"><label for="dvOverviewStatus">Status</label><select id="dvOverviewStatus" onchange="renderBusinessOverview()"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="pending">Pending</option><option value="all">All statuses</option></select></div>
+      <div class="form-group"><label for="dvOverviewService">Service</label><select id="dvOverviewService" onchange="renderBusinessOverview()"><option value="all" selected>All services</option></select></div>
+    </div>
+    <div class="stats dv-sales-cards">
+      <div class="stat-card"><div class="stat-label">Sales value</div><div class="stat-value" id="dvSalesValue">₦0</div></div>
+      <div class="stat-card"><div class="stat-label" id="dvSalesCountLabel">Completed orders</div><div class="stat-value" id="dvCompletedOrders">0</div></div>
+      <div class="stat-card"><div class="stat-label">Average order value</div><div class="stat-value" id="dvAverageOrder">₦0</div></div>
+      <div class="stat-card"><div class="stat-label">Total profit</div><div class="stat-value" id="dvTotalProfit">—</div></div>
+    </div>
+    <div id="dvOverviewNote" class="muted" style="font-size:12px;margin-top:10px">Loading today's completed sales…</div>
   </div>
-  <div class="dv-metric-grid">
-    <article class="dv-metric dv-metric-feature"><span>Total sales</span><strong id="dvSalesValue">₦0</strong><small id="dvSalesCaption">Recorded completed sales · selected period</small></article>
-    <article class="dv-metric"><span>Completed orders</span><strong id="dvCompletedOrders">0</strong><small>Within selected filters</small></article>
-    <article class="dv-metric"><span>Average order value</span><strong id="dvAverageOrder">₦0</strong><small>Sales ÷ completed orders</small></article>
-    <article class="dv-metric"><span>Total deposits</span><strong id="dvDepositValue">₦0</strong><small>Recorded successful deposits · all time</small></article>
-  </div>
-  <div class="dv-overview-subhead"><h3>Business at a glance</h3><span>Live counts from existing records</span></div>
-  <div class="dv-metric-grid dv-metric-grid-small">
-    <article class="dv-metric"><span>Total users</span><strong id="dvTotalUsers">—</strong></article>
-    <article class="dv-metric"><span>Active products / services</span><strong id="dvTotalProducts">—</strong></article>
-    <article class="dv-metric"><span>Available inventory</span><strong id="dvAvailableInventory">—</strong></article>
-    <article class="dv-metric"><span>Pending orders</span><strong id="dvPendingOrders">—</strong></article>
-    <article class="dv-metric"><span>All-time completed orders</span><strong id="dvAllCompleted">—</strong></article>
-    <article class="dv-metric"><span>Never-sell-out services</span><strong id="dvNeverSellOut">—</strong></article>
-  </div>
-  <div class="dv-overview-note" id="dvOverviewNote">Sales and deposit figures are calculated from the latest 1,000 transaction records; the remaining counts use exact database counts. Inventory and product management remain available below.</div>
+</section>
+<section class="panel" style="margin:0 0 16px">
+  <div class="panel-header"><div class="panel-title">All-time activity</div></div>
+  <div class="panel-body"><div class="stats">
+    <div class="stat-card"><div class="stat-label">Total deposits</div><div class="stat-value" id="dvDepositValue">—</div><small id="dvDepositCount">— successful deposits</small></div>
+    <div class="stat-card"><div class="stat-label">All-time service sales</div><div class="stat-value" id="dvAllTimeSales">—</div><small id="dvAllTimeSalesCount">— completed orders</small></div>
+    <div class="stat-card"><div class="stat-label">Available product inventory</div><div class="stat-value" id="dvAvailableInventory">0</div><small>Products ready for delivery</small></div>
+    <div class="stat-card"><div class="stat-label">Active products / services</div><div class="stat-value" id="dvTotalProducts">0</div><small>Currently enabled</small></div>
+  </div></div>
+</section>
+<div class="dv-section-label">CUSTOMERS</div>
+<section class="stats dv-customer-cards" style="margin:0 0 16px">
+  <div class="stat-card"><div class="stat-label">Total customers</div><div class="stat-value" id="dvTotalCustomers">—</div></div>
+  <div class="stat-card"><div class="stat-label">Verified users</div><div class="stat-value" id="dvVerifiedUsers">—</div></div>
+  <div class="stat-card"><div class="stat-label">Unverified users</div><div class="stat-value" id="dvUnverifiedUsers">—</div></div>
+  <div class="stat-card"><div class="stat-label">Customers with deposits</div><div class="stat-value" id="dvCustomersWithDeposits">—</div></div>
+  <div class="stat-card"><div class="stat-label">Customers without deposits</div><div class="stat-value" id="dvCustomersWithoutDeposits">—</div></div>
+</section>
+<section class="stats dv-core-cards" style="margin:0 0 18px">
+  <div class="stat-card"><div class="stat-label">Total wallet balance</div><div class="stat-value" id="dvTotalWalletBalance">—</div></div>
+  <div class="stat-card"><div class="stat-label">Total orders</div><div class="stat-value" id="dvTotalOrders">0</div></div>
+  <div class="stat-card"><div class="stat-label">Total transactions</div><div class="stat-value" id="dvTotalTransactions">0</div></div>
+  <div class="stat-card"><div class="stat-label">Pending orders</div><div class="stat-value" id="dvPendingOrders">0</div></div>
+</section>
+<section class="panel" style="margin:0 0 18px">
+  <div class="panel-header"><div class="panel-title">Admin Overview</div></div>
+  <div class="panel-body"><p class="muted" style="line-height:1.7;font-size:12px;margin:0">Use the hamburger menu to manage Delight Vendor Logs customers, product inventory, service categories, orders, wallet transactions, providers, pricing and website settings.</p></div>
 </section>
 
 
@@ -1171,23 +1205,7 @@ summary{
 
 </div>
 
-<!-- =========================
-     STORE OVERVIEW
-========================= -->
-
-<div
-    class="card"
-    id="storeOverview"
->
-
-    <h2>📊 Store Overview</h2>
-
-    <div class="stats">
-
-        <div class="stat">
-            Products
-            <strong id="statProducts">0</strong>
-        </div>
+<!-- Store overview metrics are now integrated into the main dashboard above. -->
 
         <div class="stat">
             Available Inventory
@@ -5150,78 +5168,126 @@ async function updateStats(){
 
 /* =========================
    MAIN BUSINESS OVERVIEW
+   GustoDigits layout adapted to Delight Vendor Logs data
 ========================= */
-function moneyNaira(value){
-  return "₦"+Number(value||0).toLocaleString("en-NG",{maximumFractionDigits:2});
+let dvTransactions=[];
+let dvVirtualOrders=[];
+let dvOverviewRequest=0;
+function dvMoney(v){return "₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});}
+function dvStatus(v){return String(v||"").trim().toLowerCase();}
+function dvIsVerified(user){
+  const value=user?.email_confirmed_at||user?.email_verified_at||user?.verified_at||user?.is_verified||user?.email_verified||user?.verified;
+  if(value===true)return true;
+  if(value===false)return false;
+  if(typeof value==="string"&&value.trim())return true;
+  return null;
 }
-function serviceMatchesOverview(row,service){
-  if(service==="all") return true;
-  const s=((row.description||"")+" "+(row.product_name||"")+" "+(row.service_name||"")+" "+(row.type||"")).toLowerCase();
-  const terms={
-    numbers:["number","otp","virtual"],
-    flight:["flight","ticket"],
-    "working-picture":["working picture","picture","photo"],
-    gifts:["gift"],
-    tracking:["tracking"],
-    ai:["ai studio","ai image","ai video","artificial intelligence"],
-    "account-logs":["account log","gmail","social log","account"],
-    boosting:["boost"],
-    "working-tools":["working tool","tool","profile","link"],
-    html:["html","website","web page","landing page"],
-    other:[]
-  };
-  if(service==="other") return !Object.keys(terms).filter(k=>k!=="other").some(k=>terms[k].some(t=>s.includes(t)));
-  return (terms[service]||[]).some(t=>s.includes(t));
+function handleBusinessPeriodChange(){
+  const custom=document.getElementById("dvOverviewPeriod")?.value==="custom";
+  document.getElementById("dvStartWrap")?.classList.toggle("hidden",!custom);
+  document.getElementById("dvEndWrap")?.classList.toggle("hidden",!custom);
+  renderBusinessOverview();
+}
+function dvDateRange(){
+  const mode=document.getElementById("dvOverviewPeriod")?.value||"today";
+  const now=new Date();let start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(now);
+  if(mode==="week")start.setDate(start.getDate()-6);
+  else if(mode==="month")start.setDate(start.getDate()-29);
+  else if(mode==="year")start=new Date(now.getFullYear(),0,1);
+  else if(mode==="custom"){
+    const a=document.getElementById("dvStartDate")?.value,b=document.getElementById("dvEndDate")?.value;
+    if(!a||!b)return null;
+    start=new Date(a+"T00:00:00");end=new Date(b+"T23:59:59.999");
+    if(start>end)return null;
+  }
+  if(mode!=="custom")end=new Date(now);
+  return {start,end,mode};
+}
+function dvServiceText(row){
+  return [row.description,row.product_name,row.service_name,row.service,row.category,row.type].filter(Boolean).join(" ").toLowerCase();
 }
 function renderBusinessOverview(){
-  const period=document.getElementById("dvOverviewPeriod")?.value||"today";
-  const status=document.getElementById("dvOverviewStatus")?.value||"all";
+  const range=dvDateRange();if(!range)return;
+  const status=document.getElementById("dvOverviewStatus")?.value||"completed";
   const service=document.getElementById("dvOverviewService")?.value||"all";
-  const now=new Date();
-  let start=null;
-  if(period==="today") start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  else if(period!=="all"){start=new Date();start.setDate(start.getDate()-Number(period));}
-  const rows=dashboardTransactions.filter(row=>{
-    const type=String(row.type||"").toLowerCase();
-    const rowStatus=String(row.status||"").toLowerCase();
-    const isSale=["purchase","order","service_purchase","virtual_number"].some(t=>type.includes(t));
-    if(!isSale) return false;
-    if(status!=="all"&&rowStatus!==status) return false;
-    if(start&&(!row.created_at||new Date(row.created_at)<start)) return false;
-    return serviceMatchesOverview(row,service);
+  const selectedService=service==="all"?"":service.toLowerCase();
+  const rows=dvTransactions.filter(r=>{
+    const dt=new Date(r.created_at||0);
+    if(!r.created_at||dt<range.start||dt>range.end)return false;
+    if(status!=="all"&&dvStatus(r.status)!==status)return false;
+    if(!["purchase","order","service_purchase","virtual_number","service"].some(t=>dvStatus(r.type).includes(t)))return false;
+    if(selectedService&&!dvServiceText(r).includes(selectedService))return false;
+    return true;
   });
-  const completed=rows.filter(r=>String(r.status||"").toLowerCase()==="completed");
-  const sales=completed.reduce((sum,r)=>sum+Number(r.amount||0),0);
-  const el=id=>document.getElementById(id);
-  if(el("dvSalesValue"))el("dvSalesValue").textContent=moneyNaira(sales);
-  if(el("dvCompletedOrders"))el("dvCompletedOrders").textContent=completed.length.toLocaleString();
-  if(el("dvAverageOrder"))el("dvAverageOrder").textContent=moneyNaira(completed.length?sales/completed.length:0);
-  if(el("dvSalesCaption"))el("dvSalesCaption").textContent=period==="all"?"Recorded completed sales · all time":"Recorded completed sales · selected period";
-  const deposits=dashboardTransactions.filter(r=>{
-    const type=String(r.type||"").toLowerCase(),st=String(r.status||"").toLowerCase();
-    return ["deposit","topup","top_up","wallet_funding","funding"].some(t=>type.includes(t))&&["completed","success","successful","approved"].includes(st);
-  }).reduce((sum,r)=>sum+Number(r.amount||0),0);
-  if(el("dvDepositValue"))el("dvDepositValue").textContent=moneyNaira(deposits);
-  const set=(id,v)=>{if(el(id))el(id).textContent=Number(v||0).toLocaleString();};
-  const statValue=id=>Number(document.getElementById(id)?.textContent||0);
-  set("dvTotalUsers",statValue("statUsers"));
-  set("dvTotalProducts",statValue("statProducts"));
-  set("dvAvailableInventory",statValue("statInventory"));
-  set("dvPendingOrders",statValue("statPending"));
-  set("dvAllCompleted",statValue("statCompleted"));
-  set("dvNeverSellOut",statValue("statNeverSell"));
+  const completed=rows.filter(r=>dvStatus(r.status)==="completed");
+  const total=completed.reduce((n,r)=>n+Number(r.amount||0),0);
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set("dvSalesValue",dvMoney(total));
+  set("dvCompletedOrders",rows.length.toLocaleString("en-NG"));
+  set("dvSalesCountLabel",({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders",pending:"Pending orders",all:"Orders"})[status]||"Orders");
+  set("dvAverageOrder",dvMoney(completed.length?total/completed.length:0));
+  set("dvTotalProfit","Unavailable");
+  const note=document.getElementById("dvOverviewNote");
+  if(note)note.textContent="Sales are calculated from recorded service-purchase transactions in the selected period. Profit is unavailable until reliable provider-cost data is available for all included services.";
 }
 async function loadBusinessOverview(){
+  const note=document.getElementById("dvOverviewNote");
+  if(note)note.textContent="Loading sales and customer metrics…";
   try{
-    const {data,error}=await supabaseClient.from("transactions").select("id,type,amount,status,description,created_at").order("created_at",{ascending:false}).limit(1000);
-    if(error)throw error;
-    dashboardTransactions=data||[];
+    const [txResult,virtualResult]=await Promise.all([
+      supabaseClient.from("transactions").select("id,user_id,type,amount,status,description,created_at").order("created_at",{ascending:false}).limit(1000),
+      supabaseClient.rpc("admin_list_virtual_number_orders")
+    ]);
+    if(txResult.error)throw txResult.error;
+    dvTransactions=txResult.data||[];
+    dvVirtualOrders=virtualResult.error?[]:(virtualResult.data||[]);
+    const select=document.getElementById("dvOverviewService");
+    if(select){
+      const previous=select.value||"all";
+      const options=[...new Set((categories||[]).map(x=>String(x.name||"").trim()).filter(Boolean))];
+      select.innerHTML='<option value="all">All services</option>'+options.map(x=>'<option value="'+escapeHTML(x).replace(/"/g,"&quot;")+'">'+escapeHTML(x)+'</option>').join("");
+      select.value=options.includes(previous)?previous:"all";
+    }
     renderBusinessOverview();
+    const deposits=dvTransactions.filter(r=>/deposit|top.?up|fund|credit/i.test(String(r.type||"")+" "+String(r.description||""))&&["completed","success","successful","posted","approved"].includes(dvStatus(r.status)));
+    const depositTotal=deposits.reduce((n,r)=>n+Number(r.amount||0),0);
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+    set("dvDepositValue",dvMoney(depositTotal));
+    set("dvDepositCount",deposits.length.toLocaleString("en-NG")+" successful deposits");
+    const completedPurchases=dvTransactions.filter(r=>/purchase|order|service/i.test(String(r.type||""))&&dvStatus(r.status)==="completed");
+    set("dvAllTimeSales",dvMoney(completedPurchases.reduce((n,r)=>n+Number(r.amount||0),0)));
+    set("dvAllTimeSalesCount",completedPurchases.length.toLocaleString("en-NG")+" completed transactions");
+    const verified=users.map(dvIsVerified).filter(v=>v!==null);
+    set("dvTotalCustomers",users.length.toLocaleString("en-NG"));
+    if(verified.length===users.length){
+      const v=verified.filter(Boolean).length;
+      set("dvVerifiedUsers",v.toLocaleString("en-NG"));
+      set("dvUnverifiedUsers",(users.length-v).toLocaleString("en-NG"));
+    }else{
+      set("dvVerifiedUsers","—");
+      set("dvUnverifiedUsers","—");
+    }
+    const depositedIds=new Set(deposits.map(r=>String(r.user_id||"")).filter(Boolean));
+    const withDeposits=users.filter(u=>depositedIds.has(String(u.id))).length;
+    set("dvCustomersWithDeposits",withDeposits.toLocaleString("en-NG"));
+    set("dvCustomersWithoutDeposits",Math.max(0,users.length-withDeposits).toLocaleString("en-NG"));
+    const productsCount=products.filter(p=>p.is_active!==false).length;
+    const inventoryCount=inventory.filter(i=>dvStatus(i.status)==="available").length;
+    set("dvTotalProducts",productsCount.toLocaleString("en-NG"));
+    set("dvAvailableInventory",inventoryCount.toLocaleString("en-NG"));
+    set("dvPendingOrders",orders.length.toLocaleString("en-NG"));
+    set("dvTotalOrders",(orders.length+completedPurchases.length).toLocaleString("en-NG"));
+    const txCount=await supabaseClient.from("transactions").select("id",{count:"exact",head:true});
+    set("dvTotalTransactions",txCount.error?"—":Number(txCount.count||0).toLocaleString("en-NG"));
+    set("dvTotalWalletBalance","—");
+    if(note){
+      note.textContent=verified.length===users.length
+        ?"Sales and deposits are based on recorded transactions. Verified users are counted from the profile verification fields."
+        :"Sales and deposits are based on recorded transactions. The current profiles response does not expose a verification field, so verified and unverified counts are shown as unavailable rather than guessed.";
+    }
   }catch(error){
-    console.warn("Business overview transactions unavailable:",error);
-    const note=document.getElementById("dvOverviewNote");
-    if(note)note.textContent="Some sales/deposit totals could not be loaded from transaction records. Other dashboard counts remain available.";
-    renderBusinessOverview();
+    console.error("Business overview load error:",error);
+    if(note)note.textContent="Some overview figures could not be loaded: "+(error.message||"Please refresh.");
   }
 }
 
