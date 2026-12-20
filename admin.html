@@ -84,6 +84,45 @@ label{color:#d8cda9!important}
 .dv-core-cards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 @media(max-width:650px){.dv-sales-cards,.dv-customer-cards,.dv-core-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style id="dv-admin-dashboard-visual-fix">
+/* Structured dashboard cards: GustoDigits layout adapted to Delight's black-and-gold brand */
+body{background:#090909!important;color:#f4f0e5!important}
+main{max-width:1480px!important;padding:22px!important}
+#salesOverviewPanel,.dv-main-overview,main>section.panel,main>section.stats,main>div.dv-section-label+section.stats{
+  border:1px solid #3b3323!important;border-radius:16px!important;background:linear-gradient(145deg,#15130f,#101010)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.28)!important;margin:0 0 16px!important;overflow:hidden
+}
+#salesOverviewPanel .panel-header,main>section.panel .panel-header{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  padding:17px 19px!important;border-bottom:1px solid #30291c!important;background:linear-gradient(90deg,#1b170e,#121212)!important
+}
+.panel-title{font-size:16px!important;font-weight:800!important;color:#f2d477!important;letter-spacing:-.2px}
+#salesOverviewPanel .panel-body,main>section.panel .panel-body{padding:18px!important}
+.dv-sales-filters{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:12px!important;align-items:end!important}
+.dv-sales-filters .form-group{min-width:0!important}
+.dv-sales-filters label{display:block!important;color:#c9bd9e!important;font-size:11px!important;font-weight:750!important;margin:0 0 6px!important}
+.dv-sales-filters select,.dv-sales-filters input{width:100%!important;min-height:43px!important;margin:0!important;border:1px solid #504329!important;border-radius:9px!important;background:#090909!important;color:#f5f0df!important;padding:10px 11px!important}
+.stats,.dv-metric-grid,.dv-customer-cards,.dv-core-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+.stat-card,.dv-metric{
+  min-width:0!important;min-height:104px!important;padding:16px!important;border:1px solid #403722!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#1b1811,#111)!important;box-shadow:0 5px 15px #0003!important;display:flex!important;flex-direction:column!important;justify-content:center!important
+}
+.stat-label,.dv-metric span{display:block!important;color:#bdb39a!important;font-size:11px!important;font-weight:750!important;line-height:1.4!important}
+.stat-value,.dv-metric strong{display:block!important;color:#f2d477!important;font-size:clamp(21px,2.5vw,29px)!important;font-weight:850!important;line-height:1.2!important;letter-spacing:-.5px!important;margin-top:9px!important;overflow-wrap:anywhere!important}
+.stat-card small,.dv-metric small{display:block!important;color:#918875!important;font-size:10px!important;line-height:1.45!important;margin-top:6px!important}
+.dv-section-label{display:flex!important;align-items:center!important;gap:10px!important;margin:22px 2px 11px!important;color:#e5c467!important;font-size:12px!important;font-weight:900!important;letter-spacing:1.5px!important}
+.dv-section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#6d5525,transparent)}
+#salesOverviewPanel .stats{margin-top:15px!important}
+#salesOverviewPanel .stat-card:first-child{background:linear-gradient(135deg,#382b10,#19150d)!important;border-color:#80652d!important}
+#salesOverviewPanel .stat-card:first-child .stat-value{font-size:clamp(25px,3vw,34px)!important}
+#dvOverviewNote,.dv-overview-note{margin-top:13px!important;padding:11px 13px!important;border-left:3px solid #c49b3c!important;border-radius:7px!important;background:#ffffff08!important;color:#aaa18a!important;font-size:11px!important;line-height:1.55!important}
+#salesOverviewPanel button,.dv-refresh{background:linear-gradient(135deg,#f0d477,#c59a3b)!important;color:#171208!important;border:1px solid #9b792e!important;border-radius:9px!important;font-weight:850!important;padding:10px 15px!important}
+main>section.panel:last-of-type .panel-body{padding:17px 19px!important}
+main>section.panel:last-of-type p{margin:0!important;color:#b6ad98!important;line-height:1.65!important}
+@media(max-width:900px){main{padding:15px!important}.stats,.dv-customer-cards,.dv-core-cards,.dv-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){main{padding:10px!important}.stats,.dv-customer-cards,.dv-core-cards,.dv-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.stat-card,.dv-metric{padding:12px!important;min-height:92px!important}.stat-value,.dv-metric strong{font-size:21px!important}.panel-body,#salesOverviewPanel .panel-body{padding:12px!important}#salesOverviewPanel .panel-header,main>section.panel .panel-header{padding:14px!important;align-items:flex-start!important;flex-wrap:wrap!important}}
+@media(max-width:360px){.stats,.dv-customer-cards,.dv-core-cards,.dv-metric-grid{grid-template-columns:1fr 1fr!important}.stat-card{padding:10px!important}}
+</style>
 </head><!DOCTYPE html>
 <html lang="en">
 <head>
