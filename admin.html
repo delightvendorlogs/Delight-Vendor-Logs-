@@ -43,7 +43,7 @@ label{color:#d8cda9!important}
 
 </style>
 <style id="dv-admin-overview-style">
-.admin-welcome,.admin-tools,.cms-nav{display:none!important}
+.admin-welcome,.admin-tools,.admin-tool-grid,.cms-nav,#adminStatus{display:none!important}
 .dv-main-overview{margin:22px auto 26px;max-width:1500px;padding:22px;background:linear-gradient(145deg,#15120b,#0b0b0b 62%);border:1px solid #55421d;border-radius:20px;box-shadow:0 18px 45px #0005}
 .dv-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .dv-overview-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#d6b75f}
@@ -777,7 +777,7 @@ summary{
     <nav id="adminMenu" class="admin-menu" aria-label="Admin pages">
       <div class="menu-label">DASHBOARD &amp; REPORTS</div>
       <a href="admin.html">Main Admin Dashboard</a>
-      <a href="#storeOverview">Business Overview</a>
+      <a href="#salesOverviewPanel">Business Overview</a>
       <a href="#productSection">Products &amp; Product Inventory</a>
       <a href="#ordersSection">Pending Orders</a>
       <a href="#usersSection">Customers &amp; Users</a>
@@ -846,7 +846,7 @@ summary{
   <div class="panel-header"><div class="panel-title">All-time activity</div></div>
   <div class="panel-body"><div class="stats">
     <div class="stat-card"><div class="stat-label">Total deposits</div><div class="stat-value" id="dvDepositValue">—</div><small id="dvDepositCount">— successful deposits</small></div>
-    <div class="stat-card"><div class="stat-label">All-time service sales</div><div class="stat-value" id="dvAllTimeSales">—</div><small id="dvAllTimeSalesCount">— completed orders</small></div>
+    <div class="stat-card"><div class="stat-label">OTP sales, all time</div><div class="stat-value" id="dvAllTimeSales">—</div><small id="dvAllTimeSalesCount">— completed orders</small></div>
     <div class="stat-card"><div class="stat-label">Available product inventory</div><div class="stat-value" id="dvAvailableInventory">0</div><small>Products ready for delivery</small></div>
     <div class="stat-card"><div class="stat-label">Active products / services</div><div class="stat-value" id="dvTotalProducts">0</div><small>Currently enabled</small></div>
   </div></div>
@@ -5220,12 +5220,12 @@ function renderBusinessOverview(){
     return true;
   });
   const completed=rows.filter(r=>dvStatus(r.status)==="completed");
-  const total=completed.reduce((n,r)=>n+Number(r.amount||0),0);
+  const total=rows.reduce((n,r)=>n+Number(r.amount||0),0);
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set("dvSalesValue",dvMoney(total));
   set("dvCompletedOrders",rows.length.toLocaleString("en-NG"));
   set("dvSalesCountLabel",({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders",pending:"Pending orders",all:"Orders"})[status]||"Orders");
-  set("dvAverageOrder",dvMoney(completed.length?total/completed.length:0));
+  set("dvAverageOrder",dvMoney(rows.length?total/rows.length:0));
   set("dvTotalProfit","Unavailable");
   const note=document.getElementById("dvOverviewNote");
   if(note)note.textContent="Sales are calculated from recorded service-purchase transactions in the selected period. Profit is unavailable until reliable provider-cost data is available for all included services.";
@@ -5244,7 +5244,7 @@ async function loadBusinessOverview(){
     const select=document.getElementById("dvOverviewService");
     if(select){
       const previous=select.value||"all";
-      const options=[...new Set((categories||[]).map(x=>String(x.name||"").trim()).filter(Boolean))];
+      const options=[...new Set([...(categories||[]).map(x=>String(x.name||"").trim()),...(products||[]).map(x=>String(x.name||"").trim())].filter(Boolean))];
       select.innerHTML='<option value="all">All services</option>'+options.map(x=>'<option value="'+escapeHTML(x).replace(/"/g,"&quot;")+'">'+escapeHTML(x)+'</option>').join("");
       select.value=options.includes(previous)?previous:"all";
     }
@@ -5276,9 +5276,7 @@ async function loadBusinessOverview(){
     set("dvTotalProducts",productsCount.toLocaleString("en-NG"));
     set("dvAvailableInventory",inventoryCount.toLocaleString("en-NG"));
     set("dvPendingOrders",orders.length.toLocaleString("en-NG"));
-    set("dvTotalOrders",(orders.length+completedPurchases.length).toLocaleString("en-NG"));
-    const txCount=await supabaseClient.from("transactions").select("id",{count:"exact",head:true});
-    set("dvTotalTransactions",txCount.error?"—":Number(txCount.count||0).toLocaleString("en-NG"));
+    const [allOrdersCount,txCount]=await Promise.all([supabaseClient.from("pending_orders").select("id",{count:"exact",head:true}),supabaseClient.from("transactions").select("id",{count:"exact",head:true})]); set("dvTotalOrders",allOrdersCount.error?"—":Number(allOrdersCount.count||0).toLocaleString("en-NG")); set("dvTotalTransactions",txCount.error?"—":Number(txCount.count||0).toLocaleString("en-NG"));
     set("dvTotalWalletBalance","—");
     if(note){
       note.textContent=verified.length===users.length
