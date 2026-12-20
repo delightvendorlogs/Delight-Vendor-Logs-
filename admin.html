@@ -816,7 +816,7 @@ summary{
   <div class="dv-overview-filters">
     <label>Period<select id="dvOverviewPeriod" onchange="renderBusinessOverview()"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select></label>
     <label>Status<select id="dvOverviewStatus" onchange="renderBusinessOverview()"><option value="all">All statuses</option><option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label>
-    <label>Service<select id="dvOverviewService" onchange="renderBusinessOverview()"><option value="all">All services</option><option value="numbers">Virtual Numbers</option><option value="flight">Flight Tickets</option><option value="working-picture">Working Pictures</option><option value="gifts">Gifts</option><option value="tracking">Tracking Numbers</option><option value="ai">AI Studio</option><option value="account-logs">Account Logs</option><option value="boosting">Boosting</option><option value="working-tools">Working Tools</option><option value="other">Other Services</option></select></label>
+    <label>Service<select id="dvOverviewService" onchange="renderBusinessOverview()"><option value="all">All services</option><option value="numbers">Virtual Numbers</option><option value="flight">Flight Tickets</option><option value="working-picture">Working Pictures</option><option value="gifts">Gifts</option><option value="tracking">Tracking Numbers</option><option value="ai">AI Studio</option><option value="account-logs">Account Logs</option><option value="boosting">Boosting</option><option value="working-tools">Working Tools</option><option value="html">HTML Services</option><option value="other">Other Services</option></select></label>
   </div>
   <div class="dv-metric-grid">
     <article class="dv-metric dv-metric-feature"><span>Total sales</span><strong id="dvSalesValue">₦0</strong><small id="dvSalesCaption">Recorded completed sales · selected period</small></article>
@@ -5167,6 +5167,7 @@ function serviceMatchesOverview(row,service){
     "account-logs":["account log","gmail","social log","account"],
     boosting:["boost"],
     "working-tools":["working tool","tool","profile","link"],
+    html:["html","website","web page","landing page"],
     other:[]
   };
   if(service==="other") return !Object.keys(terms).filter(k=>k!=="other").some(k=>terms[k].some(t=>s.includes(t)));
@@ -5439,6 +5440,8 @@ async function refreshEverything(){
             loadBusinessOverview()
         ]);
 
+        renderBusinessOverview();
+
         if(message){
 
             message.textContent =
@@ -5496,6 +5499,8 @@ async function startAdmin(){
             updateStats(),
             loadBusinessOverview()
         ]);
+
+        renderBusinessOverview();
 
         const message =
             document.getElementById(
