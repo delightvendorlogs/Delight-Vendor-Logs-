@@ -4284,28 +4284,30 @@ async function cancelPendingOrder(id){
    LOAD USERS
 ========================= */
 
+async function dvFetchAllRows(query,pageSize=500){
+  const rows=[];
+  for(let from=0;from<100000;from+=pageSize){
+    const {data,error}=await query.range(from,from+pageSize-1);
+    if(error)throw error;
+    const batch=data||[];
+    rows.push(...batch);
+    if(batch.length<pageSize)break;
+  }
+  return rows;
+}
+
 async function loadUsers(){
-
-    const container=document.getElementById("usersList");
-    if(!container) return;
-    container.innerHTML='<div class="item">Loading users and account details...</div>';
-
-    try{
-        const {data,error}=await supabaseClient
-            .from("profiles")
-            .select("*")
-            .order("created_at",{ascending:false})
-            .limit(500);
-        if(error) throw error;
-        users=data||[];
-        await loadUserDetails();
-        renderUsers();
-    }catch(error){
-        console.error("Users load error:",error);
-        users=[];
-        container.innerHTML='<div class="item error">❌ User records could not be loaded.<br><br>'+escapeHTML(error.message||"Please refresh and try again.")+'</div>';
-    }
-
+  const container=document.getElementById("usersList");
+  if(container)container.innerHTML='<div class="item">Loading all users and account details...</div>';
+  try{
+    users=await dvFetchAllRows(supabaseClient.from("profiles").select("*").order("created_at",{ascending:false}),500);
+    await loadUserDetails();
+    renderUsers();
+    await loadBusinessOverview();
+  }catch(error){
+    console.error("Users load error:",error);
+    if(container)container.innerHTML='<div class="item error">❌ User records could not be loaded.<br><br>'+escapeHTML(error.message||"Please refresh and try again.")+'</div>';
+  }
 }
 
 /* =========================
@@ -5166,15 +5168,18 @@ function renderBusinessOverview(){
 }
 async function loadBusinessOverview(){
   const note=document.getElementById("dvOverviewNote");
-  if(note)note.textContent="Loading sales and customer metrics…";
+  if(note)note.textContent="Loading all-time business, customer and OTP metrics…";
   try{
-    const [txResult,virtualResult]=await Promise.all([
-      supabaseClient.from("transactions").select("id,user_id,type,amount,status,description,created_at").order("created_at",{ascending:false}).limit(1000),
-      supabaseClient.rpc("admin_list_virtual_number_orders")
+    const [allTransactions,virtualResult,purchaseCount,pendingCount,transactionCount]=await Promise.all([
+      dvFetchAllRows(supabaseClient.from("transactions").select("id,user_id,type,amount,status,description,created_at").order("created_at",{ascending:false}),1000),
+      supabaseClient.rpc("admin_list_virtual_number_orders"),
+      supabaseClient.from("purchases").select("id",{count:"exact",head:true}),
+      supabaseClient.from("pending_orders").select("id",{count:"exact",head:true}),
+      supabaseClient.from("transactions").select("id",{count:"exact",head:true})
     ]);
-    if(txResult.error)throw txResult.error;
-    dvTransactions=txResult.data||[];
-    dvVirtualOrders=virtualResult.error?[]:(virtualResult.data||[]);
+    dvTransactions=allTransactions;
+    if(virtualResult.error)throw virtualResult.error;
+    dvVirtualOrders=virtualResult.data||[];
     const select=document.getElementById("dvOverviewService");
     if(select){
       const previous=select.value||"all";
@@ -5183,7 +5188,8 @@ async function loadBusinessOverview(){
       select.value=options.includes(previous)?previous:"all";
     }
     renderBusinessOverview();
-    const deposits=dvTransactions.filter(r=>/deposit|top.?up|fund|credit/i.test(String(r.type||"")+" "+String(r.description||""))&&["completed","success","successful","posted","approved"].includes(dvStatus(r.status)));
+    const successful=["completed","success","successful","posted","approved"];
+    const deposits=dvTransactions.filter(r=>/deposit|top.?up|fund|credit/i.test(String(r.type||"")+" "+String(r.description||""))&&successful.includes(dvStatus(r.status)));
     const depositTotal=deposits.reduce((n,r)=>n+Number(r.amount||0),0);
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
     set("dvDepositValue",dvMoney(depositTotal));
@@ -5198,25 +5204,21 @@ async function loadBusinessOverview(){
       set("dvVerifiedUsers",v.toLocaleString("en-NG"));
       set("dvUnverifiedUsers",(users.length-v).toLocaleString("en-NG"));
     }else{
-      set("dvVerifiedUsers","—");
-      set("dvUnverifiedUsers","—");
+      set("dvVerifiedUsers","—");set("dvUnverifiedUsers","—");
     }
     const depositedIds=new Set(deposits.map(r=>String(r.user_id||"")).filter(Boolean));
-    const withDeposits=users.filter(u=>depositedIds.has(String(u.id))).length;
-    set("dvCustomersWithDeposits",withDeposits.toLocaleString("en-NG"));
-    set("dvCustomersWithoutDeposits",Math.max(0,users.length-withDeposits).toLocaleString("en-NG"));
-    const productsCount=products.filter(p=>p.is_active!==false).length;
-    const inventoryCount=inventory.filter(i=>dvStatus(i.status)==="available").length;
-    set("dvTotalProducts",productsCount.toLocaleString("en-NG"));
-    set("dvAvailableInventory",inventoryCount.toLocaleString("en-NG"));
+    set("dvCustomersWithDeposits",users.filter(u=>depositedIds.has(String(u.id))).length.toLocaleString("en-NG"));
+    set("dvCustomersWithoutDeposits",Math.max(0,users.length-users.filter(u=>depositedIds.has(String(u.id))).length).toLocaleString("en-NG"));
+    set("dvTotalWalletBalance",dvMoney(users.reduce((n,u)=>n+Number(u.wallet_balance||0),0)));
+    set("dvTotalProducts",products.filter(p=>p.is_active!==false).length.toLocaleString("en-NG"));
+    set("dvAvailableInventory",inventory.filter(i=>dvStatus(i.status)==="available").length.toLocaleString("en-NG"));
     set("dvPendingOrders",orders.length.toLocaleString("en-NG"));
-    const [allOrdersCount,txCount]=await Promise.all([supabaseClient.from("pending_orders").select("id",{count:"exact",head:true}),supabaseClient.from("transactions").select("id",{count:"exact",head:true})]); set("dvTotalOrders",allOrdersCount.error?"—":Number(allOrdersCount.count||0).toLocaleString("en-NG")); set("dvTotalTransactions",txCount.error?"—":Number(txCount.count||0).toLocaleString("en-NG"));
-    set("dvTotalWalletBalance","—");
-    if(note){
-      note.textContent=verified.length===users.length
-        ?"Sales and deposits are based on recorded transactions. Verified users are counted from the profile verification fields."
-        :"Sales and deposits are based on recorded transactions. The current profiles response does not expose a verification field, so verified and unverified counts are shown as unavailable rather than guessed.";
-    }
+    const virtualCount=dvVirtualOrders.length;
+    set("dvTotalOrders",purchaseCount.error||pendingCount.error? "—":(Number(purchaseCount.count||0)+Number(pendingCount.count||0)+virtualCount).toLocaleString("en-NG"));
+    set("dvTotalTransactions",transactionCount.error?"—":Number(transactionCount.count||0).toLocaleString("en-NG"));
+    if(note)note.textContent=verified.length===users.length
+      ?"All-time deposits and OTP sales include the available recorded records. Customer verification is read from the profile verification fields."
+      :"All-time deposits and OTP sales include the available recorded records. Verification totals are unavailable because the current profile records do not expose a verification field.";
   }catch(error){
     console.error("Business overview load error:",error);
     if(note)note.textContent="Some overview figures could not be loaded: "+(error.message||"Please refresh.");
