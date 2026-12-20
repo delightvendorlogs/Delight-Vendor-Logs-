@@ -833,7 +833,7 @@ summary{
     <article class="dv-metric"><span>All-time completed orders</span><strong id="dvAllCompleted">—</strong></article>
     <article class="dv-metric"><span>Never-sell-out services</span><strong id="dvNeverSellOut">—</strong></article>
   </div>
-  <div class="dv-overview-note" id="dvOverviewNote">Sales totals use recorded completed purchase transactions. Inventory and product management remain available below.</div>
+  <div class="dv-overview-note" id="dvOverviewNote">Sales and deposit figures are calculated from the latest 1,000 transaction records; the remaining counts use exact database counts. Inventory and product management remain available below.</div>
 </section>
 
 
@@ -5203,12 +5203,13 @@ function renderBusinessOverview(){
   }).reduce((sum,r)=>sum+Number(r.amount||0),0);
   if(el("dvDepositValue"))el("dvDepositValue").textContent=moneyNaira(deposits);
   const set=(id,v)=>{if(el(id))el(id).textContent=Number(v||0).toLocaleString();};
-  set("dvTotalUsers",users.length);
-  set("dvTotalProducts",products.filter(p=>p.is_active!==false).length);
-  set("dvAvailableInventory",inventory.filter(i=>String(i.status||"").toLowerCase()==="available").length);
-  set("dvPendingOrders",orders.length);
-  set("dvAllCompleted",dashboardTransactions.filter(r=>String(r.status||"").toLowerCase()==="completed"&&["purchase","order","service_purchase","virtual_number"].some(t=>String(r.type||"").toLowerCase().includes(t))).length);
-  set("dvNeverSellOut",products.filter(p=>p.is_active!==false&&p.track_stock===false).length);
+  const statValue=id=>Number(document.getElementById(id)?.textContent||0);
+  set("dvTotalUsers",statValue("statUsers"));
+  set("dvTotalProducts",statValue("statProducts"));
+  set("dvAvailableInventory",statValue("statInventory"));
+  set("dvPendingOrders",statValue("statPending"));
+  set("dvAllCompleted",statValue("statCompleted"));
+  set("dvNeverSellOut",statValue("statNeverSell"));
 }
 async function loadBusinessOverview(){
   try{
