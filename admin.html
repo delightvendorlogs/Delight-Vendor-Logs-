@@ -1166,44 +1166,7 @@ summary{
 
 </div>
 
-<!-- =========================
-     ADMIN STATUS
-========================= -->
-
-<div
-    id="adminStatus"
-    class="card"
->
-    Checking administrator access...
-</div>
-
-<div class="card">
-
-    <div class="actions">
-
-        <button
-            type="button"
-            onclick="refreshEverything()"
-        >
-            🔄 Refresh Everything
-        </button>
-
-        <button
-            type="button"
-            class="gray"
-            onclick="location.href='dashboard.html'"
-        >
-            🏠 Customer Dashboard
-        </button>
-
-    </div>
-
-    <div
-        id="refreshMessage"
-        class="message"
-    ></div>
-
-</div>
+<!-- Admin status and refresh controls are in the header and main overview. -->
 
 <!-- Store overview metrics are now integrated into the main dashboard above. -->
 
@@ -5494,18 +5457,8 @@ async function refreshEverything(){
 
     try{
 
-        await Promise.all([
-            loadCategories(),
-            loadProducts(),
-            loadInventory(),
-            loadOrders(),
-            loadUsers(),
-            loadWatermark(),
-            updateStats(),
-            loadBusinessOverview()
-        ]);
-
-        renderBusinessOverview();
+        await Promise.all([loadCategories(),loadProducts(),loadInventory(),loadOrders(),loadUsers(),loadWatermark(),updateStats()]);
+        await loadBusinessOverview();
 
         if(message){
 
@@ -5554,18 +5507,8 @@ async function startAdmin(){
 
     try{
 
-        await Promise.all([
-            loadCategories(),
-            loadProducts(),
-            loadInventory(),
-            loadOrders(),
-            loadUsers(),
-            loadWatermark(),
-            updateStats(),
-            loadBusinessOverview()
-        ]);
-
-        renderBusinessOverview();
+        await Promise.all([loadCategories(),loadProducts(),loadInventory(),loadOrders(),loadUsers(),loadWatermark(),updateStats()]);
+        await loadBusinessOverview();
 
         const message =
             document.getElementById(
