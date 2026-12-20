@@ -5278,17 +5278,20 @@ async function loadBusinessOverview(){
   const note=document.getElementById("dvOverviewNote");
   if(note)note.textContent="Loading all-time business, customer and OTP metrics…";
   try{
-    const [allTransactions,virtualResult,purchasesResult,purchaseCount,pendingCount,transactionCount]=await Promise.all([
+    const [allTransactions,virtualResult,purchasesResult,purchaseCount,pendingCount,transactionCount,verificationResult]=await Promise.all([
       dvFetchAllRows(supabaseClient.from("transactions").select("id,user_id,type,amount,status,description,created_at").order("created_at",{ascending:false}),1000),
       supabaseClient.rpc("admin_list_virtual_number_orders"),
       dvFetchAllRows(supabaseClient.from("purchases").select("*").order("created_at",{ascending:false}),1000),
       supabaseClient.from("purchases").select("id",{count:"exact",head:true}),
       supabaseClient.from("pending_orders").select("id",{count:"exact",head:true}),
-      supabaseClient.from("transactions").select("id",{count:"exact",head:true})
+      supabaseClient.from("transactions").select("id",{count:"exact",head:true}),
+      supabaseClient.rpc("admin_get_customer_verification_counts")
     ]);
     dvTransactions=allTransactions;
     if(virtualResult.error)throw virtualResult.error;
+    if(verificationResult.error)throw verificationResult.error;
     dvVirtualOrders=virtualResult.data||[];
+    const verificationCounts=Array.isArray(verificationResult.data)?verificationResult.data[0]:verificationResult.data;
     dvPurchaseRows=purchasesResult||[];
     const select=document.getElementById("dvOverviewService");
     if(select){
@@ -5309,11 +5312,11 @@ async function loadBusinessOverview(){
     const completedOtpOrders=dvVirtualOrders.filter(r=>["received","completed","success","successful"].includes(dvStatus(r.status)));
     set("dvAllTimeSales",dvMoney(completedOtpOrders.reduce((n,r)=>n+Number(r.customer_price_ngn||r.customer_price||r.amount||0),0)));
     set("dvAllTimeSalesCount",completedOtpOrders.length.toLocaleString("en-NG")+" completed orders");
-    const verified=users.map(dvIsVerified).filter(v=>v!==null);
-    set("dvTotalCustomers",users.length.toLocaleString("en-NG"));
-    set("dvTotalUsers",users.length.toLocaleString("en-NG"));
-    const verifiedCount=verified.filter(Boolean).length;
-    const unverifiedCount=verified.filter(v=>v===false).length;
+    const profileTotal=Number(verificationCounts?.total_users??users.length);
+    const verifiedCount=Number(verificationCounts?.verified_users??0);
+    const unverifiedCount=Number(verificationCounts?.unverified_users??0);
+    set("dvTotalCustomers",profileTotal.toLocaleString("en-NG"));
+    set("dvTotalUsers",profileTotal.toLocaleString("en-NG"));
     set("dvVerifiedUsers",verifiedCount.toLocaleString("en-NG"));
     set("dvUnverifiedUsers",unverifiedCount.toLocaleString("en-NG"));
     const depositedIds=new Set(deposits.map(r=>String(r.user_id||"")).filter(Boolean));
