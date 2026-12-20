@@ -880,6 +880,7 @@ summary{
       <div class="stat-card"><div class="stat-label">Sales value</div><div class="stat-value" id="dvSalesValue">₦0</div></div>
       <div class="stat-card"><div class="stat-label" id="dvSalesCountLabel">Completed orders</div><div class="stat-value" id="dvCompletedOrders">0</div></div>
       <div class="stat-card"><div class="stat-label">Average order value</div><div class="stat-value" id="dvAverageOrder">₦0</div></div>
+  <div class="stat-card"><div class="stat-label">Total profit</div><div class="stat-value" id="dvTotalProfit">₦0</div></div>
       
     </div>
     <div id="dvOverviewNote" class="muted" style="font-size:12px;margin-top:10px">Loading today's completed sales…</div>
@@ -5157,11 +5158,35 @@ let dvOverviewRequest=0;
 function dvMoney(v){return "₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});}
 function dvStatus(v){return String(v||"").trim().toLowerCase();}
 function dvIsVerified(user){
-  const value=user?.email_confirmed_at||user?.email_verified_at||user?.verified_at||user?.is_verified||user?.email_verified||user?.verified;
-  if(value===true)return true;
-  if(value===false)return false;
-  if(typeof value==="string"&&value.trim())return true;
+  if(!user||typeof user!=="object")return null;
+  const keys=["email_confirmed_at","email_verified_at","verified_at","is_verified","email_verified","verified","is_email_verified","email_confirmed","is_email_confirmed"];
+  for(const key of keys){
+    if(!Object.prototype.hasOwnProperty.call(user,key))continue;
+    const value=user[key];
+    if(value===true||value===1||String(value).toLowerCase()==="true"||String(value)==="1")return true;
+    if(value===false||value===0||String(value).toLowerCase()==="false"||String(value)==="0")return false;
+    if(typeof value==="string"&&value.trim())return true;
+    if(value===null)continue;
+  }
   return null;
+}
+function dvCostNGN(row,product){
+  const keys=["provider_cost_ngn","actual_provider_cost_ngn","provider_actual_cost_ngn","provider_cost","actual_cost_ngn","actual_cost","cost_price_ngn","cost_price","purchase_cost_ngn","purchase_cost","wholesale_price_ngn","wholesale_price"];
+  for(const source of [row,product]){
+    if(!source)continue;
+    for(const key of keys){
+      const value=source[key];
+      if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);
+    }
+  }
+  return null;
+}
+function dvCustomerPrice(row){
+  for(const key of ["customer_price_ngn","customer_price","selling_price_ngn","amount","price","total_amount"]){
+    const value=row?.[key];
+    if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);
+  }
+  return 0;
 }
 function handleBusinessPeriodChange(){
   const custom=document.getElementById("dvOverviewPeriod")?.value==="custom";
@@ -5216,25 +5241,37 @@ function renderBusinessOverview(){
     if(selected!=="all"&&dvNormCategory(dvPurchaseCategory(r))!==dvNormCategory(selected))return false;
     return true;
   });
-  const virtualCategory=(categories||[]).find(c=>/virtual\s*number/i.test(String(c.name||"")));
+  const virtualCategory=(categories||[]).find(c=>/(virtual\s*number|all\s*countries?\s*number|all\s*country\s*number|country\s*numbers?)/i.test(String(c.name||"")));
   const virtualRows=dvVirtualOrders.filter(r=>{
     if(!dvInRange(r,range))return false;
     const st=dvStatus(r.status);
     const normalized=st==="received"?"completed":st;
     if(status!=="all"&&normalized!==status)return false;
-    if(selected!=="all"&&dvNormCategory(selected)!==dvNormCategory(virtualCategory?.name||"virtual numbers"))return false;
+    if(selected!=="all"&&!/(virtual\s*number|all\s*countries?\s*number|all\s*country\s*number|country\s*numbers?)/i.test(String(selected)) )return false;
     return true;
   });
   const rows=[...productRows,...virtualRows];
-  const total=rows.reduce((n,r)=>n+Number(r.customer_price_ngn??r.customer_price??r.amount??0),0);
+  const total=rows.reduce((n,r)=>n+dvCustomerPrice(r),0);
+  const profitRows=rows.map(r=>{
+    const isVirtual=virtualRows.includes(r);
+    const productName=String(r.product_name||r.product||r.name||"").trim().toLowerCase();
+    const product=(products||[]).find(p=>String(p.name||"").trim().toLowerCase()===productName);
+    const cost=dvCostNGN(r,product);
+    return {sale:dvCustomerPrice(r),cost};
+  });
+  const knownProfit=profitRows.filter(x=>x.cost!==null).reduce((n,x)=>n+x.sale-x.cost,0);
+  const missingCosts=profitRows.filter(x=>x.cost===null).length;
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set("dvSalesValue",dvMoney(total));
   set("dvCompletedOrders",rows.length.toLocaleString("en-NG"));
   set("dvSalesCountLabel",({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders",pending:"Pending orders",all:"Orders"})[status]||"Orders");
   set("dvAverageOrder",dvMoney(rows.length?total/rows.length:0));
+  set("dvTotalProfit",dvMoney(knownProfit));
+  const profitEl=document.getElementById("dvTotalProfit");
+  if(profitEl)profitEl.title=missingCosts?missingCosts+" order(s) have no saved NGN provider cost; displayed profit is calculated from orders with known costs.":"Customer price minus saved provider cost for each matching order.";
   if(note){
     const categoryName=selected==="all"?"all service categories":selected;
-    note.textContent=rows.length+" matching order(s) across "+categoryName+". Virtual-number orders are counted from the dedicated virtual-number order records; other categories are counted from product purchases.";
+    note.textContent=rows.length+" matching order(s) across "+categoryName+". Profit: customer selling price minus saved NGN provider/actual cost."+(missingCosts?" "+missingCosts+" order(s) are missing cost data, so profit currently excludes those orders.":"");
   }
 }
 async function loadBusinessOverview(){
@@ -5257,6 +5294,8 @@ async function loadBusinessOverview(){
     if(select){
       const previous=select.value||"all";
       const names=[...new Set((categories||[]).filter(c=>String(c.name||"").trim().toLowerCase()!=="home").map(c=>String(c.name||"").trim()).filter(Boolean))];
+      const numberCategory=names.find(x=>/(virtual\s*number|all\s*countries?\s*number|all\s*country\s*number|country\s*numbers?)/i.test(x));
+      if(!numberCategory)names.push("All Countries Number");
       select.innerHTML='<option value="all">All services</option>'+names.map(x=>'<option value="'+escapeHTML(x).replace(/"/g,"&quot;")+'">'+escapeHTML(x)+'</option>').join("");
       select.value=names.includes(previous)?previous:"all";
     }
@@ -5273,13 +5312,10 @@ async function loadBusinessOverview(){
     const verified=users.map(dvIsVerified).filter(v=>v!==null);
     set("dvTotalCustomers",users.length.toLocaleString("en-NG"));
     set("dvTotalUsers",users.length.toLocaleString("en-NG"));
-    if(verified.length===users.length){
-      const v=verified.filter(Boolean).length;
-      set("dvVerifiedUsers",v.toLocaleString("en-NG"));
-      set("dvUnverifiedUsers",(users.length-v).toLocaleString("en-NG"));
-    }else{
-      set("dvVerifiedUsers","—");set("dvUnverifiedUsers","—");
-    }
+    const verifiedCount=verified.filter(Boolean).length;
+    const unverifiedCount=verified.filter(v=>v===false).length;
+    set("dvVerifiedUsers",verifiedCount.toLocaleString("en-NG"));
+    set("dvUnverifiedUsers",unverifiedCount.toLocaleString("en-NG"));
     const depositedIds=new Set(deposits.map(r=>String(r.user_id||"")).filter(Boolean));
     const withDeposits=users.filter(u=>depositedIds.has(String(u.id))).length;
     set("dvCustomersWithDeposits",withDeposits.toLocaleString("en-NG"));
@@ -5291,7 +5327,7 @@ async function loadBusinessOverview(){
     const virtualCount=dvVirtualOrders.length;
     set("dvTotalOrders",purchaseCount.error||pendingCount.error?"—":(Number(purchaseCount.count||0)+Number(pendingCount.count||0)+virtualCount).toLocaleString("en-NG"));
     set("dvTotalTransactions",transactionCount.error?"—":Number(transactionCount.count||0).toLocaleString("en-NG"));
-    if(note&&verified.length!==users.length)note.textContent+=" Verification totals are unavailable because profile records do not expose a reliable verification field.";
+    if(note&&verified.length!==users.length)note.textContent+=" Verification counts include profiles with a recognized verification field; "+(users.length-verified.length)+" profile(s) do not expose a verification status.";
   }catch(error){
     console.error("Business overview load error:",error);
     if(note)note.textContent="Some overview figures could not be loaded: "+(error.message||"Please refresh.");
