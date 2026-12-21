@@ -891,7 +891,7 @@ summary{
   <div class="panel-body"><div class="stats">
     <div class="stat-card"><div class="stat-label">Total deposits</div><div class="stat-value" id="dvDepositValue">—</div><small id="dvDepositCount">— successful deposits</small></div>
     <div class="stat-card"><div class="stat-label">OTP sales, all time</div><div class="stat-value" id="dvAllTimeSales">—</div><small id="dvAllTimeSalesCount">— completed orders</small></div>
-    <div class="stat-card"><div class="stat-label">OTP profit, all time</div><div class="stat-value" id="dvAllTimeProfit">—</div><small id="dvAllTimeProfitNote">Customer price minus saved provider cost</small></div>
+    <div class="stat-card"><div class="stat-label">Total profit, all time</div><div class="stat-value" id="dvAllTimeProfit">—</div><small id="dvAllTimeProfitNote">Customer price minus saved provider cost</small></div>
     <div class="stat-card"><div class="stat-label">Available product inventory</div><div class="stat-value" id="dvAvailableInventory">0</div><small>Products ready for delivery</small></div>
     <div class="stat-card"><div class="stat-label">Active products / services</div><div class="stat-value" id="dvTotalProducts">0</div><small>Currently enabled</small></div>
   </div></div>
@@ -5313,11 +5313,16 @@ async function loadBusinessOverview(){
     const completedOtpOrders=dvVirtualOrders.filter(r=>["received","completed","success","successful"].includes(dvStatus(r.status)));
     set("dvAllTimeSales",dvMoney(completedOtpOrders.reduce((n,r)=>n+dvCustomerPrice(r),0)));
     set("dvAllTimeSalesCount",completedOtpOrders.length.toLocaleString("en-NG")+" completed orders");
-    const allTimeOtpProfitRows=completedOtpOrders.map(r=>({sale:dvCustomerPrice(r),cost:dvCostNGN(r,null)}));
-    const allTimeKnownProfit=allTimeOtpProfitRows.filter(x=>x.cost!==null).reduce((n,x)=>n+x.sale-x.cost,0);
-    const allTimeMissingCosts=allTimeOtpProfitRows.filter(x=>x.cost===null).length;
+    const completedProductOrders=dvPurchaseRows.filter(r=>["completed","success","successful","delivered","received"].includes(dvStatus(r.status)));
+    const allTimeProfitRows=[...completedProductOrders,...completedOtpOrders].map(r=>{
+      const productName=String(r.product_name||r.product||r.name||"").trim().toLowerCase();
+      const product=(products||[]).find(p=>String(p.name||"").trim().toLowerCase()===productName);
+      return {sale:dvCustomerPrice(r),cost:dvCostNGN(r,product)};
+    });
+    const allTimeKnownProfit=allTimeProfitRows.filter(x=>x.cost!==null).reduce((n,x)=>n+x.sale-x.cost,0);
+    const allTimeMissingCosts=allTimeProfitRows.filter(x=>x.cost===null).length;
     set("dvAllTimeProfit",dvMoney(allTimeKnownProfit));
-    set("dvAllTimeProfitNote",allTimeMissingCosts?allTimeMissingCosts+" completed order(s) missing saved provider cost":"Based on saved provider costs for completed OTP orders");
+    set("dvAllTimeProfitNote",allTimeMissingCosts?allTimeMissingCosts+" completed order(s) missing saved provider cost":"Based on saved provider costs for completed product and OTP orders");
     const profileTotal=Number(verificationCounts?.total_users??users.length);
     const verifiedCount=Number(verificationCounts?.verified_users??0);
     const unverifiedCount=Number(verificationCounts?.unverified_users??0);
