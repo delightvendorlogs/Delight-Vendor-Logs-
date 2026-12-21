@@ -279,6 +279,14 @@ async function calculateCustomerPrice(
     return null;
   }
 
+  // Apply the global SMSBower minimum selling price using the provider's
+  // USD cost converted to NGN, before any existing fixed/markup rules.
+  // This applies to every SMSBower country and service.
+  const providerCostNgn = providerUsd * fx;
+  if (providerCostNgn > 0 && providerCostNgn <= 250) {
+    return 500;
+  }
+
   const rule = await getPriceRule(countryId, serviceCode, serverId);
   if (rule?.pricing_mode === "fixed") {
     const fixed = positiveNumber(rule.fixed_price_ngn);
@@ -287,7 +295,7 @@ async function calculateCustomerPrice(
   const markupPercent = rule?.pricing_mode === "markup" && numberOrNull(rule.markup_percent) !== null
     ? Number(rule.markup_percent)
     : await getMarkupPercent(serviceCode, countryId, serverId);
-  return ceilNaira(providerUsd * fx * (1 + markupPercent / 100));
+  return ceilNaira(providerCostNgn * (1 + markupPercent / 100));
 }
 
 
