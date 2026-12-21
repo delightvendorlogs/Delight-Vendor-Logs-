@@ -3006,7 +3006,7 @@ main{
     }
 }
 
-.support-message-button{position:fixed;right:18px;bottom:18px;z-index:250;width:56px;height:56px;border-radius:50%;border:1px solid #d4af37;background:#d4af37;color:#080808;font-size:25px;font-weight:800;box-shadow:0 8px 24px #0009;display:grid;place-items:center}.support-message-button:active{transform:scale(.96)}.support-message-button svg{width:29px;height:29px;display:block}.contact-box{background:#121212!important;color:#f5f0df!important}.contact-box-head h3{color:#f5f0df!important}.contact-option{color:#f5f0df!important;border-color:#493b1c!important}
+.support-message-button{position:fixed;right:18px;bottom:18px;z-index:250;width:56px;height:56px;border-radius:50%;border:1px solid #d4af37;background:#d4af37;color:#080808;font-size:25px;font-weight:800;box-shadow:0 8px 24px #0009;display:grid;place-items:center}.dv-unread-support-badge{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#e53935;color:#fff;border:2px solid #080808;font:700 11px/17px Arial,sans-serif;text-align:center;z-index:2}.dv-unread-support-option-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e53935;color:#fff;font:700 11px/22px Arial,sans-serif;text-align:center}.support-message-button:active{transform:scale(.96)}.support-message-button svg{width:29px;height:29px;display:block}.contact-box{background:#121212!important;color:#f5f0df!important}.contact-box-head h3{color:#f5f0df!important}.contact-option{color:#f5f0df!important;border-color:#493b1c!important}
 </style>
 
 <link rel="stylesheet" href="site-theme.css">
@@ -4090,7 +4090,7 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
 
 <!-- CONTACT ICONS -->
 
-<button type="button" class="support-message-button" onclick="openContactSupport()" aria-label="Contact support" title="Contact support"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.75A2.75 2.75 0 0 1 6.75 2h10.5A2.75 2.75 0 0 1 20 4.75v8.5A2.75 2.75 0 0 1 17.25 16H9l-5 4v-4.8A2.74 2.74 0 0 1 2 12.5v-7.75A2.75 2.75 0 0 1 4.75 2H6.5M7 8h10M7 11.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" class="support-message-button" onclick="openContactSupport()" aria-label="Contact support" title="Contact support"><span id="dvUnreadSupportBadge" class="dv-unread-support-badge" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.75A2.75 2.75 0 0 1 6.75 2h10.5A2.75 2.75 0 0 1 20 4.75v8.5A2.75 2.75 0 0 1 17.25 16H9l-5 4v-4.8A2.74 2.74 0 0 1 2 12.5v-7.75A2.75 2.75 0 0 1 4.75 2H6.5M7 8h10M7 11.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <!-- CONTACT SUPPORT MODAL -->
 
@@ -4098,7 +4098,7 @@ main{max-width:1040px!important;padding:12px 14px 64px!important}
   <div class="contact-box" onclick="event.stopPropagation()">
     <div class="contact-box-head"><h3 id="contactSupportTitle">Need help? Contact us</h3><button type="button" onclick="closeContactSupport()" aria-label="Close support options">×</button></div>
     <p style="margin:10px 0 18px;color:#aaa18a;font-size:12px;line-height:1.6">Choose your preferred support channel and our team will help you.</p>
-    <a class="contact-option livechat-option" href="support-chat.html"><span class="contact-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-5.5z"/><path d="M8 8h8M8 11.5h5"/></svg></span><span><strong>Live Chat</strong><small>Message us directly on the website</small></span><span class="support-choice-arrow">›</span></a>
+    <a class="contact-option livechat-option" href="support-chat.html"><span class="contact-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-5.5z"/><path d="M8 8h8M8 11.5h5"/></svg></span><span><strong>Live Chat</strong><small>Message us directly on the website</small></span><span id="dvUnreadSupportOptionBadge" class="dv-unread-support-option-badge" hidden></span><span class="support-choice-arrow">›</span></a>
     <a class="contact-option whatsapp-option" href="https://wa.me/2347015908401" target="_blank" rel="noopener noreferrer"><span class="contact-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a9.8 9.8 0 0 0-8.5 14.7L2 22l5.5-1.4A9.8 9.8 0 1 0 12 2Zm0 17.8c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.3.9.9-3.2-.2-.3A7.9 7.9 0 1 1 12 19.8Zm4.3-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.7 1-.1.2-.3.2-.5.1-1.3-.6-2.3-1.2-3.2-2.4-.2-.3-.4-.6-.6-.9-.1-.2 0-.3.1-.4.1-.1.2-.3.3-.4.1-.2.1-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-1-.5-.4-.4-.4-.6-.4h-.5c-.2 0-.4.1-.5.3-.2.2-.8.8-.8 2 0 1.2.8 2.3 3.9 3.5 2.3 1 2.3.7 2.7.7.4 0 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.5-.3Z" fill="currentColor"/></svg></span><span><strong>WhatsApp</strong><small>Chat with our support team</small></span><span class="support-choice-arrow">›</span></a>
     <a class="contact-option telegram-option" href="https://t.me/DelightVendorLogsSupportBot" target="_blank" rel="noopener noreferrer"><span class="contact-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.8 3.3 18.7 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6.1 13.7l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 3c.9-.3 1.7.2 1.3.3Z" fill="currentColor"/></svg></span><span><strong>Telegram</strong><small>@DelightVendorLogsSupportBot</small></span><span class="support-choice-arrow">›</span></a>
     <a class="contact-option email-option" href="mailto:delightvendorlogs@gmail.com?subject=Delight%20Vendor%20Logs%20Support"><span class="contact-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span><strong>Email</strong><small>delightvendorlogs@gmail.com</small></span><span class="support-choice-arrow">›</span></a>
@@ -6197,6 +6197,46 @@ main{max-width:1160px!important;margin:0 auto!important;padding:20px clamp(14px,
  window.addEventListener("focus",refreshUnreadBadge);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshUnreadBadge()});
  setInterval(refreshUnreadBadge,30000);
+})();
+</script><script id="dv-dashboard-unread-live-chat">
+(async function(){
+ const iconBadge=document.getElementById("dvUnreadSupportBadge");
+ const optionBadge=document.getElementById("dvUnreadSupportOptionBadge");
+ if(!iconBadge||!optionBadge||!window.supabase?.createClient)return;
+ const db=window.supabase.createClient("https://hkfhehbhmucymusaytoe.supabase.co","sb_publishable_O-aPnRtG3EZ6-Lwo8_sRuw_ZQqSQSF_");
+ let busy=false;
+ function paint(total){
+  for(const badge of [iconBadge,optionBadge]){
+   badge.textContent=total>99?"99+":String(total);
+   badge.hidden=total===0;
+   badge.setAttribute("aria-label",total+" unread live chat messages");
+  }
+ }
+ async function refresh(){
+  if(busy)return;busy=true;
+  try{
+   const {data:{session}}=await db.auth.getSession();
+   const user=session?.user;if(!user){paint(0);return}
+   const {data:conversations,error}=await db.from("support_chat_conversations")
+    .select("id,customer_last_read_at").eq("customer_user_id",user.id);
+   if(error)throw error;
+   const rows=conversations||[],ids=rows.map(c=>c.id);
+   if(!ids.length){paint(0);return}
+   const {data:messages,error:messageError}=await db.from("support_chat_messages")
+    .select("conversation_id,created_at").in("conversation_id",ids).eq("sender_role","admin");
+   if(messageError)throw messageError;
+   const readAt=new Map(rows.map(c=>[c.id,c.customer_last_read_at?new Date(c.customer_last_read_at).getTime():0]));
+   const total=(messages||[]).filter(m=>new Date(m.created_at).getTime()>(readAt.get(m.conversation_id)||0)).length;
+   paint(total);
+  }catch(error){console.warn("Could not refresh unread live chat count:",error)}
+  finally{busy=false}
+ }
+ await refresh();
+ db.channel("dashboard-unread-live-chat").on("postgres_changes",{event:"*",schema:"public",table:"support_chat_messages"},refresh)
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_chat_conversations"},refresh).subscribe();
+ window.addEventListener("focus",refresh);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+ setInterval(refresh,15000);
 })();
 </script><style id="dv-dashboard-final-grid-fix">
 .dv-feature-links.dv-quick-action-grid{display:grid!important;flex-direction:unset!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
