@@ -31,7 +31,6 @@ main{max-width:540px;margin:0 auto;padding:20px 16px 28px}.page-kicker{margin:0 
     <title>Fund Wallet - Delight Vendor Logs</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://js.paystack.co/v2/inline.js"></script>
 
 <style>
 *{
@@ -306,7 +305,7 @@ main{
 <section class="card balance-card"><div class="balance-top"><p class="balance-label">Available Balance</p><button class="balance-eye" id="balanceToggle" type="button" aria-label="Hide balance" onclick="toggleWalletBalance()"><svg id="balanceEyeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p id="walletBalance">Loading...</p><p class="balance-note">Your wallet balance</p></section>
 <section class="card"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p>
 <div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div>
-<button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button><p id="message"></p><p class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure Paystack checkout</p></section>
+<button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button><p id="message"></p><p class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure Flutterwave checkout</p></section>
 <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to Dashboard</a>
 </main>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
@@ -374,105 +373,74 @@ return balance;
 async function continuePayment(){
 const amount=Number(document.getElementById("amount").value);
 const button=document.getElementById("continueButton");
-
 if(!Number.isSafeInteger(amount)||amount<100||amount>1000000){
 message("Please enter a whole amount of at least ₦100 and no more than ₦1,000,000.","red");
 return;
 }
-
 const {data:{user},error}=await supabaseClient.auth.getUser();
-
-if(error||!user){
-location.href="login.html";
-return;
-}
-
+if(error||!user){location.href="login.html";return;}
 button.disabled=true;
 button.textContent="Preparing payment...";
-message("Securely preparing your Paystack checkout...");
-
+message("Securely preparing your Flutterwave checkout...");
 try{
-const {data,error}=await supabaseClient.functions.invoke("paystack_init_payment",{
-body:{amount}
-});
-
+const {data,error}=await supabaseClient.functions.invoke("flutterwave_init_payment",{body:{amount}});
 if(error){
-console.error("Paystack initialization failed:",error);
+console.error("Flutterwave initialization failed:",error);
 throw new Error(data?.error||"Could not start payment. Please try again.");
 }
-
-if(!data?.success||typeof data.authorization_url!=="string"||!data.authorization_url.startsWith("https://")){
-throw new Error(data?.error||"Paystack did not return a valid checkout link.");
+if(!data?.success||typeof data.checkout_url!=="string"||!data.checkout_url.startsWith("https://")){
+throw new Error(data?.error||"Flutterwave did not return a valid checkout link.");
 }
-
-message("Opening secure Paystack checkout...","#cc9900");
-location.assign(data.authorization_url);
+message("Opening secure Flutterwave checkout...","#cc9900");
+location.assign(data.checkout_url);
 }catch(error){
 console.error(error);
-message(error?.message||"Unable to open Paystack payment.","red");
+message(error?.message||"Unable to open Flutterwave payment.","red");
 button.disabled=false;
-button.textContent="Continue";
+button.textContent="Continue to Payment";
 }
 }
 
 async function checkReturnedPayment(){
 const params=new URLSearchParams(location.search);
-const reference=params.get("reference")||params.get("trxref");
+const reference=params.get("tx_ref");
+const transactionId=params.get("transaction_id");
 if(!reference)return;
-
 const {data:{user},error}=await supabaseClient.auth.getUser();
 if(error||!user)return;
-
-message("Payment received. Verifying directly with Paystack...","#cc9900");
-
+message("Payment returned. Verifying securely with Flutterwave...","#cc9900");
+if(transactionId){
 try{
-const {data:verification,error:verificationError}=await supabaseClient.functions.invoke("verify_logs_paystack_payment",{
-body:{reference}
+const {data:verification,error:verificationError}=await supabaseClient.functions.invoke("verify_logs_flutterwave_payment",{
+body:{tx_ref:reference,transaction_id:transactionId}
 });
-
-if(verificationError){
-console.error("Direct Paystack verification failed:",verificationError);
-}else if(verification?.success){
+if(verificationError)console.error("Flutterwave verification request failed:",verificationError);
+else if(verification?.success){
 await loadWallet();
 message("Payment confirmed! Your wallet has been credited.","green");
 const url=new URL(location.href);
-url.searchParams.delete("reference");
-url.searchParams.delete("trxref");
+["tx_ref","transaction_id","status"].forEach(k=>url.searchParams.delete(k));
 history.replaceState({},document.title,url.toString());
 return;
-}else if(verification?.error){
-console.error("Paystack verification response:",verification.error);
 }
-}catch(error){
-console.error("Payment verification error:",error);
+}catch(error){console.error("Flutterwave verification error:",error);}
 }
-
-for(let attempt=0;attempt<10;attempt++){
+for(let attempt=0;attempt<15;attempt++){
 const {data,error:txError}=await supabaseClient
-.from("transactions")
-.select("status,reference")
-.eq("user_id",user.id)
-.eq("reference",reference)
-.eq("type","wallet_funding")
-.maybeSingle();
-
-if(txError){
-console.error("Wallet payment status check failed:",txError);
-break;
-}
+.from("transactions").select("status,reference")
+.eq("user_id",user.id).eq("reference",reference).eq("type","wallet_funding").maybeSingle();
+if(txError){console.error("Wallet payment status check failed:",txError);break;}
 if(data?.status==="completed"){
 await loadWallet();
 message("Payment confirmed! Your wallet has been credited.","green");
 const url=new URL(location.href);
-url.searchParams.delete("reference");
-url.searchParams.delete("trxref");
+["tx_ref","transaction_id","status"].forEach(k=>url.searchParams.delete(k));
 history.replaceState({},document.title,url.toString());
 return;
 }
 await new Promise(resolve=>setTimeout(resolve,2000));
 }
-
-message("We have not received final confirmation yet. Please do not pay again. Your payment reference is saved in this page; contact support if your balance does not update shortly.","#cc9900");
+message("We have not received final confirmation yet. Please do not pay again. Your payment reference is saved; contact support if your balance does not update shortly.","#cc9900");
 }
 
 loadWallet().then(checkReturnedPayment);
