@@ -20,7 +20,7 @@ main{max-width:540px;margin:0 auto;padding:20px 16px 28px}.page-kicker{margin:0 
 .dv-bottom-nav-item{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:11px;color:#aaa394;text-decoration:none;font-size:10px;font-weight:700;line-height:1.1}.dv-bottom-nav-item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dv-bottom-nav-item.is-active{color:#e5c36d;background:#e5c36d12}
 @media(min-width:761px){.dv-bottom-nav{bottom:14px;width:min(100% - 32px,560px);border:1px solid #57451f;border-radius:18px}body{padding-bottom:105px}}
 @media(max-width:380px){main{padding:18px 13px 26px}.card{padding:17px}.quick-select{gap:7px}.quick-amount{font-size:12px;padding:12px 3px}#walletBalance{font-size:27px}.brand-copy strong{font-size:15px}}
- .provider-heading{margin:20px 0 10px;color:#f5f0df;font-size:13px;font-weight:800}.provider-select{display:grid;grid-template-columns:1fr 1fr;gap:10px}.provider-option{min-width:0;text-align:left;padding:13px 12px;border:1px solid #514329;border-radius:13px;background:#0b0b0b;color:#f5f0df;cursor:pointer;transition:.2s}.provider-option.selected{border-color:#d4af37;background:linear-gradient(145deg,#211b0b,#11100c);box-shadow:0 0 0 2px #d4af3720}.provider-name{display:block;font-weight:800;font-size:14px;color:#f0cf68}.provider-caption{display:block;margin-top:5px;font-size:11px;color:#aaa394;line-height:1.35}</style></head><!DOCTYPE html>
+ .payment-step[hidden]{display:none!important}.payment-summary{padding:13px 14px;margin:14px 0 18px;border:1px solid #514329;border-radius:12px;background:#0b0b0b;display:flex;align-items:center;justify-content:space-between;gap:10px}.payment-summary span{font-size:12px;color:#aaa394}.payment-summary strong{font-size:18px;color:#f0cf68}.provider-heading{margin:0 0 8px;color:#f5f0df;font-size:16px;font-weight:800}.provider-help{margin:0 0 16px;color:#aaa394;font-size:12px;line-height:1.5}.provider-select{display:grid;grid-template-columns:1fr;gap:12px}.provider-option{width:100%;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border:1px solid #514329;border-radius:15px;background:#0b0b0b;color:#f5f0df;cursor:pointer;transition:.2s}.provider-option:hover,.provider-option:focus{border-color:#d4af37;background:#171309}.provider-logo{width:48px;height:48px;flex:0 0 48px;border-radius:13px;display:grid;place-items:center;font-size:24px;font-weight:900;letter-spacing:-2px}.flutterwave-logo{background:#fff;color:#1b2440}.zevpay-logo{background:#122c2b;color:#66e1c1;letter-spacing:-1px}.provider-copy{min-width:0;flex:1}.provider-name{display:block;font-weight:800;font-size:15px;color:#f5f0df}.provider-caption{display:block;margin-top:5px;font-size:12px;color:#aaa394;line-height:1.35}.provider-arrow{font-size:22px;color:#d4af37}.back-step{width:100%;margin-top:14px;padding:13px;border:1px solid #514329;border-radius:12px;background:#0b0b0b;color:#f0cf68;font-weight:700;font-size:14px;cursor:pointer}</style></head><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -305,14 +305,7 @@ main{
 <main>
 <p class="page-kicker">MY WALLET</p>
 <section class="card balance-card"><div class="balance-top"><p class="balance-label">Available Balance</p><button class="balance-eye" id="balanceToggle" type="button" aria-label="Hide balance" onclick="toggleWalletBalance()"><svg id="balanceEyeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p id="walletBalance">Loading...</p><p class="balance-note">Your wallet balance</p></section>
-<section class="card"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p>
-<div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div>
-<div class="provider-heading">Choose payment method</div>
-<div class="provider-select" role="group" aria-label="Payment provider">
-<button type="button" class="provider-option selected" id="providerFlutterwave" onclick="selectPaymentProvider('flutterwave')" aria-pressed="true"><span class="provider-name">Flutterwave</span><span class="provider-caption">Pay securely</span></button>
-<button type="button" class="provider-option" id="providerZevpay" onclick="selectPaymentProvider('zevpay')" aria-pressed="false"><span class="provider-name">ZevPay</span><span class="provider-caption">Bank transfer · ZevPay ID</span></button>
-</div>
-<button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button><p id="message"></p><p id="providerNote" class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure payment powered by Flutterwave · NGN</p></section>
+<section class="card"><div id="amountStep" class="payment-step"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p><div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div><button id="continueButton" class="btn" onclick="continuePayment()">Continue</button></div><div id="paymentMethodStep" class="payment-step" hidden><h2>Choose payment method</h2><p class="provider-help">Select how you want to fund your wallet. Your payment will be processed securely in Nigerian naira.</p><div class="payment-summary"><span>Amount to pay</span><strong id="paymentAmount">₦0</strong></div><div class="provider-select" role="group" aria-label="Payment provider"><button type="button" class="provider-option" onclick="payWithProvider('flutterwave')"><span class="provider-logo flutterwave-logo" aria-hidden="true">F</span><span class="provider-copy"><span class="provider-name">Flutterwave</span><span class="provider-caption">Pay securely with Flutterwave</span></span><span class="provider-arrow" aria-hidden="true">›</span></button><button type="button" class="provider-option" onclick="payWithProvider('zevpay')"><span class="provider-logo zevpay-logo" aria-hidden="true">Z</span><span class="provider-copy"><span class="provider-name">ZevPay</span><span class="provider-caption">Bank transfer and ZevPay ID</span></span><span class="provider-arrow" aria-hidden="true">›</span></button></div><button type="button" class="back-step" onclick="backToAmount()">← Back to amount</button></div><p id="message"></p><p id="providerNote" class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure wallet funding · NGN</p></section>
 <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to Dashboard</a>
 </main>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
@@ -378,14 +371,8 @@ return balance;
 }
 
 let selectedPaymentProvider="flutterwave";
-function selectPaymentProvider(provider){
-selectedPaymentProvider=provider;
-document.getElementById("providerFlutterwave").classList.toggle("selected",provider==="flutterwave");
-document.getElementById("providerZevpay").classList.toggle("selected",provider==="zevpay");
-document.getElementById("providerFlutterwave").setAttribute("aria-pressed",String(provider==="flutterwave"));
-document.getElementById("providerZevpay").setAttribute("aria-pressed",String(provider==="zevpay"));
-document.getElementById("providerNote").textContent=provider==="flutterwave"?"🔒 Secure payment powered by Flutterwave · NGN":"🔒 Secure payment powered by ZevPay · NGN";
-}
+function backToAmount(){document.getElementById("paymentMethodStep").hidden=true;document.getElementById("amountStep").hidden=false;message("");}
+function payWithProvider(provider){selectedPaymentProvider=provider;document.getElementById("providerNote").textContent="🔒 Secure payment powered by "+(provider==="flutterwave"?"Flutterwave":"ZevPay")+" · NGN";continuePayment();}
 async function continueZevPay(amount,button){
 button.disabled=true;button.textContent="Preparing ZevPay...";message("Preparing secure ZevPay checkout...");
 try{
@@ -416,10 +403,9 @@ message("Complete your payment in the secure ZevPay window.","#cc9900");
 async function continuePayment(){
 const amount=Number(document.getElementById("amount").value);
 const button=document.getElementById("continueButton");
-if(!Number.isSafeInteger(amount)||amount<100||amount>1000000){
-message("Please enter a whole amount of at least ₦100 and no more than ₦1,000,000.","red");
-return;
-}
+if(!Number.isSafeInteger(amount)||amount<100||amount>1000000){message("Please enter a whole amount of at least ₦100 and no more than ₦1,000,000.","red");return;}
+const methodStep=document.getElementById("paymentMethodStep");
+if(methodStep.hidden){document.getElementById("paymentAmount").textContent="₦"+amount.toLocaleString("en-NG");document.getElementById("amountStep").hidden=true;methodStep.hidden=false;message("");return;}
 const {data:{user},error}=await supabaseClient.auth.getUser();
 if(error||!user){location.href="login.html";return;}
 if(selectedPaymentProvider==="zevpay"){await continueZevPay(amount,button);return;}
