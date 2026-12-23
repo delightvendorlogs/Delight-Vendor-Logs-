@@ -20,7 +20,7 @@ main{max-width:540px;margin:0 auto;padding:20px 16px 28px}.page-kicker{margin:0 
 .dv-bottom-nav-item{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:11px;color:#aaa394;text-decoration:none;font-size:10px;font-weight:700;line-height:1.1}.dv-bottom-nav-item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dv-bottom-nav-item.is-active{color:#e5c36d;background:#e5c36d12}
 @media(min-width:761px){.dv-bottom-nav{bottom:14px;width:min(100% - 32px,560px);border:1px solid #57451f;border-radius:18px}body{padding-bottom:105px}}
 @media(max-width:380px){main{padding:18px 13px 26px}.card{padding:17px}.quick-select{gap:7px}.quick-amount{font-size:12px;padding:12px 3px}#walletBalance{font-size:27px}.brand-copy strong{font-size:15px}}
-</style></head><!DOCTYPE html>
+ .provider-heading{margin:20px 0 10px;color:#f5f0df;font-size:13px;font-weight:800}.provider-select{display:grid;grid-template-columns:1fr 1fr;gap:10px}.provider-option{min-width:0;text-align:left;padding:13px 12px;border:1px solid #514329;border-radius:13px;background:#0b0b0b;color:#f5f0df;cursor:pointer;transition:.2s}.provider-option.selected{border-color:#d4af37;background:linear-gradient(145deg,#211b0b,#11100c);box-shadow:0 0 0 2px #d4af3720}.provider-name{display:block;font-weight:800;font-size:14px;color:#f0cf68}.provider-caption{display:block;margin-top:5px;font-size:11px;color:#aaa394;line-height:1.35}</style></head><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -32,6 +32,7 @@ main{max-width:540px;margin:0 auto;padding:20px 16px 28px}.page-kicker{margin:0 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.flutterwave.com/v3.js"></script>
+<script src="https://js.zevpaycheckout.com/v1/inline.js"></script>
 
 <style>
 *{
@@ -306,7 +307,12 @@ main{
 <section class="card balance-card"><div class="balance-top"><p class="balance-label">Available Balance</p><button class="balance-eye" id="balanceToggle" type="button" aria-label="Hide balance" onclick="toggleWalletBalance()"><svg id="balanceEyeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p id="walletBalance">Loading...</p><p class="balance-note">Your wallet balance</p></section>
 <section class="card"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p>
 <div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div>
-<button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button><p id="message"></p><p class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure payment powered by Flutterwave · NGN</p></section>
+<div class="provider-heading">Choose payment method</div>
+<div class="provider-select" role="group" aria-label="Payment provider">
+<button type="button" class="provider-option selected" id="providerFlutterwave" onclick="selectPaymentProvider('flutterwave')" aria-pressed="true"><span class="provider-name">Flutterwave</span><span class="provider-caption">Pay securely</span></button>
+<button type="button" class="provider-option" id="providerZevpay" onclick="selectPaymentProvider('zevpay')" aria-pressed="false"><span class="provider-name">ZevPay</span><span class="provider-caption">Bank transfer · ZevPay ID</span></button>
+</div>
+<button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button><p id="message"></p><p id="providerNote" class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure payment powered by Flutterwave · NGN</p></section>
 <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to Dashboard</a>
 </main>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
@@ -371,6 +377,42 @@ renderWalletBalance();
 return balance;
 }
 
+let selectedPaymentProvider="flutterwave";
+function selectPaymentProvider(provider){
+selectedPaymentProvider=provider;
+document.getElementById("providerFlutterwave").classList.toggle("selected",provider==="flutterwave");
+document.getElementById("providerZevpay").classList.toggle("selected",provider==="zevpay");
+document.getElementById("providerFlutterwave").setAttribute("aria-pressed",String(provider==="flutterwave"));
+document.getElementById("providerZevpay").setAttribute("aria-pressed",String(provider==="zevpay"));
+document.getElementById("providerNote").textContent=provider==="flutterwave"?"🔒 Secure payment powered by Flutterwave · NGN":"🔒 Secure payment powered by ZevPay · NGN";
+}
+async function continueZevPay(amount,button){
+button.disabled=true;button.textContent="Preparing ZevPay...";message("Preparing secure ZevPay checkout...");
+try{
+const {data,error}=await supabaseClient.functions.invoke("zevpay_init_payment",{body:{amount}});
+if(error||!data?.success||!data.public_key||!data.reference)throw new Error(data?.error||"Could not prepare ZevPay payment.");
+if(!window.ZevPay?.ZevPayCheckout)throw new Error("ZevPay checkout could not load. Please refresh and try again.");
+const {data:{user}}=await supabaseClient.auth.getUser();
+const checkout=new ZevPay.ZevPayCheckout();
+checkout.checkout({apiKey:data.public_key,email:data.email,amount:data.amount_kobo,currency:"NGN",reference:data.reference,
+metadata:{user_id:user.id,purpose:"wallet_funding",wallet_type:"logs",site:"delightvendorlog",expected_amount_kobo:String(data.amount_kobo)},
+onSuccess:async function(){
+message("Payment received. Verifying securely with ZevPay...","#cc9900");
+try{
+const {data:verification,error:verificationError}=await supabaseClient.functions.invoke("verify_logs_zevpay_payment",{body:{reference:data.reference}});
+if(verificationError||!verification?.success)throw new Error(verification?.error||"Payment confirmation is still pending.");
+await loadWallet();message("Payment confirmed! Your wallet has been credited.","green");
+}catch(err){console.error("ZevPay verification:",err);message("We are still confirming your payment. Please do not pay again. Your wallet will update after confirmation.","#cc9900");}
+button.disabled=false;button.textContent="Continue to Payment";
+},
+onClose:function(){button.disabled=false;button.textContent="Continue to Payment";},
+onError:function(err){console.error("ZevPay checkout:",err);message(err?.message||"Unable to start ZevPay checkout.","red");button.disabled=false;button.textContent="Continue to Payment";},
+onFailure:function(err){console.error("ZevPay payment failed:",err);message("ZevPay did not confirm this payment. You can try again.","red");button.disabled=false;button.textContent="Continue to Payment";},
+onExpired:function(){message("This ZevPay payment session expired. Please start again.","#cc9900");button.disabled=false;button.textContent="Continue to Payment";}
+});
+message("Complete your payment in the secure ZevPay window.","#cc9900");
+}catch(error){console.error(error);message(error?.message||"Unable to open ZevPay payment.","red");button.disabled=false;button.textContent="Continue to Payment";}
+}
 async function continuePayment(){
 const amount=Number(document.getElementById("amount").value);
 const button=document.getElementById("continueButton");
@@ -380,6 +422,7 @@ return;
 }
 const {data:{user},error}=await supabaseClient.auth.getUser();
 if(error||!user){location.href="login.html";return;}
+if(selectedPaymentProvider==="zevpay"){await continueZevPay(amount,button);return;}
 button.disabled=true;
 button.textContent="Preparing payment...";
 message("Preparing secure Flutterwave payment...");
