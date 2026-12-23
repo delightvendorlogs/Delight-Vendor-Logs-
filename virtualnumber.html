@@ -722,9 +722,15 @@ function formatError(error,fallback){
 
 async function invoke(provider,action,extra={}){
  if(!FUNCTIONS[provider])throw new Error("Unknown service.");
- const {data,error}=await sb.auth.getSession();
+ let {data,error}=await sb.auth.getSession();
  if(error)throw error;
- const active=data?.session;
+ let active=data?.session||null;
+ // Refresh a near-expiry access token before calling the protected purchase API.
+ if(active?.refresh_token && active.expires_at && active.expires_at<=Math.floor(Date.now()/1000)+60){
+  const refreshed=await sb.auth.refreshSession();
+  if(refreshed.error)throw refreshed.error;
+  active=refreshed.data?.session||null;
+ }
  if(!active?.access_token)throw new Error("Your session has expired. Please sign in again.");
 
  const response=await fetch(FUNCTIONS[provider],{
