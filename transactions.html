@@ -225,6 +225,45 @@ main{max-width:900px!important;padding:12px 14px 55px!important}
 
 </main>
 
+
+<style id="dv-transaction-receipt-style">
+.dv-receipt-overlay{position:fixed;inset:0;z-index:99999;background:#000c;display:none;align-items:center;justify-content:center;padding:18px}.dv-receipt-overlay.open{display:flex}
+.dv-receipt{width:min(100%,430px);border:1px solid #6b5425;border-radius:20px;background:linear-gradient(145deg,#1b1b1d,#0d0e11);padding:22px;color:#f7f1e4;box-shadow:0 25px 80px #000b}
+.dv-receipt-head{text-align:center;border-bottom:1px dashed #62502b;padding-bottom:17px}.dv-receipt-mark{width:48px;height:48px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#2b2412;color:#f0cf70;font-size:23px;font-weight:900}
+.dv-receipt-head h2{margin:0;color:#f5d77f;font-size:20px}.dv-receipt-head p{margin:6px 0 0;color:#aaa18f;font-size:12px}.dv-receipt-amount{text-align:center;padding:20px 0 16px;font-size:30px;font-weight:900;color:#f4d477}
+.dv-receipt-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid #302b20;font-size:13px}.dv-receipt-row span:first-child{color:#a99f88}.dv-receipt-row strong{text-align:right;overflow-wrap:anywhere;color:#f6f0e2}
+.dv-receipt-close{width:100%;margin-top:18px;padding:12px;border:0;border-radius:11px;background:linear-gradient(120deg,#f1d47a,#c79a31);color:#171208;font-weight:850;font-size:14px}
+</style>
+<div class="dv-receipt-overlay" id="transactionReceipt" aria-hidden="true">
+ <section class="dv-receipt" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+  <div class="dv-receipt-head"><div class="dv-receipt-mark">✓</div><h2 id="receiptTitle">Payment receipt</h2><p>Delight Vendor Logs</p></div>
+  <div class="dv-receipt-amount" id="receiptAmount">₦0.00</div>
+  <div class="dv-receipt-row"><span>Transaction</span><strong id="receiptType">Wallet funding</strong></div>
+  <div class="dv-receipt-row"><span>Status</span><strong id="receiptStatus">Completed</strong></div>
+  <div class="dv-receipt-row"><span>Date</span><strong id="receiptDate">—</strong></div>
+  <div class="dv-receipt-row"><span>Payment method</span><strong id="receiptMethod">—</strong></div>
+  <div class="dv-receipt-row"><span>Reference</span><strong id="receiptReference">—</strong></div>
+  <button class="dv-receipt-close" type="button" onclick="closeTransactionReceipt()">Close receipt</button>
+ </section>
+</div>
+<script>
+function showTransactionReceipt(tx,date,amount,isCredit){
+ const overlay=document.getElementById("transactionReceipt");
+ const ref=String(tx.reference||tx.id||"—");
+ const method=/FLW|FLUTTERWAVE/i.test(ref)?"Flutterwave":/ZEV|ZEVPAY/i.test(ref)?"ZevPay":"—";
+ document.getElementById("receiptAmount").textContent=(isCredit?"+":"−")+"₦"+Number(amount||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.getElementById("receiptType").textContent=customerTransactionLabel(tx);
+ document.getElementById("receiptStatus").textContent=customerTransactionStatus(tx.status);
+ document.getElementById("receiptDate").textContent=date||"—";
+ document.getElementById("receiptMethod").textContent=method;
+ document.getElementById("receiptReference").textContent=ref;
+ overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");
+}
+function closeTransactionReceipt(){const overlay=document.getElementById("transactionReceipt");overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeTransactionReceipt();});
+document.addEventListener("click",event=>{if(event.target&&event.target.id==="transactionReceipt")closeTransactionReceipt();});
+</script>
+
 <script>
 
   const SUPABASE_URL =
@@ -328,7 +367,7 @@ main{max-width:900px!important;padding:12px 14px 55px!important}
       await supabaseClient
         .from("transactions")
         .select(
-          "id, user_id, type, amount, status, description, created_at"
+          "id, user_id, type, amount, status, description, reference, created_at"
         )
         .eq(
           "user_id",
@@ -531,9 +570,12 @@ main{max-width:900px!important;padding:12px 14px 55px!important}
         `;
 
 
-        container.appendChild(
-          item
-        );
+        item.setAttribute("role","button");
+        item.setAttribute("tabindex","0");
+        item.setAttribute("aria-label","Open transaction receipt");
+        item.addEventListener("click",()=>showTransactionReceipt(transaction,date,amount,isCredit));
+        item.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showTransactionReceipt(transaction,date,amount,isCredit);}});
+        container.appendChild(item);
         applyTransactionFilter();
 
       }
@@ -552,33 +594,13 @@ main{max-width:900px!important;padding:12px 14px 55px!important}
    */
 
   function customerTransactionLabel(transaction){
- const type=String(transaction?.type||transaction?.transaction_type||'').trim();
- const description=String(transaction?.description||'').trim();
- const raw=(type+' '+description).toLowerCase();
- if(/refund|revers/.test(raw))return 'Refund';
- if(/deposit|fund|credit|top.?up/.test(type.toLowerCase()))return 'Wallet funding';
- if(/withdraw/.test(type.toLowerCase()))return 'Withdrawal';
-
- // Use the saved transaction description to show what the customer actually
- // purchased, while removing known provider names from the customer-facing text.
- let detail=removeProviderNames(description)
-   .replace(/\b(?:provider|supplier|vendor)\b/gi,'')
-   .replace(/[|:–—-]+/g,' ')
-   .replace(/\s{2,}/g,' ')
-   .trim();
- detail=detail.replace(/^(?:purchase|purchased|payment|transaction)\s+(?:of|for)\s+/i,'');
- detail=detail.replace(/^(?:virtual\s+number|number)\s+(?:purchase|order)\s*(?:for|of)?\s*/i,'');
- detail=detail.replace(/^(?:service|product)\s+(?:purchase|order)\s*(?:for|of)?\s*/i,'');
-
- const isVirtual=/virtual.?number|sms|otp|number.?purchase/.test(raw);
- if(isVirtual){
-   if(detail && !/^(?:virtual number|number purchase|sms purchase|otp purchase)$/i.test(detail))
-     return 'Virtual Number Purchase · '+detail;
-   return 'Virtual Number Purchase';
- }
- if(detail && !/^(?:service purchase|purchase|service order)$/i.test(detail))
-   return detail;
- return 'Service Purchase';
+ const type=String(transaction?.type||transaction?.transaction_type||"").trim().toLowerCase();
+ const description=String(transaction?.description||"").trim().toLowerCase();
+ const raw=type+" "+description;
+ if(/refund|revers/.test(raw))return "Refund";
+ if(/deposit|fund|credit|top.?up/.test(type))return "Wallet funding";
+ if(/withdraw/.test(type))return "Withdrawal";
+ return "Wallet transaction";
 }
 function customerTransactionStatus(value){
  const raw=String(value||'').toLowerCase();
@@ -708,7 +730,7 @@ main{max-width:1120px!important;margin:auto!important;padding:22px clamp(14px,3v
 .dv-refresh-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:18px 0 12px!important;color:#bdb18e!important;font-size:14px!important;font-weight:750!important}
 .refresh{width:auto!important;min-width:0!important;min-height:42px!important;margin:0!important;padding:10px 15px!important;border:0!important;border-radius:12px!important;background:linear-gradient(120deg,#f1d47a,#c79a31)!important;color:#171208!important;font-size:13px!important;font-weight:850!important;cursor:pointer!important}
 #transactions{display:flex!important;flex-direction:column!important;gap:11px!important}
-.transaction{padding:17px!important;border:1px solid #383020!important;border-radius:15px!important;background:linear-gradient(145deg,#1b1c21,#111216)!important}
+.transaction{padding:17px!important;border:1px solid #383020!important;border-radius:15px!important;background:linear-gradient(145deg,#1b1c21,#111216)!important;cursor:pointer!important;transition:border-color .18s,transform .18s}.transaction:hover{border-color:#b9963d!important;transform:translateY(-1px)}.transaction:focus-visible{outline:2px solid #edc961;outline-offset:3px}
 .transaction-top{display:flex!important;justify-content:space-between!important;gap:10px!important;align-items:center!important}
 .transaction-type{color:#fff1d0!important;font-size:15px!important;font-weight:800!important}
 .amount{font-size:17px!important;font-weight:850!important;white-space:nowrap!important}
