@@ -304,7 +304,7 @@ main{
 <main>
 <p class="page-kicker">MY WALLET</p>
 <section class="card balance-card"><div class="balance-top"><p class="balance-label">Available Balance</p><button class="balance-eye" id="balanceToggle" type="button" aria-label="Hide balance" onclick="toggleWalletBalance()"><svg id="balanceEyeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p id="walletBalance">Loading...</p><p class="balance-note">Your wallet balance</p></section>
-<section class="card"><div id="amountStep" class="payment-step"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p><div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div><button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button></div><div id="paymentMethodStep" class="payment-step" hidden><h2>Choose payment method</h2><p class="provider-help">Select how you want to fund your wallet. Your payment will be processed securely in Nigerian naira.</p><div class="payment-summary"><span>Amount to pay</span><strong id="paymentAmount">₦0</strong></div><div class="provider-select" role="group" aria-label="Payment provider"><button type="button" class="provider-option" onclick="payWithProvider('flutterwave')"><span class="provider-logo flutterwave-logo" aria-hidden="true">F</span><span class="provider-copy"><span class="provider-name">Flutterwave</span><span class="provider-caption">Pay securely with Flutterwave</span></span><span class="provider-arrow" aria-hidden="true">›</span></button><button type="button" class="provider-option" onclick="payWithProvider('ercaspay')"><span class="provider-logo ercaspay-logo" aria-hidden="true">E</span><span class="provider-copy"><span class="provider-name">ErcasPay</span><span class="provider-caption">Card, bank transfer, USSD and QR payment</span></span><span class="provider-arrow" aria-hidden="true">›</span></button></div><button type="button" class="back-step" onclick="backToAmount()">← Back to amount</button></div><p id="message"></p><p id="providerNote" class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure wallet funding · NGN</p></section>
+<section class="card"><div id="amountStep" class="payment-step"><h2>Add Money</h2><p class="card-hint">Enter the amount you want to add to your wallet.</p><input id="amount" type="number" min="100" step="1" placeholder="₦ Enter amount" inputmode="numeric"><p class="quick-label">Choose an amount</p><div class="quick-select"><button type="button" class="quick-amount" onclick="selectAmount(100)">₦100</button><button type="button" class="quick-amount" onclick="selectAmount(200)">₦200</button><button type="button" class="quick-amount" onclick="selectAmount(500)">₦500</button><button type="button" class="quick-amount" onclick="selectAmount(1000)">₦1,000</button><button type="button" class="quick-amount" onclick="selectAmount(2000)">₦2,000</button><button type="button" class="quick-amount" onclick="selectAmount(5000)">₦5,000</button><button type="button" class="quick-amount" onclick="selectAmount(10000)">₦10,000</button><button type="button" class="quick-amount" onclick="selectAmount(20000)">₦20,000</button></div><button id="continueButton" class="btn" onclick="continuePayment()">Continue to Payment</button></div><div id="paymentMethodStep" class="payment-step" hidden><h2>Choose payment method</h2><p class="provider-help">Select how you want to fund your wallet. Your payment will be processed securely in Nigerian naira.</p><div class="payment-summary"><span>Amount to pay</span><strong id="paymentAmount">₦0</strong></div><div class="provider-select" role="group" aria-label="Payment provider"><button type="button" class="provider-option" disabled><span class="provider-logo flutterwave-logo" aria-hidden="true">F</span><span class="provider-copy"><span class="provider-name">Flutterwave</span><span class="provider-caption">Pay securely with Flutterwave</span></span><span class="provider-arrow" aria-hidden="true">›</span></button></div><p id="message"></p><p id="providerNote" class="balance-note" style="text-align:center;margin-top:2px">🔒 Secure wallet funding · NGN</p></section>
 <a class="back" href="dashboard.html"><span aria-hidden="true">←</span> Back to Dashboard</a>
 </main>
 <nav class="dv-bottom-nav" aria-label="Main navigation">
@@ -372,36 +372,17 @@ return balance;
 function backToAmount(){document.getElementById("paymentMethodStep").hidden=true;document.getElementById("amountStep").hidden=false;message("");}
 async function continuePayment(){
 const amount=Number(document.getElementById("amount").value);
+const button=document.getElementById("continueButton");
 if(!Number.isSafeInteger(amount)||amount<100||amount>1000000){message("Please enter a whole amount of at least ₦100 and no more than ₦1,000,000.","red");return;}
 const {data:{user},error}=await supabaseClient.auth.getUser();
 if(error||!user){location.href="login.html";return;}
-document.getElementById("paymentAmount").textContent="₦"+amount.toLocaleString("en-NG");
-document.getElementById("amountStep").hidden=true;
-document.getElementById("paymentMethodStep").hidden=false;
-message("");
-}
-async function payWithProvider(provider){
-const amount=Number(document.getElementById("amount").value);
-const buttons=[...document.querySelectorAll(".provider-option")];
-buttons.forEach(button=>button.disabled=true);
-const selected=buttons.find(button=>button.getAttribute("onclick")?.includes("'"+provider+"'"));
-if(selected)selected.querySelector(".provider-caption").textContent="Preparing secure checkout...";
-try{
-const {data:{user},error:authError}=await supabaseClient.auth.getUser();
-if(authError||!user){location.href="login.html";return;}
-if(provider==="ercaspay"){
-message("Preparing secure ErcasPay checkout...","#cc9900");
-const {data,error}=await supabaseClient.functions.invoke("ercaspay_init_payment",{body:{amount}});
-if(error||!data?.success||!data?.checkout_url)throw new Error(data?.error||"Could not start ErcasPay checkout. Please try again.");
-message("Opening secure ErcasPay checkout...","#cc9900");
-location.href=data.checkout_url;
-return;
-}
-if(provider!=="flutterwave")throw new Error("Please choose a valid payment method.");
+button.disabled=true;
+button.textContent="Preparing payment...";
 message("Preparing secure Flutterwave payment...");
+try{
 const {data,error}=await supabaseClient.functions.invoke("flutterwave_init_payment",{body:{amount}});
-if(error)throw new Error(data?.error||"Could not start payment. Please try again.");
-if(!data?.success||!data.public_key||!data.tx_ref||!data.meta)throw new Error(data?.error||"Flutterwave is not configured yet.");
+if(error) throw new Error(data?.error||"Could not start payment. Please try again.");
+if(!data?.success||!data.public_key||!data.tx_ref||!data.meta) throw new Error(data?.error||"Flutterwave is not configured yet.");
 FlutterwaveCheckout({
 public_key:data.public_key,
 tx_ref:data.tx_ref,
@@ -416,58 +397,32 @@ callback:async function(payment){
 message("Payment received. Verifying securely...","#cc9900");
 try{
 const {data:verification,error:verificationError}=await supabaseClient.functions.invoke("verify_logs_flutterwave_payment",{body:{tx_ref:payment.tx_ref,transaction_id:String(payment.transaction_id)}});
-if(verificationError||!verification?.success)throw new Error(verification?.error||"Payment is still being verified.");
+if(verificationError||!verification?.success) throw new Error(verification?.error||"Payment is still being verified.");
 await loadWallet();
 message("Payment confirmed! Your wallet has been credited.","green");
 }catch(err){
 console.error("Flutterwave verification:",err);
 message("We are still confirming your payment. Please do not pay again. Your wallet will update after confirmation.","#cc9900");
 }
-buttons.forEach(button=>button.disabled=false);
-if(selected)selected.querySelector(".provider-caption").textContent="Pay securely with Flutterwave";
+button.disabled=false;
+button.textContent="Continue to Payment";
 },
 onclose:function(){
-buttons.forEach(button=>button.disabled=false);
-if(selected)selected.querySelector(".provider-caption").textContent="Pay securely with Flutterwave";
+button.disabled=false;
+button.textContent="Continue to Payment";
 }
 });
 message("Complete your payment in the secure Flutterwave window.","#cc9900");
 }catch(error){
-console.error("Wallet payment initialization:",error);
-message(error?.message||"Unable to open payment checkout.","red");
-buttons.forEach(button=>button.disabled=false);
-if(selected)selected.querySelector(".provider-caption").textContent=provider==="flutterwave"?"Pay securely with Flutterwave":"Card, bank transfer, USSD and QR payment";
+console.error(error);
+message(error?.message||"Unable to open Flutterwave payment.","red");
+button.disabled=false;
+button.textContent="Continue to Payment";
 }
 }
 
 async function checkReturnedPayment(){
 const params=new URLSearchParams(location.search);
-const ercasReturn=params.get("ercaspay_return");
-const ercasPaymentReference=params.get("payment_reference");
-if(ercasReturn==="1"&&ercasPaymentReference){
-const {data:{user},error}=await supabaseClient.auth.getUser();
-if(error||!user){location.href="login.html";return;}
-message("Payment returned. Confirming securely with ErcasPay...","#cc9900");
-for(let attempt=0;attempt<15;attempt++){
-try{
-const {data:verification,error:verificationError}=await supabaseClient.functions.invoke("verify_ercaspay_wallet_payment",{body:{payment_reference:ercasPaymentReference}});
-if(!verificationError&&verification?.success){
-await loadWallet();
-message("ErcasPay payment confirmed! Your wallet has been credited.","green");
-const url=new URL(location.href);
-["ercaspay_return","payment_reference"].forEach(k=>url.searchParams.delete(k));
-history.replaceState({},document.title,url.toString());
-return;
-}
-}catch(err){console.error("ErcasPay verification attempt:",err);}
-await new Promise(resolve=>setTimeout(resolve,2000));
-}
-message("ErcasPay has not sent final confirmation yet. Please do not pay again. Your payment reference is saved; contact support if your balance does not update shortly.","#cc9900");
-const url=new URL(location.href);
-["ercaspay_return","payment_reference"].forEach(k=>url.searchParams.delete(k));
-history.replaceState({},document.title,url.toString());
-return;
-}
 const reference=params.get("tx_ref");
 const transactionId=params.get("transaction_id");
 if(!reference)return;
