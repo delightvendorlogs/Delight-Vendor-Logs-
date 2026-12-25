@@ -1,6 +1,6 @@
 /* Shared Delight Vendor Logs branding — use the original DV asset. */
 (function(){
-  const logoPath = "assets/dv-logo.png";
+  const logoPath = "assets/dv-logo.png?v=4";
   window.SITE_BRANDING = { name: "Delight Vendor Logs", logo: logoPath };
   function applyBranding(){
     document.querySelectorAll("link[rel~='icon'],link[rel='apple-touch-icon']").forEach(function(link){link.href=logoPath;});
