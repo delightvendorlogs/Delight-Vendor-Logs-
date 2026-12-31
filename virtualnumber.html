@@ -623,7 +623,7 @@ function showVirtualToast({title,message,value,copyValue,serviceIcon,flag}){
  const safeMessage=escapeHTML(message||"");
  const safeValue=escapeHTML(value||"");
  const iconMarkup=serviceIcon||"";
- toast.innerHTML='<div class="vn-toast-top"><div class="vn-toast-icon">'+iconMarkup+'</div><div class="vn-toast-app">Delight Vendor Logs</div><div class="vn-toast-time">Now</div></div><div class="vn-toast-copy"><div class="vn-toast-title">'+safeTitle+'</div><div class="vn-toast-message">'+safeMessage+'</div>'+(safeValue?'<div class="vn-toast-value">'+safeValue+'</div>':'')+'</div><div class="vn-toast-bottom"><span class="vn-toast-meta">'+escapeHTML(flag||"")+'</span>'+(copyValue?'<button type="button" class="vn-toast-copybtn">Copy number</button>':'')+'</div>';
+ toast.innerHTML='<div class="vn-toast-top"><div class="vn-toast-icon">'+iconMarkup+'</div><div class="vn-toast-app">Delight Vendor Logs</div><div class="vn-toast-time">Now</div></div><div class="vn-toast-copy"><div class="vn-toast-title">'+safeTitle+'</div><div class="vn-toast-message">'+safeMessage+'</div>'+(safeValue?'<div class="vn-toast-value">'+safeValue+'</div>':'')+'</div><div class="vn-toast-bottom"><span class="vn-toast-meta">'+(flag||"")+'</span>'+(copyValue?'<button type="button" class="vn-toast-copybtn">Copy number</button>':'')+'</div>';
  const copyButton=toast.querySelector(".vn-toast-copybtn");
  if(copyButton)copyButton.addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(String(copyValue));copyButton.textContent="Copied";}
