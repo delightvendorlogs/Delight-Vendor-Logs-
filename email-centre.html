@@ -156,7 +156,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}button{cur
     btn.addEventListener("click",async()=>{
      if(!confirm("Resend only the "+failed+" failed recipient(s) for this campaign? Customers whose emails were already sent will not receive another copy."))return;
      btn.disabled=true;btn.textContent="Resending…";
-     try{const result=await invoke("resend_failed",{campaign_id:campaignId});note("Retry complete: "+(result.resent||0)+" resent, "+(result.failed||0)+" still failed. Already-sent recipients were skipped.");await loadHistory();}
+     try{const result=await invoke("resend_failed",{campaign_id:campaignId});note("Retry complete: "+(result.resent||0)+" resent, "+(result.still_failed||0)+" still failed. Already-sent recipients were skipped.");await loadHistory();}
      catch(err){note(err.message||"Could not resend failed emails.",true);}
      finally{btn.disabled=false;btn.textContent="Resend All Failed";}
     });
