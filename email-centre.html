@@ -45,7 +45,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}button{cur
 <button id="sendBtn" class="btn">Send email</button><span id="sendInfo" class="muted" style="margin-left:10px"></span>
 <div class="muted" style="margin-top:12px">Emails are sent individually so each customer receives their own message. Use promotional email responsibly and only contact customers who expect to hear from your business.</div>
 </section>
-<section id="history" class="panel hidden"><h2>Sent email history</h2><div id="historyList" class="list"><div class="muted">Open this tab to load recent sends.</div></div></section>
+<section id="history" class="panel hidden"><div class="section-head"><h2>Sent email history</h2><button class="btn" id="refreshHistoryBtn" type="button">Refresh history</button></div><div id="historyList" class="list"><div class="muted">Open this tab to load recent sends.</div></div></section>
 <section id="inbox" class="panel hidden"><h2>Customer email inbox</h2><div class="inbox-layout"><div><div class="muted" style="margin-bottom:8px">Conversations</div><div id="threadList" class="thread-list"><div class="muted">Open this tab to load replies.</div></div></div><div><div id="threadTitle" class="muted">Select a conversation to read it.</div><div id="messageList" class="message-list"></div><div id="replyArea" class="hidden"><label class="muted" for="replyEditor">Reply to customer</label><div id="replyEditor" class="editor" contenteditable="true" style="min-height:120px;margin:7px 0 10px"><p>Thank you for contacting us.</p></div><button id="replyBtn" class="btn">Send reply</button></div></div></div></section>
 </main>
 <script>
@@ -129,6 +129,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}button{cur
   }catch(err){note(err.message||"Picture upload failed.",true);}
   e.target.value="";
  });
+ $("refreshHistoryBtn")?.addEventListener("click",loadHistory);
  $("sendBtn").addEventListener("click",async()=>{
   let html;
   try{html=prepareEmailHtml();}catch(err){note(err.message||"Please check the pictures in your email.",true);return;}
@@ -141,11 +142,11 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}button{cur
   catch(err){note(err.message||"Could not send email.",true);}finally{btn.disabled=false;btn.textContent="Send email";}
  });
  async function loadHistory(){try{
-  const rows=(await invoke("history")).messages||[],box=$("historyList");box.textContent="";
+  const rows=(await invoke("history",{refresh_token:Date.now()})).messages||[],box=$("historyList");box.textContent="";
   if(!rows.length){box.textContent="No email history yet.";return;}
   const campaigns=new Map();
   rows.forEach(m=>{const key=m.campaign_id||("single-"+m.id);if(!campaigns.has(key))campaigns.set(key,[]);campaigns.get(key).push(m);});
-  campaigns.forEach((items,campaignId)=>{
+  Array.from(campaigns.entries()).sort((a,b)=>new Date(b[1][0].created_at)-new Date(a[1][0].created_at)).forEach(([campaignId,items])=>{
    const first=items[0],failed=items.filter(x=>x.status==="failed").length,sent=items.filter(x=>x.status==="sent").length;
    const el=document.createElement("div");el.className="entry";
    const title=document.createElement("strong");title.textContent=first.subject||"(No subject)";
