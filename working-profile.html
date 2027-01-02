@@ -49,11 +49,11 @@ document.getElementById("profileDeliveryClose").onclick=()=>document.getElementB
 document.getElementById("profileDeliveryDialog").addEventListener("click",e=>{if(e.target.id==="profileDeliveryDialog")e.currentTarget.style.display="none"});
 document.getElementById("profileCopyInventory").onclick=async()=>{const value=document.getElementById("profileDeliveryData").innerText;try{await navigator.clipboard.writeText(value);document.getElementById("profileCopyStatus").textContent="Inventory copied."}catch(e){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const ok=document.execCommand("copy");area.remove();document.getElementById("profileCopyStatus").textContent=ok?"Inventory copied.":"Copy was not available on this device."}};
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}init();
-let allProfiles=[];let manualWorkingPictures=[];let profilesLoading=false;let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
+let allProfiles=[];let manualWorkingPictures=[];let profilesLoading=false;let profilesLoadFailed=false;let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
 function profileCustomerPrice(p){if(profilePricing.pricing_mode==="fixed"){const n=Number(profilePricing.fixed_price);return Number.isFinite(n)&&n>0?n:null}const base=Number(p.sellingPrice??p.price??p.cost??p.amount);if(!Number.isFinite(base)||base<=0)return null;return Math.ceil(base*(1+Number(profilePricing.markup_percent||0)/100))}
 async function loadProfiles(force=false){
  const box=document.getElementById("profiles");
- profilesLoading=true;
+ profilesLoading=true;profilesLoadFailed=false;
  msg("profileMsg","");
  box.innerHTML='<div class="profiles-loading" role="status" aria-live="polite"><div class="profiles-loading-mark"><span class="profiles-loading-ring"></span><img class="profiles-loading-logo" src="assets/dv-logo.png" alt="Delight Vendor Logs"></div><div class="profiles-loading-text">Loading available pictures…</div><div class="profiles-loading-sub">Please wait while we prepare the catalogue.</div></div>';
  let manualOk=false,liveOk=false,livePricing=profilePricing;
@@ -86,7 +86,7 @@ async function loadProfiles(force=false){
   allProfiles=Array.isArray(raw)?raw:(raw?.profiles||raw?.workingProfiles||raw?.working_profiles||raw?.results||raw?.items||raw?.list||raw?.records||raw?.catalog||[]);
   profilePricing=livePricing;liveOk=true;
  }else{console.error("Working Pictures supplier catalogue failed",supplierResult.reason);allProfiles=[]}
- profilesLoading=false;
+ profilesLoading=false;profilesLoadFailed=!manualOk||!liveOk;
  renderProfiles();
  msg("profileMsg","");
  if(!manualOk&&!liveOk)console.error("Both Working Pictures catalogues failed to load.");
@@ -118,7 +118,7 @@ function renderProfiles(){
  box.innerHTML="";
  const localItems=manualWorkingPictures.filter(p=>[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(q)));
  const providerItems=allProfiles.filter(p=>[p.title,p.name,p.description,p.category,p.country,p.type].some(v=>String(v||"").toLowerCase().includes(q)));
- if(!localItems.length&&!providerItems.length){box.textContent=profilesLoading?"Loading available pictures…":(q?"No Working Pictures match that search.":"No Working Pictures are available right now.");return}
+ if(!localItems.length&&!providerItems.length){box.textContent=(profilesLoading||profilesLoadFailed)?"Loading available pictures…":(q?"No Working Pictures match that search.":"No Working Pictures are available right now.");return}
  // Manually-added stock is always shown before the live catalogue.
  localItems.forEach(p=>{
   const el=document.createElement("article");el.className="result";
