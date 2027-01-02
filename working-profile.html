@@ -53,6 +53,8 @@ let allProfiles=[];let manualWorkingPictures=[];let profilePricing={pricing_mode
 function profileCustomerPrice(p){if(profilePricing.pricing_mode==="fixed"){const n=Number(profilePricing.fixed_price);return Number.isFinite(n)&&n>0?n:null}const base=Number(p.sellingPrice??p.price??p.cost??p.amount);if(!Number.isFinite(base)||base<=0)return null;return Math.ceil(base*(1+Number(profilePricing.markup_percent||0)/100))}
 async function loadProfiles(force=false){
  const box=document.getElementById("profiles");
+ // Clear any warning left by an earlier failed attempt before retrying the catalogue.
+ msg("profileMsg","");
  box.textContent="Loading Working Pictures…";
  let manualOk=false,liveOk=false,livePricing=profilePricing;
  // Always load the admin-created catalogue directly from Supabase.
@@ -80,6 +82,7 @@ async function loadProfiles(force=false){
  renderProfiles();
  if(!manualOk&&!liveOk)msg("profileMsg","Working Pictures could not be loaded. Please refresh and try again.","error");
  else if(!manualOk)msg("profileMsg","Supplier pictures are available, but the admin catalogue could not be loaded. Please contact support.","error");
+ else msg("profileMsg","");
 }
 function profileImageUrls(p){
  const urls=[];
