@@ -80,8 +80,8 @@ async function loadProfiles(force=false){
   allProfiles=[];
  }
  renderProfiles();
- if(!manualOk&&!liveOk)msg("profileMsg","Working Pictures could not be loaded. Please refresh and try again.","error");
- else if(!manualOk)msg("profileMsg","Supplier pictures are available, but the admin catalogue could not be loaded. Please contact support.","error");
+ if(!manualOk&&!liveOk)msg("profileMsg","Something went wrong. Please check your internet connection and try again.","error");
+ else if(!manualOk||!liveOk)msg("profileMsg","Some pictures may be temporarily unavailable. Please refresh and try again.","error");
  else msg("profileMsg","");
 }
 function profileImageUrls(p){
