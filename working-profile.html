@@ -49,13 +49,14 @@ document.getElementById("profileDeliveryClose").onclick=()=>document.getElementB
 document.getElementById("profileDeliveryDialog").addEventListener("click",e=>{if(e.target.id==="profileDeliveryDialog")e.currentTarget.style.display="none"});
 document.getElementById("profileCopyInventory").onclick=async()=>{const value=document.getElementById("profileDeliveryData").innerText;try{await navigator.clipboard.writeText(value);document.getElementById("profileCopyStatus").textContent="Inventory copied."}catch(e){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const ok=document.execCommand("copy");area.remove();document.getElementById("profileCopyStatus").textContent=ok?"Inventory copied.":"Copy was not available on this device."}};
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}init();
-let allProfiles=[];let manualWorkingPictures=[];let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
+let allProfiles=[];let manualWorkingPictures=[];let profilesLoading=false;let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
 function profileCustomerPrice(p){if(profilePricing.pricing_mode==="fixed"){const n=Number(profilePricing.fixed_price);return Number.isFinite(n)&&n>0?n:null}const base=Number(p.sellingPrice??p.price??p.cost??p.amount);if(!Number.isFinite(base)||base<=0)return null;return Math.ceil(base*(1+Number(profilePricing.markup_percent||0)/100))}
 async function loadProfiles(force=false){
  const box=document.getElementById("profiles");
+ profilesLoading=true;
  // Clear any warning left by an earlier failed attempt before retrying the catalogue.
  msg("profileMsg","");
- box.textContent="Loading Working Pictures…";
+ box.textContent="Loading available pictures…";
  let manualOk=false,liveOk=false,livePricing=profilePricing;
  // Always load the admin-created catalogue directly from Supabase.
  // Do not use browser cache: stale cached supplier data must never replace or mask admin products.
@@ -67,8 +68,7 @@ async function loadProfiles(force=false){
   console.error("Working Pictures local catalogue failed",e);
   manualWorkingPictures=[];
  }
- renderProfiles();
- // Load GiftUnc separately and keep both catalogues together.
+ // Wait for both catalogues before showing an empty state to customers.
  try{
   const d=await withPageTimeout(api("profileList"),"Supplier catalogue request",18000);
   livePricing=d?.pricing||profilePricing;
@@ -79,6 +79,7 @@ async function loadProfiles(force=false){
   console.error("Working Pictures supplier catalogue failed",e);
   allProfiles=[];
  }
+ profilesLoading=false;
  renderProfiles();
  if(!manualOk&&!liveOk)msg("profileMsg","Something went wrong. Please check your internet connection and try again.","error");
  else if(!manualOk||!liveOk)msg("profileMsg","Some pictures may be temporarily unavailable. Please refresh and try again.","error");
@@ -111,7 +112,7 @@ function renderProfiles(){
  box.innerHTML="";
  const localItems=manualWorkingPictures.filter(p=>[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(q)));
  const providerItems=allProfiles.filter(p=>[p.title,p.name,p.description,p.category,p.country,p.type].some(v=>String(v||"").toLowerCase().includes(q)));
- if(!localItems.length&&!providerItems.length){box.textContent=q?"No Working Pictures match that search.":"No Working Pictures are available right now.";return}
+ if(!localItems.length&&!providerItems.length){box.textContent=profilesLoading?"Loading available pictures…":(q?"No Working Pictures match that search.":"No Working Pictures are available right now.");return}
  // Manually-added stock is always shown before the live catalogue.
  localItems.forEach(p=>{
   const el=document.createElement("article");el.className="result";
