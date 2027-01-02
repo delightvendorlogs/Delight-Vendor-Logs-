@@ -66,7 +66,7 @@ async function loadProfiles(force=false){
     if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL&&(parsed.manual.length>0||parsed.live.length>0)){
      manualWorkingPictures=parsed.manual;allProfiles=parsed.live;
      profilePricing=parsed.pricing||profilePricing;renderProfiles();
-     if(!force)return;
+     // Always refresh the manual Supabase catalogue; cached supplier data must not hide newly-added products.
     }
    }
   }
