@@ -61,9 +61,15 @@ async function loadProfiles(force=false){
   let lastError;
   for(let attempt=0;attempt<2;attempt++){
    try{
-    const result=await withPageTimeout(db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order,category").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request",25000);
+    let result=await withPageTimeout(db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order,category").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request",25000);
     if(result.error)throw result.error;
-    return result.data||[];
+    let rows=result.data||[];
+    if(!rows.length){
+     const fallback=await withPageTimeout(db.from("Product").select("*").eq("category","Working Pictures").eq("is_active",true),"Working Pictures catalogue fallback",25000);
+     if(fallback.error)throw fallback.error;
+     rows=fallback.data||[];
+    }
+    return rows;
    }catch(e){lastError=e;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700))}
   }
   throw lastError||new Error("Catalogue unavailable");
