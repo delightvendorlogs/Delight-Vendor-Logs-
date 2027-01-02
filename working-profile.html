@@ -51,40 +51,22 @@ document.getElementById("profileCopyInventory").onclick=async()=>{const value=do
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}init();
 let allProfiles=[];let manualWorkingPictures=[];let profilePricing={pricing_mode:"markup",markup_percent:0,fixed_price:null};
 function profileCustomerPrice(p){if(profilePricing.pricing_mode==="fixed"){const n=Number(profilePricing.fixed_price);return Number.isFinite(n)&&n>0?n:null}const base=Number(p.sellingPrice??p.price??p.cost??p.amount);if(!Number.isFinite(base)||base<=0)return null;return Math.ceil(base*(1+Number(profilePricing.markup_percent||0)/100))}
-const WORKING_PICTURES_CACHE_KEY="dv_working_pictures_cache_v1";
-const WORKING_PICTURES_CACHE_TTL=30*60*1000;
 async function loadProfiles(force=false){
  const box=document.getElementById("profiles");
  box.textContent="Loading Working Pictures…";
- let stale=null;
- try{
-  const saved=localStorage.getItem(WORKING_PICTURES_CACHE_KEY);
-  if(saved){
-   const parsed=JSON.parse(saved);
-   if(parsed&&Array.isArray(parsed.manual)&&Array.isArray(parsed.live)){
-    stale=parsed;
-    if(Number.isFinite(parsed.cachedAt)&&Date.now()-parsed.cachedAt<WORKING_PICTURES_CACHE_TTL&&(parsed.manual.length>0||parsed.live.length>0)){
-     manualWorkingPictures=parsed.manual;allProfiles=parsed.live;
-     profilePricing=parsed.pricing||profilePricing;renderProfiles();
-     // Always refresh the manual Supabase catalogue; cached supplier data must not hide newly-added products.
-    }
-   }
-  }
- }catch(e){console.warn("Working Pictures cache could not be read",e)}
  let manualOk=false,liveOk=false,livePricing=profilePricing;
- // Load manually-added catalogue first so the page never waits for the supplier
- // before showing the products already stored in our own database.
+ // Always load the admin-created catalogue directly from Supabase.
+ // Do not use browser cache: stale cached supplier data must never replace or mask admin products.
  try{
-  const localResult=await withPageTimeout(db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request");
+  const localResult=await withPageTimeout(db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order,category").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request",25000);
   if(localResult.error)throw localResult.error;
   manualWorkingPictures=localResult.data||[];manualOk=true;
  }catch(e){
   console.error("Working Pictures local catalogue failed",e);
-  if(stale)manualWorkingPictures=stale.manual;
+  manualWorkingPictures=[];
  }
  renderProfiles();
- // Supplier catalogue loads separately; supplier delays/errors must not hide
- // the manually-added Working Pictures above.
+ // Load GiftUnc separately and keep both catalogues together.
  try{
   const d=await withPageTimeout(api("profileList"),"Supplier catalogue request",18000);
   livePricing=d?.pricing||profilePricing;
@@ -93,13 +75,11 @@ async function loadProfiles(force=false){
   profilePricing=livePricing;liveOk=true;
  }catch(e){
   console.error("Working Pictures supplier catalogue failed",e);
-  if(stale){allProfiles=stale.live;profilePricing=stale.pricing||profilePricing;}
- }
- if(manualOk||liveOk){
-  try{localStorage.setItem(WORKING_PICTURES_CACHE_KEY,JSON.stringify({cachedAt:Date.now(),manual:manualWorkingPictures,live:allProfiles,pricing:profilePricing}))}catch(e){console.warn("Working Pictures cache could not be saved",e)}
+  allProfiles=[];
  }
  renderProfiles();
- if(!manualWorkingPictures.length&&!allProfiles.length)msg("profileMsg","Working Pictures are temporarily unavailable. Please try again.","error");
+ if(!manualOk&&!liveOk)msg("profileMsg","Working Pictures could not be loaded. Please refresh and try again.","error");
+ else if(!manualOk)msg("profileMsg","Supplier pictures are available, but the admin catalogue could not be loaded. Please contact support.","error");
 }
 function profileImageUrls(p){
  const urls=[];
