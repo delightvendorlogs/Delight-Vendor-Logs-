@@ -61,11 +61,11 @@ async function loadProfiles(force=false){
   let lastError;
   for(let attempt=0;attempt<2;attempt++){
    try{
-    let result=await withPageTimeout(db.from("Product").select("id,name,description,price,image_url,video_url,stock,status,track_stock,is_active,display_order,category").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request",25000);
+    let result=await withPageTimeout(db.from("Product").select("id,name,description,price,stock,status,track_stock,is_active,display_order,category").eq("is_active",true).ilike("category","%Working Pictures%").order("display_order",{ascending:true}),"Working Pictures catalogue request",25000);
     if(result.error)throw result.error;
     let rows=result.data||[];
     if(!rows.length){
-     const fallback=await withPageTimeout(db.from("Product").select("*").eq("category","Working Pictures").eq("is_active",true),"Working Pictures catalogue fallback",25000);
+     const fallback=await withPageTimeout(db.from("Product").select("id,name,description,price,stock,status,track_stock,is_active,display_order,category").eq("category","Working Pictures").eq("is_active",true),"Working Pictures catalogue fallback",25000);
      if(fallback.error)throw fallback.error;
      rows=fallback.data||[];
     }
@@ -138,6 +138,33 @@ function renderProfiles(){
   const buy=el.querySelector("button:not(.profile-image-tap)");
   if(buy)buy.onclick=()=>{location.href="products.html?id="+encodeURIComponent(p.id)+"&return="+encodeURIComponent("working-profile.html")};
   box.append(el);
+  // Fetch the large image payload separately when this admin-added card is near the viewport.
+  el.__localProduct=p;
+  const loadLocalMedia=async()=>{
+   if(el.dataset.mediaLoaded==="yes"||el.dataset.mediaLoading==="yes"||!el.isConnected)return;
+   el.dataset.mediaLoading="yes";
+   try{
+    const mediaResult=await withPageTimeout(db.from("Product").select("image_url").eq("id",p.id).maybeSingle(),"Working Picture image request",20000);
+    if(mediaResult.error)throw mediaResult.error;
+    if(!el.isConnected)return;
+    p.image_url=mediaResult.data?.image_url||null;
+    const urls=profileImageUrls(p);
+    if(urls.length){
+     const gallery=document.createElement("div");
+     gallery.className="profile-image-gallery";
+     gallery.innerHTML=urls.map((img,index)=>"<button type='button' class='profile-image-tap' data-image-url='"+safe(img)+"' aria-label='Tap to view "+safe(p.name||"Working Picture")+" image "+(index+1)+"'><img src='"+safe(img)+"' alt='"+safe(p.name||"Working Picture")+" — image "+(index+1)+"' loading='lazy'><span class='profile-image-tap-label'>Tap to view</span></button>").join("");
+     el.insertBefore(gallery,el.firstChild);
+     gallery.querySelectorAll(".profile-image-tap").forEach(imageButton=>imageButton.onclick=()=>{const viewer=document.getElementById("profileImageViewer");document.getElementById("profileImageFull").src=imageButton.dataset.imageUrl||imageButton.querySelector("img")?.src||"";viewer.classList.add("show")});
+    }
+    el.dataset.mediaLoaded="yes";
+   }catch(error){console.error("Working Picture image could not be loaded",p.id,error)}
+   finally{el.dataset.mediaLoading="no"}
+  };
+  el.__loadLocalMedia=loadLocalMedia;
+  if("IntersectionObserver" in window){
+   if(!window.__dvWorkingPicturesObserver)window.__dvWorkingPicturesObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){window.__dvWorkingPicturesObserver.unobserve(entry.target);entry.target.__loadLocalMedia?.()}}),{rootMargin:"500px 0px"});
+   window.__dvWorkingPicturesObserver.observe(el);
+  }else{loadLocalMedia()}
  });
  providerItems.forEach(p=>{
   const el=document.createElement("article");el.className="result";
